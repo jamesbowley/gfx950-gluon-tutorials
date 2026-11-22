@@ -1,0 +1,38 @@
+[
+ {
+  "method": "graph_events",
+  "points": 1600,
+  "median_us_60_300s": 188.43,
+  "median_us_1_10s": 186.62,
+  "first_point_us": 187.6,
+  "tflops_60_300s": 1459.0,
+  "power_w_60_300s": 1401.0,
+  "clock_mhz_60_300s": 1654.0,
+  "ppt_frac_60_300s": 1.0,
+  "hbm_temp_c_end": 62.4
+ },
+ {
+  "method": "blocked_events",
+  "points": 373,
+  "median_us_60_300s": 189.16,
+  "median_us_1_10s": 187.8,
+  "first_point_us": 187.0,
+  "tflops_60_300s": 1453.0,
+  "power_w_60_300s": 1329.0,
+  "clock_mhz_60_300s": 1692.0,
+  "ppt_frac_60_300s": 0.939,
+  "hbm_temp_c_end": 60.6
+ },
+ {
+  "method": "graph_trace",
+  "points": 1619379,
+  "median_us_60_300s": 186.8,
+  "median_us_1_10s": 185.84,
+  "first_point_us": 197.9,
+  "tflops_60_300s": 1472.0,
+  "power_w_60_300s": 1401.0,
+  "clock_mhz_60_300s": 1657.0,
+  "ppt_frac_60_300s": 1.0,
+  "hbm_temp_c_end": 62.6
+ }
+]

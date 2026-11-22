@@ -1,0 +1,15 @@
+# Raw result data stays local; figures and summary.md/.json files are committed.
+mre/results/**/*.npz
+mre/results/**/*.csv
+mre/results/**/*.jsonl
+mre/results/**/*.pftrace
+mre/results/**/*.log
+mre/results/**/traces/
+llm_power/results/**/*.npz
+llm_power/results/**/*.csv
+llm_power/results/**/*.log
+llm_power/results/**/bench/
+# Generated: patched GEMM kernels (timing_common/hinted.py) and the Perfetto protobuf module
+mre/timing_common/_gen/
+mre/timing_common/perfetto_proto/
+.rocprofv3/

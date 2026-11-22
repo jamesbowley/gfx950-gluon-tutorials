@@ -1,0 +1,4 @@
+results/**/*.npz
+results/**/rocprof/
+results/**/server.log
+results/*.log

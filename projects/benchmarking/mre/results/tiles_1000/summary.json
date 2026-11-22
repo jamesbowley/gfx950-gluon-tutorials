@@ -1,0 +1,98 @@
+[
+ {
+  "rotation": "rotating (3 sets)",
+  "tile": "256x256",
+  "event_us": 190.12,
+  "trace_median_us": 186.4,
+  "trace_median_after_100_us": 185.74,
+  "trace_first_10_us": 192.4,
+  "tflops_after_100": 1480.0,
+  "power_w": 1364.0,
+  "clock_mhz": 1636.0,
+  "hbm_over_d": 0.98
+ },
+ {
+  "rotation": "rotating (3 sets)",
+  "tile": "128x256",
+  "event_us": 228.15,
+  "trace_median_us": 226.6,
+  "trace_median_after_100_us": 226.06,
+  "trace_first_10_us": 230.8,
+  "tflops_after_100": 1216.0,
+  "power_w": 1367.0,
+  "clock_mhz": 1751.0,
+  "hbm_over_d": 0.99
+ },
+ {
+  "rotation": "rotating (3 sets)",
+  "tile": "256x128",
+  "event_us": 222.72,
+  "trace_median_us": 220.58,
+  "trace_median_after_100_us": 220.04,
+  "trace_first_10_us": 230.5,
+  "tflops_after_100": 1249.0,
+  "power_w": 1372.0,
+  "clock_mhz": 1700.0,
+  "hbm_over_d": 0.95
+ },
+ {
+  "rotation": "rotating (3 sets)",
+  "tile": "128x128",
+  "event_us": 244.42,
+  "trace_median_us": 242.06,
+  "trace_median_after_100_us": 241.84,
+  "trace_first_10_us": 247.3,
+  "tflops_after_100": 1137.0,
+  "power_w": 1376.0,
+  "clock_mhz": 1667.0,
+  "hbm_over_d": 0.99
+ },
+ {
+  "rotation": "same inputs (1 set)",
+  "tile": "256x256",
+  "event_us": 180.03,
+  "trace_median_us": 177.2,
+  "trace_median_after_100_us": 176.12,
+  "trace_first_10_us": 178.5,
+  "tflops_after_100": 1561.0,
+  "power_w": 1370.0,
+  "clock_mhz": 1682.0,
+  "hbm_over_d": 0.15
+ },
+ {
+  "rotation": "same inputs (1 set)",
+  "tile": "128x256",
+  "event_us": 207.98,
+  "trace_median_us": 204.7,
+  "trace_median_after_100_us": 204.32,
+  "trace_first_10_us": 220.2,
+  "tflops_after_100": 1345.0,
+  "power_w": 1369.0,
+  "clock_mhz": 1693.0,
+  "hbm_over_d": 0.17
+ },
+ {
+  "rotation": "same inputs (1 set)",
+  "tile": "256x128",
+  "event_us": 208.54,
+  "trace_median_us": 205.44,
+  "trace_median_after_100_us": 204.82,
+  "trace_first_10_us": 209.7,
+  "tflops_after_100": 1342.0,
+  "power_w": 1369.0,
+  "clock_mhz": 1693.0,
+  "hbm_over_d": 0.17
+ },
+ {
+  "rotation": "same inputs (1 set)",
+  "tile": "128x128",
+  "event_us": 218.8,
+  "trace_median_us": 215.82,
+  "trace_median_after_100_us": 215.08,
+  "trace_first_10_us": 230.6,
+  "tflops_after_100": 1278.0,
+  "power_w": 1372.0,
+  "clock_mhz": 1530.0,
+  "hbm_over_d": 0.18
+ }
+]
