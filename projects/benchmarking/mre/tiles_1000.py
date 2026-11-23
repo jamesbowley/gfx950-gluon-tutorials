@@ -2,7 +2,8 @@
 dispatches each, timed per dispatch with rocprofv3 --kernel-trace.
 
 Every tile reads the same inputs (seeded), either rotated over 3 sets (D = 160 MiB per set, the
-ceil(L/D) + 1 rule for L = 256 MiB) or one set reused every dispatch. One process per run,
+ceil(L/D) + 1 rule for L = 256 MiB) or 4 sets (one more, to check the rule), or one set reused
+every dispatch. One process per run,
 in shuffled order: check the result, 2 s idle, then one graph of 1000 dispatches under the
 trace (roctx region) with an event pair around it and the 1 ms firmware sampler running.
 
@@ -26,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 M = N = 4096
 K = 8192
 TILES = [(256, 256), (128, 256), (256, 128), (128, 128)]
-ROTATIONS = {"rotating (3 sets)": 3, "same inputs (1 set)": 1}
+ROTATIONS = {"rotating (4 sets)": 4, "rotating (3 sets)": 3, "same inputs (1 set)": 1}
 ITERS = 1000
 
 def make_sets(tile, n_sets):
@@ -90,10 +91,11 @@ def plot(out):
     import matplotlib.pyplot as plt
     from timing_common import pm_sampler as pm
     runs = [json.loads(l) for l in open(os.path.join(out, "runs.jsonl"))]
-    fig, axs = plt.subplots(3, 2, figsize=(14, 10), sharex="col")
+    rots = [(k, v) for k, v in ROTATIONS.items() if any(r["sets"] == v for r in runs)]
+    fig, axs = plt.subplots(3, len(rots), figsize=(7 * len(rots), 10), sharex="col", squeeze=False)
     cols = {tuple(t): c for t, c in zip(TILES, ("C0", "C1", "C2", "C3"))}
     rows = []
-    for ci, (rname, n_sets) in enumerate(ROTATIONS.items()):
+    for ci, (rname, n_sets) in enumerate(rots):
         for r in sorted([r for r in runs if r["sets"] == n_sets], key=lambda r: TILES.index(tuple(r["tile"]))):
             t = tuple(r["tile"])
             dur = np.array(r["dur_us"])
@@ -128,7 +130,7 @@ def plot(out):
         axs[1][ci].legend(fontsize=8)
     lo = min(np.percentile(r["dur_us"], 1) for r in runs) * 0.97
     hi = max(np.percentile(r["dur_us"], 99) for r in runs) * 1.03
-    for ci in range(2):
+    for ci in range(len(rots)):
         axs[0][ci].set_ylim(lo, hi)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "tiles_1000.png"), dpi=110)

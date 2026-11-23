@@ -216,6 +216,7 @@ def windows(rec):
         fclk_mhz=g("FclkFrequency")[1:] / FIX,
         uclk_mhz=g("UclkFrequency")[1:] / FIX,
         max_socket_temp_c=g("MaxSocketTemperature")[1:] / FIX,
+        max_hbm_temp_c=g("MaxHbmTemperature")[1:] / FIX,
         power_limit_w=g("SocketPowerLimit")[1:] / FIX,
     )
 
