@@ -61,6 +61,8 @@ event record, not the kernel. Why first iterations can differ is investigated in
 
 ![The first 10 iterations of each method](mre/results/opening/n1000/opening_first10.png)
 
+*Iteration 0 (grey) is launched but not timed. Only the event methods read it high.*
+
 - **Events around each kernel read high**, by 2.1 us (1.4%) against the trace without events,
   or 3.7 us (2.5%) under rocprofv3.
 - **The other three methods agree.** Their means lie within 1.0 us (0.7%) of each other, less
@@ -90,19 +92,23 @@ At 1 MiB the kernel takes about 3 us, and the picture falls apart.
 ![1 MiB read, plain loop](mre/results/opening/1mib_n1000/opening.png)
 
 The one event pair now reads 9.4 us per kernel, three times the kernel. The trace reads 2.95 us
-per kernel, with 11.0 us gaps between kernels (median). The dashed line is the time a kernel
-that does nothing takes back to back (section 5). The cause is **launch overhead**: when the
-kernel is shorter than the host's time to launch the next one, the GPU finishes and waits, so
-the loop measures the host, not the GPU.
+per kernel, with 11.0 us gaps between kernels (median). The dashed lines are a kernel that does
+nothing, launched the same way: its one event pair reads 7.7 us and its trace 1.3 us. So an
+empty kernel takes almost as long per iteration as the 1 MiB read, and neither number is the
+kernel. The cause is **launch overhead**: when the kernel is shorter than the host's time to
+launch the next one, the GPU finishes and waits, so the loop measures the host, not the GPU.
 
 ![Host time per launch](mre/results/launcher/launch_latency.png)
 
-Host time per launch in a plain loop is 7.2 us (empty kernel) and 8.9 us (1 MiB read) through
-Triton's `kernel[grid](...)`, 3.6 and 3.7 us when the compiled kernel's `run()` is called
-directly, and 2.5 and 2.7 us from a C++ loop of `hipLaunchKernelGGL`. rocprofv3 adds 4.8 to
-6.0 us per launch, which is why the traced plain loop of the 1 MiB read takes 15.2 us per iteration
-(`mre/launcher_test.py`, `mre/results/launcher/summary.md`). A kernel shorter than its launch
-time cannot be timed in a plain loop.
+To measure the launch cost, each launcher runs a plain loop of 2000 launches after 200
+untimed ones, and the host's time to enqueue the 2000 (a wall clock around the loop, before any
+synchronize) is divided by 2000; 3 processes each, with and without rocprofv3
+(`mre/launcher_test.py`, `mre/results/launcher/summary.md`). Through Triton's `kernel[grid](...)`
+a launch costs 7.2 us (empty kernel) and 8.9 us (1 MiB read); calling the compiled kernel's
+`run()` directly, 3.6 and 3.7 us; from a C++ loop of `hipLaunchKernelGGL`, 2.5 and 2.7 us.
+rocprofv3 adds 4.8 to 6.0 us per launch, which is why the traced plain loop of the 1 MiB read
+takes 15.2 us per iteration. A kernel shorter than its launch cost cannot be timed in a plain
+loop.
 
 ## 3. Graphs
 
@@ -118,7 +124,7 @@ difference).
 The one event pair now reads 2.72 us per kernel, the real back-to-back time. The trace reads
 4.28 us, 57% too high (section 5).
 
-For a long kernel the graph is not needed: the 1 GiB read as a graph reads 149.9 us (149.1 to
+For a long kernel the graph changes nothing: the 1 GiB read as a graph reads 149.9 us (149.1 to
 151.1), against 150.6 us for one event pair around the plain loop, within the spread between
 processes.
 
@@ -130,13 +136,16 @@ pair (`mre/graph_size.py`).
 
 ![Each graph replay costs about 2.4 us](mre/results/graph_size/graph_overhead_1mib.png)
 
-- **Each replay costs about 2.4 us.** Time per kernel falls from 5.10 us in graphs of one
-  kernel to 2.72 us in graphs of 1000, and fits 2.72 us + 2.4 us / n. It is a cost on the GPU:
-  with all replays queued behind a blocking kernel, so the host is out of the way, the times are
-  the same within 0.03 us.
-- **So a graph needs enough work to hide it.** We use graphs of at least **4 ms** of work:
-  1,469 kernels of the 1 MiB read, where the overhead is 0.06%. Other kernels and sizes are in
-  [timing_notes.md](timing_notes.md) (the empty kernel's replay costs 3.3 us).
+- **Each replay costs about 2.4 us, shared by the n kernels in it.** Time per kernel falls from
+  5.10 us in graphs of one kernel to 2.72 us in graphs of 1000, and fits
+  time per kernel = 2.72 us + (2.4 us per replay) / n. It is a cost on the GPU: with all
+  replays queued behind a blocking kernel, so the host is out of the way, the times are the same
+  within 0.03 us.
+- **So a graph needs enough work to hide it.** For the replay to add at most 0.1% (well below
+  the 0.5 to 1% that processes differ by), a replay must hold at least 1000 times its cost:
+  2.4 ms of work for the 1 MiB read, and 3.3 ms for the empty kernel, the largest replay cost we
+  measured ([timing_notes.md](timing_notes.md)). We round that up to **4 ms** of work per graph:
+  1,469 kernels of the 1 MiB read.
 
 ## 5. The floor: the shortest kernel, and the shortest trace
 
@@ -168,14 +177,14 @@ duration. Each point is the mean of 3 processes, bars the range
 `timing_common.graph_time(launch, min_graph_ms=4)`:
 
 1. **Estimate the time per kernel, t,** from a graph of 5 launches (refined once with the real graph).
-2. **Capture a graph of n = ceil(4 ms / t) launches** (a multiple of the number of rotating input sets).
+2. **Capture a graph of n = ceil(4 ms / t) launches**, at least one (a multiple of the number of
+   rotating input sets). A kernel of 4 ms or more gets a graph of its own, where the replay adds
+   under 0.1%; a graph of only a few kernels of 50 to 500 us is the one case where a graph is
+   worse than a plain loop, and this rule never makes one.
 3. **Replay it once, untimed**, then **replay it for at least 1 s inside one event pair**.
    Time per kernel = event pair / (n x replays).
 4. **Use the trace only for per-kernel detail above about 4.3 us**, and **never put events
    around each kernel.**
-5. For kernels well above their launch time (from about 50 us), **a plain loop with one event
-   pair** gives the same answer; a graph is optional there, but if used it must still hold 4 ms
-   of work, not a few kernels.
 
 The helper also has a warm-up (`warmup_ms`, 50 ms by default), which belongs to the power study.
 Checked against the best values of section 4 and its notes (3 processes per kernel, each after
@@ -214,7 +223,7 @@ power effects. Stop and decide how to proceed before running the rest.
 | Step | Command | Time | Gives | Expected on MI355X |
 |---|---|---|---|---|
 | 1 | `python open_checks.py` | 1 min | power, clock, L2 and HBM checks (`checks/checks.json`) | 1,152 W, `ppt_frac` 0, L2 hit 0.08%, HBM 0.985x bytes / time |
-| 2 | `python opening.py --n 1000 --kernel empty --launch graph` | 1 min | empty kernel, graph (also the reference line of step 4) | one pair 1.55 us, trace 4.03 us |
+| 2 | `python opening.py --n 1000 --kernel empty --launch graph` and `python opening.py --n 1000 --kernel empty` | 2 min | empty kernel, graph and plain loop (also the reference lines of steps 4 and 5) | graph: one pair 1.55 us, trace 4.03 us; plain loop: 7.7 and 1.3 us |
 | 3 | `python opening.py --n 1000` | 1 min | five methods on the 1 GiB read, first 10 iterations (`n1000/`) | one pair 150.6 us, events 153.7 us, 10 us gaps with events |
 | 4 | `python opening.py --n 1000 --mib 1 --show trace,loop --ref-empty` | 1 min | 1 MiB read, plain loop | one pair 9.4 us, trace 2.95 us |
 | 5 | `python opening.py --n 1000 --mib 1 --launch graph --ref-empty` | 1 min | 1 MiB read, graph | one pair 2.72 us, trace 4.28 us |

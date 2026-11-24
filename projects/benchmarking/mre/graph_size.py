@@ -246,13 +246,13 @@ def plot_simple(kernel="1 MiB read", min_graph_ms=4.0):
         ax.annotate(f"{r.us:.2f} us", (r.n, r.us), xytext=(6, 6), textcoords="offset points", fontsize=8.5)
     x = np.logspace(0, 4, 200)
     ax.plot(x, f.t_us + f.c_us / x, "-", color="0.4", lw=1,
-            label=f"fit: {f.t_us:.2f} us + {f.c_us:.1f} us / kernels per graph")
+            label=f"fit: {f.t_us:.2f} us + ({f.c_us:.1f} us per replay) / (n kernels per replay)")
     n_min = min_graph_ms * 1e3 / f.t_us
     ax.axvline(n_min, color="tab:green", ls="--", lw=1)
-    ax.text(n_min * 1.1, f.t_us + 0.6 * (g.us.max() - f.t_us), f"{min_graph_ms:g} ms of work\n"
-            f"({n_min:,.0f} kernels): overhead\n{100 * f.c_us / n_min / f.t_us:.2f}%", fontsize=8.5, color="tab:green")
+    ax.text(n_min * 1.1, f.t_us + 0.6 * (g.us.max() - f.t_us), f"graphs of {min_graph_ms:g} ms of work\n"
+            f"({n_min:,.0f} kernels)", fontsize=8.5, color="tab:green")
     ax.set_xscale("log")
-    ax.set_xlabel("kernels per graph (10,000 kernels in total, replayed 10,000 / n times)")
+    ax.set_xlabel("n, kernels per graph (10,000 kernels in total: the graph is replayed 10,000 / n times)")
     ax.set_ylabel("time per kernel (us)")
     ax.set_ylim(0, g.us.max() * 1.15)
     ax.grid(alpha=0.3)

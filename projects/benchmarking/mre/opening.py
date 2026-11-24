@@ -68,7 +68,7 @@ def methods():
 
 
 SHOW = None  # --show: the runs drawn in the figures (all are still run and in opening.csv)
-REF_EMPTY = False  # --ref-empty: dashed line at the empty kernel's back-to-back time (graph run)
+REF_EMPTY = False  # --ref-empty: the empty kernel's one event pair and trace, launched the same way
 
 
 def shown(key):
@@ -76,11 +76,14 @@ def shown(key):
 
 
 def empty_ref_us():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", "empty_n1000_graph",
-                        "opening.csv")
+    """(one event pair, trace without events) per kernel for the empty kernel in the same launch
+    mode: results/opening/empty_n1000[_graph]."""
+    run = "empty_n1000" + ("" if LAUNCH == "eager" else f"_{LAUNCH}")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", run, "opening.csv")
     with open(path) as f:
-        rows = [r for r in csv.DictReader(f) if r["method"].startswith("one event pair")]
-    return float(rows[0]["mean_us"])
+        rows = {r["method"]: float(r["mean_us"]) for r in csv.DictReader(f)}
+    pair = [v for k, v in rows.items() if k.startswith("one event pair")][0]
+    return pair, rows["rocprofv3 kernel trace, no events"]
 
 
 @triton.jit
@@ -253,70 +256,52 @@ def plot_gaps(results, n, out, first=500, count=4):
     loop = {k: med(k, lambda r: r["gpu_loop_ms"] * 1e3 / n) for k in ("trace", "events_trace", "events", "loop")}
     with_events = "events_trace" in have and shown("events_trace")
 
-    # one lane order in both panels: top to bottom, trace without events, then with events
-    lanes = [("trace", "trace, no events", k_no, max(g_no, 0), "tab:red"),
-             ("events_trace", "trace, with events", k_ev, g_ev, "tab:orange")][:2 if with_events else 1]
+    # top to bottom: trace without events, then with events
+    lanes = [("trace", "rocprofv3 trace,\nno events", k_no, max(g_no, 0), "tab:red"),
+             ("events_trace", "rocprofv3 trace,\nwith events", k_ev, g_ev, "tab:orange")][:2 if with_events else 1]
     ys = {key: len(lanes) - 1 - i for i, (key, *_) in enumerate(lanes)}
-    fig, (ax, ax_b) = plt.subplots(1, 2, figsize=(14, 1.3 + 0.95 * len(lanes)),
-                                   gridspec_kw=dict(width_ratios=[1.6, 1], wspace=0.08))
+    fig, ax = plt.subplots(figsize=(15, 1.6 + 1.0 * len(lanes)))
     window = count * np.nanmax([k_ev + g_ev, k_no + max(g_no, 0)])
-    for key, label, _, _, colour in lanes:
+    for key, label, k, g, colour in lanes:
         r = results[(key, median_rep(results, key, "trace_us"))]
         s = np.array(r["trace_start_ns"][first:first + count])
         e = np.array(r["trace_end_ns"][first:first + count])
         t0, y = s[0], ys[key]
         for i in range(count):
             d = (e[i] - s[i]) / 1e3
-            ax.add_patch(Rectangle(((s[i] - t0) / 1e3, y + 0.2), d, 0.6, color=colour, alpha=0.85, lw=0))
-            if d > 0.12 * window:
-                ax.text((s[i] + e[i] - 2 * t0) / 2e3, y + 0.5, f"{d:.1f}", ha="center", va="center", fontsize=8,
-                        color="white")
+            ax.add_patch(Rectangle(((s[i] - t0) / 1e3, y + 0.25), d, 0.5, color=colour, alpha=0.85, lw=0))
+            if d > 0.1 * window:
+                ax.text((s[i] + e[i] - 2 * t0) / 2e3, y + 0.5, f"kernel {d:.1f} us", ha="center", va="center",
+                        fontsize=9, color="white")
             if i:
-                g = (s[i] - e[i - 1]) / 1e3
-                if g > 0.05:
+                g_i = (s[i] - e[i - 1]) / 1e3
+                if g_i > 0.05:
                     gx = (e[i - 1] - t0) / 1e3
-                    ax.add_patch(Rectangle((gx, y + 0.2), g, 0.6, fill=False, hatch="////", edgecolor="0.45", lw=0.5))
-                    ax.text(gx + g / 2, y + 0.5, f"{g:.1f}", ha="center", va="center", fontsize=8,
-                            bbox=dict(fc="white", ec="none", pad=0.5))
+                    ax.add_patch(Rectangle((gx, y + 0.25), g_i, 0.5, color="0.85", lw=0))
+                    ax.annotate(f"idle {g_i:.1f} us", (gx + g_i / 2, y + 0.75), xytext=(0, 3),
+                                textcoords="offset points", ha="center", va="bottom", fontsize=9, color="0.25")
                 else:
-                    ax.plot([(s[i] - t0) / 1e3] * 2, [y + 0.2, y + 0.8], color="white", lw=1.2)
+                    ax.plot([(s[i] - t0) / 1e3] * 2, [y + 0.25, y + 0.75], color="white", lw=1.5)
+        ax.text(window * 1.03, y + 0.5,
+                f"per iteration: {k:.1f} kernel + {g:.1f} idle\nwhole run / N: {loop[key]:.1f} us",
+                va="center", fontsize=9, color="0.2")
     ax.set_yticks([ys[l[0]] + 0.5 for l in lanes])
-    ax.set_yticklabels([l[1] for l in lanes], fontsize=9)
+    ax.set_yticklabels([l[1] for l in lanes], fontsize=9.5)
     ax.set_ylim(0, len(lanes))
-    ax.set_xlim(0, window * 1.02)
-    ax.set_xlabel(f"us since the start of iteration {first} (labels: kernel and gap, us)")
-    ax.set_title(f"{count} consecutive kernels on the GPU (kernel trace)", fontsize=9.5)
+    ax.set_xlim(0, window * 1.25)
+    ax.set_xticks([t for t in ax.get_xticks() if t <= window])
+    ax.set_xlabel(f"us since the start of iteration {first}, from the kernel trace (median process)")
     ax.grid(alpha=0.3, axis="x")
-
-    kmin = np.nanmin([l[2] for l in lanes])
-    lo = kmin - 6 if kmin > 20 else 0.0
-    top = np.nanmax([loop[l[0]] for l in lanes] + [l[2] + l[3] for l in lanes])
-    hi = top + 4 if lo else top * 1.2
-    pad = 0.3 if lo else 0.012 * hi
-    for key, label, k, g, colour in lanes:
-        y = ys[key] + 0.5
-        ax_b.barh(y, k, height=0.6, color=colour, alpha=0.85, lw=0)
-        ax_b.barh(y, g, left=k, height=0.6, color="white", hatch="////", edgecolor="0.45", lw=0.5)
-        ax_b.text(k - pad, y, f"{k:.1f}", ha="right", va="center", color="white", fontsize=8)
-        if g > 0.05:
-            ax_b.text(k + g / 2, y, f"{g:.1f}", ha="center", va="center", fontsize=8,
-                      bbox=dict(fc="white", ec="none", pad=0.5))
-        ax_b.plot(loop[key], y, "D", ms=6, mfc=colour, mec="k", mew=0.8)
-        ax_b.text(loop[key] + 2 * pad, y, f"{loop[key]:.1f}", va="center", fontsize=8)
-    ax_b.set_xlim(lo, hi)
-    ax_b.set_ylim(0, len(lanes))
-    ax_b.set_yticks([])
-    ax_b.set_xlabel("us per iteration (mean)" + (", axis does not start at 0" if lo else ""))
-    ax_b.set_title("Per iteration: kernel + gap\n(diamond: one event pair around the whole run / N)", fontsize=9.5)
-    ax_b.grid(alpha=0.3, axis="x")
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     if not with_events:
         title = "Back to back: no idle time between kernels" if g_no < 0.05 else "The GPU is idle between kernels"
     else:
         title = ("Events insert a gap between kernels" if g_no < 0.05 else
                  "The GPU is idle between kernels, and events make the gap longer")
     fig.suptitle(f"{title} ({HOW[LAUNCH]})" if LAUNCH != "eager" else title, fontsize=12)
-    fig.subplots_adjust(left=0.11, right=0.98, top=0.74 if with_events else 0.64,
-                        bottom=0.27 if with_events else 0.33)
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.82 if with_events else 0.74,
+                        bottom=0.26 if with_events else 0.34)
     fig.savefig(os.path.join(out, "opening_gaps.png"), dpi=130)
     plt.close(fig)
     return dict(kernel_no_events=k_no, kernel_with_events=k_ev, gap_no_events=g_no, gap_with_events=g_ev,
@@ -435,10 +420,12 @@ def plot(results, n, out):
         ax.axhline(r["v"], color=r["colour"], ls="--", lw=1.0)
     ax.axhline(loop_row["v"], color="k", lw=1.8, label=f"{loop_row['method']}: {fmt.format(loop_row['v'])} {unit}")
     if REF_EMPTY:
-        ref = empty_ref_us()
+        pair, trace = empty_ref_us()
         for a in (ax, ax_d):
-            a.axhline(ref, color="0.4", ls=(0, (4, 3)), lw=1.2,
-                      label=f"empty kernel, back to back (graph): {ref:.2f} us" if a is ax else None)
+            a.axhline(pair, color="k", ls=(0, (4, 3)), lw=1.2,
+                      label=f"empty kernel, {HOW[LAUNCH]}: one event pair {pair:.2f} us" if a is ax else None)
+            a.axhline(trace, color="tab:red", ls=(0, (4, 3)), lw=1.2,
+                      label=f"empty kernel, {HOW[LAUNCH]}: trace {trace:.2f} us" if a is ax else None)
     run_v = {r["method"]: float(val(r["gpu_loop_ms"] * 1e3 / n)) for r in rows}  # whole run: one event pair
     body = np.concatenate(list(allv.values()))
     lo, hi = np.percentile(body, 1.5), np.percentile(body, 98.5)
@@ -536,43 +523,27 @@ def plot_first(results, out, last=10):
     have = {m[0] for m in methods()}
     series = [s for s in SERIES if s[1] and s[0] in have and shown(s[0])]
     first_key = dict(event_us="event_first_us", trace_us="trace_first_us")
-    fig, (ax0, ax) = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw=dict(width_ratios=[1, 4], wspace=0.06))
-    off = np.linspace(-0.24, 0.24, len(series))
-    for (key, col, label, _, colour), dx in zip(series, off):
-        for rep, mk in zip(range(3), ("o", "s", "^")):
-            r = results[(key, rep)]
-            y = r[col][:last]
-            ax.plot(np.arange(1, last + 1) + dx, y, mk, ms=4.5, color=colour, alpha=0.85,
-                    label=label if rep == 0 else None)
-            if first_key[col] in r:
-                ax0.plot(dx, r[first_key[col]], mk, ms=4.5, color=colour, alpha=0.85)
-        ax.plot(np.arange(1, last + 1) + dx, np.mean([results[(key, k)][col][:last] for k in range(3)], axis=0),
-                "-", color=colour, lw=0.8, alpha=0.6)
-    loop = np.mean([results[("loop", k)]["gpu_loop_ms"] * 1e3 / (len(results[("trace", k)]["trace_us"]))
+    fig, ax = plt.subplots(figsize=(15, 5.6))
+    x = np.arange(last + 1)
+    ax.axvspan(-0.5, 0.5, color="0.9", lw=0, zorder=0)
+    for key, col, label, _, colour in series:
+        ys = np.array([[results[(key, k)][first_key[col]]] + list(results[(key, k)][col][:last]) for k in range(3)])
+        ax.fill_between(x, ys.min(axis=0), ys.max(axis=0), color=colour, alpha=0.15, lw=0)
+        ax.plot(x, np.median(ys, axis=0), "-o", ms=4, lw=1.6, color=colour, label=label)
+    loop = np.mean([results[("loop", k)]["gpu_loop_ms"] * 1e3 / len(results[("trace", k)]["trace_us"])
                     for k in range(3)]) if "loop" in have and "trace" in have else None
     if loop:
-        ax.axhline(loop, color="k", lw=1.5, label=f"one event pair around the whole loop / N: {loop:.1f} us")
-    lo = min(min(results[(s[0], k)][s[1]][:last]) for s in series for k in range(3))
-    hi = max(max(results[(s[0], k)][s[1]][:last]) for s in series for k in range(3))
-    ax.set_ylim(lo - 0.15 * (hi - lo), hi + 0.15 * (hi - lo))
-    ax.set_xlim(0.5, last + 0.5)
-    ax.set_xticks(range(1, last + 1))
-    ax.set_xlabel("iteration (timed)")
-    ax.yaxis.tick_right()
-    ax.yaxis.set_label_position("right")
-    ax.set_ylabel("measured time (us)")
+        ax.axhline(loop, color="k", lw=1.8, label=f"one event pair around the whole loop / N: {loop:.1f} us")
+    ax.text(0, ax.get_ylim()[1], "iteration 0:\nlaunched,\nnot timed", ha="center", va="top", fontsize=9, color="0.3")
+    ax.set_xlim(-0.5, last + 0.5)
+    ax.set_xticks(x)
+    ax.set_xlabel("iteration")
+    ax.set_ylabel("measured time per iteration (us)")
     ax.grid(alpha=0.3)
-    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, frameon=False)
-    ax.set_title(f"Iterations 1 to {last}: each process (circle, square, triangle); line: mean of 3", fontsize=9.5)
-    ax0.set_xlim(-0.5, 0.5)
-    ax0.set_xticks([0])
-    ax0.set_xticklabels(["0"])
-    ax0.set_xlabel("iteration 0 (not timed)")
-    ax0.set_ylabel("measured time (us)")
-    ax0.grid(alpha=0.3)
-    ax0.set_title("Iteration 0", fontsize=9.5)
-    fig.suptitle(f"The first {last} iterations of the {describe()} ({HOW[LAUNCH]})", fontsize=12)
-    fig.subplots_adjust(left=0.07, right=0.94, top=0.86, bottom=0.27)
+    ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False)
+    ax.set_title("Median process (line) and the range of the 3 processes (band)", fontsize=9.5)
+    fig.suptitle(f"The first {last} iterations of the {describe()}, {HOW[LAUNCH]}", fontsize=12)
+    fig.subplots_adjust(left=0.06, right=0.97, top=0.88, bottom=0.24)
     fig.savefig(os.path.join(out, "opening_first10.png"), dpi=130)
     plt.close(fig)
 
