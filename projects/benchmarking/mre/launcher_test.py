@@ -111,14 +111,48 @@ def run_one(launcher, kernel, out, tag, traced):
     return m
 
 
+def plot(out):
+    """launch_latency.png: host time per launch in a plain loop, per launcher, without and with
+    rocprofv3, against the kernel's back-to-back time."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    rows = json.load(open(os.path.join(out, "rows.json")))
+    names = dict(triton="Triton kernel[grid](...)", direct="compiled kernel run()", hip="C++ hipLaunchKernelGGL")
+    kernels = dict(empty="empty kernel", read="1 MiB read")
+    fig, axs = plt.subplots(1, 2, figsize=(11, 3.8), sharex=True)
+    for ax, (kernel, klabel) in zip(axs, kernels.items()):
+        for i, launcher in enumerate(names):
+            for traced, colour, dy in ((False, "tab:blue", -0.18), (True, "tab:red", 0.18)):
+                v = np.mean([r["enqueue_us"] for r in rows if r["launcher"] == launcher and r["kernel"] == kernel
+                             and r["traced"] == traced])
+                ax.barh(i + dy, v, 0.34, color=colour, alpha=0.85,
+                        label=("under rocprofv3" if traced else "no profiler") if i == 0 else None)
+                ax.text(v + 0.2, i + dy, f"{v:.1f}", va="center", fontsize=8)
+        ax.set_yticks(range(len(names)))
+        ax.set_yticklabels(names.values() if kernel == "empty" else [], fontsize=9)
+        ax.invert_yaxis()
+        ax.set_title(klabel, fontsize=10)
+        ax.set_xlabel("host time per launch (us)")
+        ax.grid(alpha=0.3, axis="x")
+    axs[0].legend(fontsize=8, loc="lower right", frameon=False)
+    fig.suptitle("Launch cost on the host, plain loop of 2000 launches (mean of 3 processes)", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "launch_latency.png"), dpi=130)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/launcher")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--worker", nargs=3)
+    ap.add_argument("--plot", action="store_true", help="only draw launch_latency.png from rows.json")
     a = ap.parse_args()
     if a.worker:
         return worker(*a.worker)
+    if a.plot:
+        return plot(os.path.abspath(a.out))
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     rows = []

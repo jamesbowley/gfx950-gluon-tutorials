@@ -5,8 +5,10 @@ runs. Setup, and the runs that reproduce the existing results, are in the "Repro
 [kernel_timing.md](kernel_timing.md). Run those first, starting with the power check, on the same
 GPU as these.
 
-Run from `mre/` with `HIP_VISIBLE_DEVICES=<gpu>`. Use a result in `kernel_timing.md` only if it
-changes or supports a statement there. Anything else goes in [timing_notes.md](timing_notes.md).
+Run from `mre/` with `HIP_VISIBLE_DEVICES=<gpu>`. A result goes into the document of its part:
+[kernel_timing.md](kernel_timing.md) (how to time), [cache_rotating_buffers.md](cache_rotating_buffers.md)
+(cache and memory) or [power_clock.md](power_clock.md) (power and clock), and only if it changes
+or supports a statement there. Anything else goes in [timing_notes.md](timing_notes.md).
 
 ## Done (23 Nov 2026)
 
@@ -37,8 +39,8 @@ changes or supports a statement there. Anything else goes in [timing_notes.md](t
   3.3 us on the GPU (empty kernel; 2.4 to 2.9 us for the 1 MiB read), the same with the host out
   of the way. Minimum graph duration G = c / 0.001, about 3.3 ms; the method uses 4 ms. For the
   1 GiB read only graphs of 1 kernel are visibly slower (about 1%). Section "Graph overhead" of
-  `kernel_timing.md`. The 32 MiB read's cache hit rate depends on the graph size: in
-  `timing_notes.md`.
+  `kernel_timing.md` (1 MiB read only; the rest in `timing_notes.md`). The 32 MiB read's cache
+  hit rate depends on the graph size: in `cache_rotating_buffers.md`.
 - **Coming out of idle** (`idle_ramp.py`, `results/idle_ramp/`): every kernel pays a one-time cost
   around the first dispatch, growing with the idle gap (10 to 20 us after 100 ms for the shorter
   reads, 23 to 48 us after 5 s). Kernels that depend on the clock
@@ -46,7 +48,7 @@ changes or supports a statement there. Anything else goes in [timing_notes.md](t
   from 2 to 10 ms after 10 ms or more of idle; the power-bound GEMM up to 35% slow for about 20 ms.
   The 1 GiB read has no ramp. Warm-up 50 ms for every kernel. The trace (even started before the
   idle gap) inflates or misses the first-dispatch cost; its ramp agrees with the event pairs.
-  Section "Coming out of idle".
+  In [power_clock.md](power_clock.md).
 - **The recipe** (`timing_common/graph_time.py`, `recipe_check.py`, `results/recipe/`): within
   0.33% of the best values above on the empty kernel, the 1 MiB and 1 GiB reads and the GEMM.
 - **1001 iterations, the first dropped** (`opening.py`): every method runs n + 1 kernels and drops
@@ -74,7 +76,9 @@ possible, but only the first dispatch is slow although every set has its own new
 touching a different buffer helps. Tests that would separate the candidates:
 - **TLB:** after the copy, touch one 4 KiB line per 2 MiB of the sets with a tiny kernel; if that
   removes it, it is translation. Also count translation misses on that dispatch under `--pmc`
-  (UTCL1/UTCL2 counters, if available).
+  (`TCP_UTCL1_TRANSLATION_MISS_sum`; `--pmc` keeps translations between dispatches, unlike the
+  caches, so the count is valid). Against it: cold translations cost under 1% for in-order reads
+  of large allocations, even at 128 GiB of rotation (`tlb.md`).
 - **Idle:** no copy, just the same idle gap (about 7 ms) before the first dispatch. Partly answered
   by `idle_ramp.py`: after 1 to 10 ms of idle the first dispatch is only 2 to 4% slow (1 GiB and
   1 MiB reads), so a 7 ms gap alone does not explain 1.2 to 1.6x.

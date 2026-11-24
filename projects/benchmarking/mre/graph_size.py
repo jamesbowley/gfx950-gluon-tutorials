@@ -230,6 +230,39 @@ def plot(agg):
     plt.close(fig)
 
 
+def plot_simple(kernel="1 MiB read", min_graph_ms=4.0):
+    """graph_overhead_1mib.png: time per kernel against kernels per graph for one kernel (host
+    enqueueing), with the fit t + c / n and the graph size that holds min_graph_ms of work."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    df, agg, fits, _ = analyze()
+    g = agg[(agg.kernel == kernel) & (agg.variant == "plain")].sort_values("n")
+    f = fits[(fits.kernel == kernel) & (fits.variant == "plain")].iloc[0]
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    ax.errorbar(g.n, g.us, yerr=[g.us - g.us_min, g.us_max - g.us], fmt="o", color="tab:blue", ms=6, capsize=3,
+                label=f"{kernel}: one event pair / kernels (mean of 3 processes, bars: range)")
+    for _, r in g.iterrows():
+        ax.annotate(f"{r.us:.2f} us", (r.n, r.us), xytext=(6, 6), textcoords="offset points", fontsize=8.5)
+    x = np.logspace(0, 4, 200)
+    ax.plot(x, f.t_us + f.c_us / x, "-", color="0.4", lw=1,
+            label=f"fit: {f.t_us:.2f} us + {f.c_us:.1f} us / kernels per graph")
+    n_min = min_graph_ms * 1e3 / f.t_us
+    ax.axvline(n_min, color="tab:green", ls="--", lw=1)
+    ax.text(n_min * 1.1, f.t_us + 0.6 * (g.us.max() - f.t_us), f"{min_graph_ms:g} ms of work\n"
+            f"({n_min:,.0f} kernels): overhead\n{100 * f.c_us / n_min / f.t_us:.2f}%", fontsize=8.5, color="tab:green")
+    ax.set_xscale("log")
+    ax.set_xlabel("kernels per graph (10,000 kernels in total, replayed 10,000 / n times)")
+    ax.set_ylabel("time per kernel (us)")
+    ax.set_ylim(0, g.us.max() * 1.15)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8.5, loc="lower left", frameon=False)
+    ax.set_title(f"Each graph replay costs about {f.c_us:.1f} us", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "graph_overhead_1mib.png"), dpi=130)
+    plt.close(fig)
+
+
 def summarize():
     df, agg, fits, bnd = analyze()
     plot(agg)
@@ -277,12 +310,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
     ap.add_argument("--replot", action="store_true")
+    ap.add_argument("--simple", action="store_true", help="also draw graph_overhead_1mib.png (the 1 MiB read only)")
     a = ap.parse_args()
     if a.worker:
         return worker(*a.worker)
     if not a.replot:
         run()
     summarize()
+    if a.simple:
+        plot_simple()
 
 
 if __name__ == "__main__":

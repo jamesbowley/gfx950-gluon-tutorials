@@ -15,8 +15,17 @@ benchmarks as its worked example. The issue's starting material is in this direc
 | 1 No rotating buffer | Done: the sizing rule, measured and checked | [`cache_rotating_buffers.md`](cache_rotating_buffers.md) |
 | 2 Eager launches instead of graph replay, 3 Profiling while timing | Done: the method, graph overhead, launcher overhead, the recipe as a helper | [`kernel_timing.md`](kernel_timing.md), [`timing_notes.md`](timing_notes.md), [`experiments_todo.md`](experiments_todo.md) |
 | 4 Kernel taken out of a model without its clock | Measured on Qwen3 inference and training | [`llm_power/README.md`](llm_power/README.md) |
-| 6 Timing before steady state | The transition out of idle measured (warm-up 50 ms); 25 five-minute runs: settling and run-to-run spread measured; when to stop timing open | [`kernel_timing.md`](kernel_timing.md), [`timing_notes.md`](timing_notes.md) |
+| 6 Timing before steady state | The transition out of idle measured (warm-up 50 ms); 25 five-minute runs: settling and run-to-run spread measured; when to stop timing open | [`power_clock.md`](power_clock.md), [`timing_notes.md`](timing_notes.md) |
 | 5, 7 to 11 | Not started | |
+
+The investigation is split into three parts, one document each:
+1. **How to time:** [`kernel_timing.md`](kernel_timing.md) (methods, launch overhead, graphs and
+   their overhead, the trace floor, the method).
+2. **Cache and memory:** [`cache_rotating_buffers.md`](cache_rotating_buffers.md) (rotating
+   buffers, dirty lines from initialization, padding, memory initialization, TLB and
+   instruction-cache effects).
+3. **Power and clock:** [`power_clock.md`](power_clock.md) (the transition out of idle, warm-up,
+   the long-run steady state).
 
 [`timing.md`](timing.md) is the first, combined write-up; the documents above supersede it.
 
@@ -49,14 +58,16 @@ benchmarks as its worked example. The issue's starting material is in this direc
 ## Results so far
 
 - **Timing methods** ([`kernel_timing.md`](kernel_timing.md)):
-  - Five methods give 150.3 to 155.0 us for one 1 GiB read; events around each kernel read high
+  - Five methods give 150.6 to 155.3 us for one 1 GiB read; events around each kernel read high
     and add a 10 us gap after every kernel.
   - The method: a graph replay with one event pair around it. For the 1 GiB read it agrees with
-    the plain loop within 0.5%; it gives the real back-to-back time down to the 1.7 us dispatch.
-  - The rocprofv3 trace reads max(real time, about 4.3 us) back to back, and is within about 1%
+    the plain loop within the spread between processes; it gives the real back-to-back time down
+    to the 1.55 us dispatch.
+  - The rocprofv3 trace reads max(real time, about 4.2 us) back to back, and is within 1.4%
     above that.
-  - Each graph replay costs about 3.3 us on the GPU: graphs of at least 4 ms of work
-    (`mre/graph_size.py`).
+  - Each graph replay costs 2.4 us (1 MiB read) to 3.3 us (empty kernel) on the GPU: graphs of at
+    least 4 ms of work (`mre/graph_size.py`).
+- **Power and clock** ([`power_clock.md`](power_clock.md)):
   - After idle: a one-time cost around the first dispatch, growing with the idle gap (10 to
     20 us after 100 ms for the shorter reads, 23 to 48 us after 5 s); then, for any kernel that
     depends on the clock, a ramp while the clock dips: a 64 MiB read (not power-bound) runs 1 to 2%
@@ -126,10 +137,13 @@ From `mre/`:
 | Tiles x sets x stride padding | `python tiles_pad.py` | about 15 min | `results/tiles_pad/` |
 | `.cg` check | `python rot_cg_check.py` | about 15 min | `results/rotating/cg_check/` |
 | Initialization and dirty lines | `python rot_init.py ...` (see `cache_rotating_buffers.md`, "Reproducing") | about 5 min each | `results/rotating/init`, `init2` |
-| Trace accuracy, 36 to 60 MiB | see `kernel_timing.md`, step 7b | about 10 min | `results/opening/*mib_n1000_graph_gridfit/` |
+| Trace accuracy, 36 to 60 MiB | see `kernel_timing.md`, step 9b | about 10 min | `results/opening/*mib_n1000_graph_gridfit/` |
 | Graph-replay overhead | `python graph_size.py` (`--replot`) | about 15 min | `results/graph_size/` |
 | Coming out of idle | `python idle_ramp.py` (`--replot`, `--kernels`) | about 35 min | `results/idle_ramp/` |
 | The recipe against the best values | `python recipe_check.py --warmup-ms 50 --min-graph-ms 4` | about 1 min | `results/recipe/` |
+| Instruction cache: flush against code copies | `python icache.py` (`--plot` redraws); see `icache.md` | about 25 min | `results/icache/` |
+| Does `--pmc` reset the caches | `python pmc_reset_check.py` | about 1 min | `results/pmc_reset/` |
+| TLB: 1 to 128 GiB of rotation | `python tlb.py`, then `python tlb.py --pmc --only 0,5`; see `tlb.md` | about 20 min, 136 GiB free | `results/tlb/` |
 | LLM power by phase | see [`llm_power/README.md`](llm_power/README.md) | 1 to 7 min each | `llm_power/results/` |
 
 ## Gotchas met so far
@@ -139,7 +153,10 @@ From `mre/`:
   signal. `PmSampler` now starts it with those variables removed.
 - **Stdlib shadowing:** a stray `/tmp/bisect.py` shadowed the standard library for anything run
   from `/tmp`.
-- **`rocprofv3 --pmc`** serializes the dispatches: use it only for counts, never for time.
+- **`rocprofv3 --pmc`** serializes the dispatches: use it only for counts, never for time. It
+  also resets the instruction cache and L2 before every counted dispatch, so its hit rates show
+  each dispatch starting cold, whatever ran before (`mre/pmc_reset_check.py`). Translations are
+  kept.
 - **Trace durations of queued dispatches** start at the previous dispatch's end, so they include
   the gap. Compare their mean (not the median) with event time / dispatches.
 - **Graph capture runs nothing,** but `rotating.capture(prewarm=True)` runs each launcher once

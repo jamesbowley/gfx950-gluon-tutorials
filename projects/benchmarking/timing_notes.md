@@ -17,8 +17,8 @@ kernel. Back to back (1000 kernels, the first of 1001 dropped):
 | 1 MiB read | 2.85 us | 2.72 us | 4.43 us | 4.28 us |
 
 Before the graph got an untimed first replay, the two agreed within 0.03 us (1.70 against 1.73,
-2.85 against 2.86). The difference now is the start-up after idle (section 4 of
-`kernel_timing.md`), which the graph's untimed replay takes out and the blocked loop, which
+2.85 against 2.86). The difference now is the start-up after idle
+([power_clock.md](power_clock.md)), which the graph's untimed replay takes out and the blocked loop, which
 releases 1001 kernels after 2 s idle, still contains: about 0.15 us per kernel, 150 us in total.
 
 We use the graph in the main document because it is the method we recommend. The blocking
@@ -141,17 +141,36 @@ Either a kernel that starts after idle runs slower (clock, cache or TLB state), 
 start timestamp falls earlier for an isolated kernel. This matters for kernels that are launched
 on their own in a real application, but not for the method. Deferred to the power study.
 
-## Graph size changes what a 32 MiB read keeps in the Infinity Cache
+## Graph overhead: all kernels and variants
 
-In the graph-size runs (`mre/graph_size.py`, `mre/results/graph_size/`), the 32 MiB read (grid
-fitted to the data) does not follow time = t + c / n. With 10,000 kernels in total, it reads
-3.07 us per kernel in graphs of 100, 3.4 us in graphs of 1000 and 4.6 us in graphs of 10,000. The
-firmware's HBM traffic shows why. In graphs of 100, 1.3% of each dispatch's 32 MiB comes from HBM;
-in graphs of 1000, 6.7%; in graphs of 10,000, 45% (power 600 against 859 W, clock the same). So
-for a footprint between the L2 and the Infinity Cache, how often the graph ends changes how much
-the Infinity Cache serves. That is a cache effect, not a cost of the replay, and it belongs with
-[cache_rotating_buffers.md](cache_rotating_buffers.md). Why a replay boundary keeps data in the
-Infinity Cache is not known. A rotating buffer that is cold by the rule there avoids the question.
+`kernel_timing.md` shows the graph overhead with the 1 MiB read only. The full run
+(`mre/graph_size.py`, `mre/results/graph_size/summary.md`, `graph_size.png`): the same total
+number of kernels (10,000; 1000 for the 1 GiB read) captured as graphs of n kernels and replayed
+total / n times inside one event pair, after 2 s idle and 0.5 s of untimed replays, 3 processes
+per point, shuffled. Two variants: the host enqueueing the replays as the GPU runs them (plain),
+and all replays queued behind the blocking kernel first (blocked; at most 12,000 / (n + 1)
+replays fit, so n = 1 has 6000).
+
+| Time per kernel, plain | n = 1 | n = 10 | n = 100 | n = 1000 | n = 10,000 |
+|---|---|---|---|---|---|
+| empty kernel | 4.88 us | 1.88 us | 1.57 us | 1.55 us | 1.54 us |
+| 1 MiB read | 5.10 us | 2.99 us | 2.74 us | 2.72 us | 2.71 us |
+| 1 GiB read | 152.0 us | 149.9 us | 150.5 us | 150.2 us | |
+
+- **Cost per replay (fit t + c / n):** 3.3 us for the empty kernel, 2.4 us for the 1 MiB read
+  (2.7 to 2.9 us without n = 1). Blocked gives the same within 0.03 us, so it is on the GPU. The
+  host's own cost per replay call is 2.5 us.
+- **The 1 GiB read:** the fit cannot resolve it (process-to-process spread up to 1.4%); graphs of
+  one kernel are about 1% slow (151.4 to 152.0 against 150.2 us). Under the trace the replay
+  boundary is visible: a 3.9 us gap before the first kernel of every replay, and none inside a
+  replay. Without the profiler, n = 1 suggests 1.1 to 1.8 us per replay, so part of the cost may
+  overlap the end of the previous kernel.
+- **Where the cost comes from** is not measured. A replay takes one packet more than its kernels
+  (next section), so a barrier or completion packet that drains the GPU between replays is a
+  candidate.
+- **The 32 MiB read** does not follow t + c / n: how often the graph ends changes how much the
+  Infinity Cache serves ([cache_rotating_buffers.md](cache_rotating_buffers.md), "Other
+  observations").
 
 ## The queue behind the blocking kernel holds about 16K packets
 

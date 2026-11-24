@@ -59,10 +59,28 @@ GEMM_N, GEMM_K = 65536, 1024  # GEMM_K set from --k
 GEMMS = dict(gemm64=(64, (64, 256)), gemm256=(256, (256, 256)))  # M, tile: N / 256 = 256 workgroups, one per CU
 RUN_LABEL = dict(eager="loop time (host)", blocked="host time from release to synchronize",
                  graph="host time from replay to synchronize")
+WHOLE_RUN = dict(eager="one event pair around the whole loop", blocked="one event pair around the whole loop",
+                 graph="one event pair around the replays")
 
 
 def methods():
     return [m for m in METHODS if not (LAUNCH == "graph" and m[2] == "per_kernel")]
+
+
+SHOW = None  # --show: the runs drawn in the figures (all are still run and in opening.csv)
+REF_EMPTY = False  # --ref-empty: dashed line at the empty kernel's back-to-back time (graph run)
+
+
+def shown(key):
+    return SHOW is None or key in SHOW
+
+
+def empty_ref_us():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", "empty_n1000_graph",
+                        "opening.csv")
+    with open(path) as f:
+        rows = [r for r in csv.DictReader(f) if r["method"].startswith("one event pair")]
+    return float(rows[0]["mean_us"])
 
 
 @triton.jit
@@ -177,8 +195,6 @@ def worker(n, events, path):
         raise RuntimeError("the blocking kernel timed out before the loop was enqueued")
     if ev:
         res["event_us"] = [ev[2 * i].elapsed_time(ev[2 * i + 1]) * 1e3 for i in range(n + 1)]
-    if events == "none":
-        res.pop("gpu_loop_ms")  # its loop time comes from the trace
     json.dump(res, open(path, "w"))
 
 
@@ -199,12 +215,16 @@ def load(n, out, traced_tags):
         res = json.load(open(os.path.join(out, tag + ".json")))
         if traced:
             path = glob.glob(os.path.join(out, "traces", "**", f"{tag}_kernel_trace.csv"), recursive=True)[0]
-            d = sorted((int(r["Start_Timestamp"]), int(r["End_Timestamp"]))
-                       for r in csv.DictReader(open(path)) if r["Kernel_Name"] == kernel_name())[-n:]
+            d_all = sorted((int(r["Start_Timestamp"]), int(r["End_Timestamp"]))
+                           for r in csv.DictReader(open(path)) if r["Kernel_Name"] == kernel_name())
+            d = d_all[-n:]
             res["trace_us"] = [(e - s) / 1e3 for s, e in d]
             res["trace_start_ns"] = [s for s, _ in d]
             res["trace_end_ns"] = [e for _, e in d]
-            res.setdefault("gpu_loop_ms", (d[-1][1] - d[0][0]) / 1e6)
+            res["trace_loop_ms"] = (d[-1][1] - d[0][0]) / 1e6
+            if len(d_all) > n:  # the dispatch before the timed ones: launch 0 in a plain loop
+                res["trace_first_us"] = (d_all[-n - 1][1] - d_all[-n - 1][0]) / 1e3
+            res.setdefault("gpu_loop_ms", res["trace_loop_ms"])  # runs from before the trace-only pair was kept
         if "event_us" in res:  # pair 0 (launch 0, not timed) reads 186 to 400 us: not the kernel
             res["event_first_us"] = res["event_us"][0]
             res["event_us"] = res["event_us"][1:]
@@ -230,87 +250,73 @@ def plot_gaps(results, n, out, first=500, count=4):
     gaps = lambda r: (np.array(r["trace_start_ns"][1:]) - np.array(r["trace_end_ns"][:-1])) / 1e3
     k_no, k_ev = med("trace", lambda r: np.mean(r["trace_us"])), med("events_trace", lambda r: np.mean(r["trace_us"]))
     g_no, g_ev = med("trace", lambda r: np.median(gaps(r))), med("events_trace", lambda r: np.median(gaps(r)))
-    loop = {k: med(k, lambda r: r["host_ms"] * 1e3 / n) for k in ("trace", "events_trace", "events", "loop")}
-    with_events = "events_trace" in have
+    loop = {k: med(k, lambda r: r["gpu_loop_ms"] * 1e3 / n) for k in ("trace", "events_trace", "events", "loop")}
+    with_events = "events_trace" in have and shown("events_trace")
 
-    fig, (ax, ax_b) = plt.subplots(1, 2, figsize=(15, 4.6 if with_events else 3.4),
-                                   gridspec_kw=dict(width_ratios=[1.6, 1], wspace=0.25))
-    lanes = [("trace", "rocprofv3 kernel trace,\nno events", "tab:red"),
-             ("events_trace", "rocprofv3 kernel trace,\nwith events", "tab:orange")][:2 if with_events else 1]
+    # one lane order in both panels: top to bottom, trace without events, then with events
+    lanes = [("trace", "trace, no events", k_no, max(g_no, 0), "tab:red"),
+             ("events_trace", "trace, with events", k_ev, g_ev, "tab:orange")][:2 if with_events else 1]
+    ys = {key: len(lanes) - 1 - i for i, (key, *_) in enumerate(lanes)}
+    fig, (ax, ax_b) = plt.subplots(1, 2, figsize=(14, 1.3 + 0.95 * len(lanes)),
+                                   gridspec_kw=dict(width_ratios=[1.6, 1], wspace=0.08))
     window = count * np.nanmax([k_ev + g_ev, k_no + max(g_no, 0)])
-    for li, (key, label, colour) in enumerate(lanes):
+    for key, label, _, _, colour in lanes:
         r = results[(key, median_rep(results, key, "trace_us"))]
         s = np.array(r["trace_start_ns"][first:first + count])
         e = np.array(r["trace_end_ns"][first:first + count])
-        t0 = s[0]
-        y = len(lanes) - 1 - li
+        t0, y = s[0], ys[key]
         for i in range(count):
-            ax.add_patch(Rectangle(((s[i] - t0) / 1e3, y + 0.15), (e[i] - s[i]) / 1e3, 0.7, color=colour, alpha=0.85))
-            wide = (e[i] - s[i]) / 1e3 > 0.12 * window
-            if wide:
-                ax.text((s[i] + e[i] - 2 * t0) / 2e3, y + 0.5, f"kernel {(e[i] - s[i]) / 1e3:.1f} us",
-                        ha="center", va="center", fontsize=8, color="white")
-            else:
-                ax.annotate(f"kernel\n{(e[i] - s[i]) / 1e3:.1f} us", ((s[i] + e[i] - 2 * t0) / 2e3, y + 0.85),
-                            ha="center", va="bottom", fontsize=7.5, xytext=(0, 2), textcoords="offset points")
+            d = (e[i] - s[i]) / 1e3
+            ax.add_patch(Rectangle(((s[i] - t0) / 1e3, y + 0.2), d, 0.6, color=colour, alpha=0.85, lw=0))
+            if d > 0.12 * window:
+                ax.text((s[i] + e[i] - 2 * t0) / 2e3, y + 0.5, f"{d:.1f}", ha="center", va="center", fontsize=8,
+                        color="white")
             if i:
                 g = (s[i] - e[i - 1]) / 1e3
                 if g > 0.05:
                     gx = (e[i - 1] - t0) / 1e3
-                    ax.add_patch(Rectangle((gx, y + 0.15), g, 0.7, fill=False, hatch="////",
-                                           edgecolor="0.3", lw=0.6))
-                    if g > 0.07 * window:
-                        ax.text(gx + g / 2, y + 0.5, f"gap {g:.1f} us", ha="center", va="center", fontsize=8,
-                                bbox=dict(fc="white", ec="none", pad=1))
-                    else:
-                        ax.annotate(f"gap {g:.1f} us", (gx + g / 2, y + 0.88), ha="center",
-                                    fontsize=8, xytext=(0, 4), textcoords="offset points")
+                    ax.add_patch(Rectangle((gx, y + 0.2), g, 0.6, fill=False, hatch="////", edgecolor="0.45", lw=0.5))
+                    ax.text(gx + g / 2, y + 0.5, f"{g:.1f}", ha="center", va="center", fontsize=8,
+                            bbox=dict(fc="white", ec="none", pad=0.5))
                 else:
-                    ax.plot([(s[i] - t0) / 1e3] * 2, [y + 0.15, y + 0.85], color="k", lw=0.8)
-    ax.set_yticks([len(lanes) - 1 - i + 0.5 for i in range(len(lanes))])
+                    ax.plot([(s[i] - t0) / 1e3] * 2, [y + 0.2, y + 0.8], color="white", lw=1.2)
+    ax.set_yticks([ys[l[0]] + 0.5 for l in lanes])
     ax.set_yticklabels([l[1] for l in lanes], fontsize=9)
-    ax.set_ylim(-0.15, len(lanes) + 0.2)
+    ax.set_ylim(0, len(lanes))
     ax.set_xlim(0, window * 1.02)
-    ax.set_xlabel(f"us since the start of iteration {first}")
-    ax.set_title(f"{count} consecutive kernels on the GPU, from the kernel trace", fontsize=10)
+    ax.set_xlabel(f"us since the start of iteration {first} (labels: kernel and gap, us)")
+    ax.set_title(f"{count} consecutive kernels on the GPU (kernel trace)", fontsize=9.5)
     ax.grid(alpha=0.3, axis="x")
 
-    bars = [("trace, no events", k_no, max(g_no, 0), loop["trace"], "tab:red"),
-            ("trace, with events", k_ev, g_ev, loop["events_trace"], "tab:orange")][:len(lanes)]
-    kmin = np.nanmin([k_ev, k_no])
+    kmin = np.nanmin([l[2] for l in lanes])
     lo = kmin - 6 if kmin > 20 else 0.0
-    top = np.nanmax(list(loop.values()) + [k_ev + g_ev, k_no + g_no])
-    hi = top + 5 if lo else top * 1.15
-    pad = 0.4 if lo else 0.012 * hi
-    for i, (label, k, g, l, colour) in enumerate(bars):
-        ax_b.barh(i, k, color=colour, alpha=0.85)
-        ax_b.barh(i, g, left=k, color="white", hatch="////", edgecolor="0.3", lw=0.6)
-        if lo or k > 0.25 * hi:
-            ax_b.text(k - (1 if lo else 2 * pad), i, f"kernel {k:.1f}", ha="right", va="center", color="white",
-                      fontsize=8)
-        else:
-            ax_b.text(k + pad, i - 0.28, f"kernel {k:.1f}", va="center", fontsize=8)
+    top = np.nanmax([loop[l[0]] for l in lanes] + [l[2] + l[3] for l in lanes])
+    hi = top + 4 if lo else top * 1.2
+    pad = 0.3 if lo else 0.012 * hi
+    for key, label, k, g, colour in lanes:
+        y = ys[key] + 0.5
+        ax_b.barh(y, k, height=0.6, color=colour, alpha=0.85, lw=0)
+        ax_b.barh(y, g, left=k, height=0.6, color="white", hatch="////", edgecolor="0.45", lw=0.5)
+        ax_b.text(k - pad, y, f"{k:.1f}", ha="right", va="center", color="white", fontsize=8)
         if g > 0.05:
-            ax_b.text(k + g + pad, i + 0.28, f"+ gap {g:.1f}", va="center", fontsize=8)
-        ax_b.plot(l, i, "D", ms=7, mfc=colour, mec="k", label=f"{RUN_LABEL[LAUNCH]} / N" if i == 0 else None)
-        ax_b.text(l + pad, i - 0.2, f"loop/N {l:.1f}", va="center", fontsize=8)
+            ax_b.text(k + g / 2, y, f"{g:.1f}", ha="center", va="center", fontsize=8,
+                      bbox=dict(fc="white", ec="none", pad=0.5))
+        ax_b.plot(loop[key], y, "D", ms=6, mfc=colour, mec="k", mew=0.8)
+        ax_b.text(loop[key] + 2 * pad, y, f"{loop[key]:.1f}", va="center", fontsize=8)
     ax_b.set_xlim(lo, hi)
-    ax_b.set_yticks(range(len(bars)))
-    ax_b.set_yticklabels([b[0] for b in bars], fontsize=9)
-    ax_b.set_ylim(-0.6, len(bars) - 0.2)
-    ax_b.set_xlabel("us per iteration" + (" (axis does not start at 0)" if lo else ""))
-    ax_b.set_title("Per iteration: kernel + gap (trace) against loop time / N" + (
-        f"\nevents add {loop['events_trace'] - loop['trace']:.1f} us per iteration under the trace, "
-        f"{loop['events'] - loop['loop']:.1f} us without it" if with_events else ""), fontsize=9.5)
+    ax_b.set_ylim(0, len(lanes))
+    ax_b.set_yticks([])
+    ax_b.set_xlabel("us per iteration (mean)" + (", axis does not start at 0" if lo else ""))
+    ax_b.set_title("Per iteration: kernel + gap\n(diamond: one event pair around the whole run / N)", fontsize=9.5)
     ax_b.grid(alpha=0.3, axis="x")
-    ax_b.legend(fontsize=8, loc="lower right")
     if not with_events:
         title = "Back to back: no idle time between kernels" if g_no < 0.05 else "The GPU is idle between kernels"
     else:
         title = ("Events insert a gap between kernels" if g_no < 0.05 else
                  "The GPU is idle between kernels, and events make the gap longer")
     fig.suptitle(f"{title} ({HOW[LAUNCH]})" if LAUNCH != "eager" else title, fontsize=12)
-    fig.subplots_adjust(left=0.12, right=0.97, top=0.82 if with_events else 0.74, bottom=0.14 if with_events else 0.2)
+    fig.subplots_adjust(left=0.11, right=0.98, top=0.74 if with_events else 0.64,
+                        bottom=0.27 if with_events else 0.33)
     fig.savefig(os.path.join(out, "opening_gaps.png"), dpi=130)
     plt.close(fig)
     return dict(kernel_no_events=k_no, kernel_with_events=k_ev, gap_no_events=g_no, gap_with_events=g_ev,
@@ -406,9 +412,10 @@ def plot(results, n, out):
     else:
         val = lambda us: NBYTES / (np.asarray(us) * 1e-6) / 1e12
         unit, ylabel, fmt = "TB/s", "bandwidth = bytes read / measured time (TB/s)", "{:.3f}"
-    rows = summarize(results, n)
-    for r in rows:
+    rows_all = summarize(results, n)
+    for r in rows_all:
         r["v"] = float(val(r["mean_us"]))
+    rows = [r for r in rows_all if shown(r["key"])]
     per_iter = [r for r in rows if r["col"]]
     loop_row = [r for r in rows if not r["col"]][0]
     # ---- opening.png ---------------------------------------------------------------------------
@@ -427,7 +434,12 @@ def plot(results, n, out):
                 label=f"{r['method']}: mean {fmt.format(r['v'])} {unit}")
         ax.axhline(r["v"], color=r["colour"], ls="--", lw=1.0)
     ax.axhline(loop_row["v"], color="k", lw=1.8, label=f"{loop_row['method']}: {fmt.format(loop_row['v'])} {unit}")
-    run_v = {r["method"]: float(val(r["host_ms"] * 1e3 / n)) for r in rows}  # whole run, host time
+    if REF_EMPTY:
+        ref = empty_ref_us()
+        for a in (ax, ax_d):
+            a.axhline(ref, color="0.4", ls=(0, (4, 3)), lw=1.2,
+                      label=f"empty kernel, back to back (graph): {ref:.2f} us" if a is ax else None)
+    run_v = {r["method"]: float(val(r["gpu_loop_ms"] * 1e3 / n)) for r in rows}  # whole run: one event pair
     body = np.concatenate(list(allv.values()))
     lo, hi = np.percentile(body, 1.5), np.percentile(body, 98.5)
     pad = 0.04 * (hi - lo)
@@ -463,8 +475,8 @@ def plot(results, n, out):
             ax_d.annotate("", xy=(i - 0.2, rb), xytext=(i - 0.2, r["v"]),
                           arrowprops=dict(arrowstyle="-|>", color="0.25", lw=1.0, shrinkA=0, shrinkB=4))
         ax_d.plot(i - 0.2, rb, "D", ms=6, mfc=r["colour"], mec="k", mew=0.8,
-                  label=(f"whole run: {RUN_LABEL[LAUNCH]} / N" if as_time else
-                         f"whole run: all kernels' bytes / {RUN_LABEL[LAUNCH]}") if i == 0 else None)
+                  label=(f"whole run: {WHOLE_RUN[LAUNCH]} / N" if as_time else
+                         f"whole run: all kernels' bytes / {WHOLE_RUN[LAUNCH]}") if i == 0 else None)
         ax_d.text(i - 0.08, rb, f"{rb:.2f}" if not as_time else f"{rb:.1f}", fontsize=7, va="center")
     ax_d.axhline(loop_row["v"], color="k", lw=1.8)
     ax_d.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.45, -0.09), frameon=False)
@@ -510,13 +522,63 @@ def plot(results, n, out):
     fig.savefig(os.path.join(out, "opening_summary.png"), dpi=130)
     plt.close(fig)
 
-    df = pd.DataFrame(rows).drop(columns=["short", "colour", "key", "col", "v"])
+    df = pd.DataFrame(rows_all).drop(columns=["short", "colour", "key", "col", "v"])
     df.to_csv(os.path.join(out, "opening.csv"), index=False, float_format="%.4f")
     print(df.round(3).to_string(index=False))
 
 
+def plot_first(results, out, last=10):
+    """opening_first10.png: iterations 0 to ``last`` of each per-iteration method, every process.
+    Iteration 0 is launched but not timed (left out of every other number)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    have = {m[0] for m in methods()}
+    series = [s for s in SERIES if s[1] and s[0] in have and shown(s[0])]
+    first_key = dict(event_us="event_first_us", trace_us="trace_first_us")
+    fig, (ax0, ax) = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw=dict(width_ratios=[1, 4], wspace=0.06))
+    off = np.linspace(-0.24, 0.24, len(series))
+    for (key, col, label, _, colour), dx in zip(series, off):
+        for rep, mk in zip(range(3), ("o", "s", "^")):
+            r = results[(key, rep)]
+            y = r[col][:last]
+            ax.plot(np.arange(1, last + 1) + dx, y, mk, ms=4.5, color=colour, alpha=0.85,
+                    label=label if rep == 0 else None)
+            if first_key[col] in r:
+                ax0.plot(dx, r[first_key[col]], mk, ms=4.5, color=colour, alpha=0.85)
+        ax.plot(np.arange(1, last + 1) + dx, np.mean([results[(key, k)][col][:last] for k in range(3)], axis=0),
+                "-", color=colour, lw=0.8, alpha=0.6)
+    loop = np.mean([results[("loop", k)]["gpu_loop_ms"] * 1e3 / (len(results[("trace", k)]["trace_us"]))
+                    for k in range(3)]) if "loop" in have and "trace" in have else None
+    if loop:
+        ax.axhline(loop, color="k", lw=1.5, label=f"one event pair around the whole loop / N: {loop:.1f} us")
+    lo = min(min(results[(s[0], k)][s[1]][:last]) for s in series for k in range(3))
+    hi = max(max(results[(s[0], k)][s[1]][:last]) for s in series for k in range(3))
+    ax.set_ylim(lo - 0.15 * (hi - lo), hi + 0.15 * (hi - lo))
+    ax.set_xlim(0.5, last + 0.5)
+    ax.set_xticks(range(1, last + 1))
+    ax.set_xlabel("iteration (timed)")
+    ax.yaxis.tick_right()
+    ax.yaxis.set_label_position("right")
+    ax.set_ylabel("measured time (us)")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, frameon=False)
+    ax.set_title(f"Iterations 1 to {last}: each process (circle, square, triangle); line: mean of 3", fontsize=9.5)
+    ax0.set_xlim(-0.5, 0.5)
+    ax0.set_xticks([0])
+    ax0.set_xticklabels(["0"])
+    ax0.set_xlabel("iteration 0 (not timed)")
+    ax0.set_ylabel("measured time (us)")
+    ax0.grid(alpha=0.3)
+    ax0.set_title("Iteration 0", fontsize=9.5)
+    fig.suptitle(f"The first {last} iterations of the {describe()} ({HOW[LAUNCH]})", fontsize=12)
+    fig.subplots_adjust(left=0.07, right=0.94, top=0.86, bottom=0.27)
+    fig.savefig(os.path.join(out, "opening_first10.png"), dpi=130)
+    plt.close(fig)
+
+
 def main():
-    global NBYTES, LAUNCH, GRID_FIT, KERNEL, GEMM_K, REPLAYS
+    global NBYTES, LAUNCH, GRID_FIT, KERNEL, GEMM_K, REPLAYS, SHOW, REF_EMPTY
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1000, help="iterations per run")
     ap.add_argument("--mib", type=float, default=1024, help="buffer size read by every iteration")
@@ -531,7 +593,13 @@ def main():
     ap.add_argument("--replays", type=int, default=1,
                     help="graph mode: replay the graph of --n kernels this many times inside the one event pair "
                          "and the trace (per-kernel numbers use n x replays)")
+    ap.add_argument("--show", help="comma-separated runs to draw (events, events_trace, trace, loop); "
+                                   "all are still run and written to opening.csv")
+    ap.add_argument("--ref-empty", action="store_true",
+                    help="draw the empty kernel's back-to-back time (results/opening/empty_n1000_graph)")
     a = ap.parse_args()
+    SHOW = set(a.show.split(",")) if a.show else None
+    REF_EMPTY = a.ref_empty
     NBYTES = int(a.mib * 2**20)
     LAUNCH = a.launch
     GRID_FIT = a.grid_fit
@@ -554,6 +622,8 @@ def main():
     total = a.n * REPLAYS
     results = load(total, out, None)
     plot(results, total, out)
+    if LAUNCH == "eager":
+        plot_first(results, out)
     print(json.dumps({k: round(v, 2) for k, v in plot_gaps(results, total, out).items()}))
 
 

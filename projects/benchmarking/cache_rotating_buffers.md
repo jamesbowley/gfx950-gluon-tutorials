@@ -172,6 +172,13 @@ processes, each allocating 4 sets once and alternating eight 60 s windows over s
   read is still 1.27x, so part of it is a first-dispatch cost unrelated to the copy. Cache
   maintenance after the copy, or address translation for pages the copy engine wrote, remain
   possible causes.
+- **Graph size changes what a 32 MiB read keeps in the Infinity Cache.** In the graph-size runs
+  (`mre/graph_size.py`), the same 10,000 kernels of a 32 MiB read (grid fitted to the data) read
+  3.07 us per kernel in graphs of 100, 3.4 us in graphs of 1000 and 4.6 us in graphs of 10,000.
+  The firmware's HBM traffic per dispatch is 1.3%, 6.7% and 45% of the 32 MiB (power 600 against
+  859 W, clock the same). So for a footprint between the L2 and the Infinity Cache, how often the
+  graph ends changes how much the Infinity Cache serves. Why a replay boundary keeps data cached
+  is not known; a rotating buffer that is cold by the rule avoids the question.
 
 ## The rule
 

@@ -61,36 +61,36 @@ def collect(n):
 
 
 def plot_graph(df, n, out):
-    """sweep_graph.png: graph mode only, real time (one pair / N) against the trace, plus the
-    plain-loop trace; linear size axis around the point where the trace meets the real time."""
+    """sweep_graph.png: graph mode only, real time (one pair / N) against the trace, on a linear
+    size axis: the reads up to 8 MiB, where both curves are flat, bunch at the left, and the
+    region where the trace meets the real time gets the width."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     g = df[df["mode"] == "graph"]
     real = g[g["method"].str.startswith("one event pair")].sort_values("mib")
     trace = g[g["method"] == "rocprofv3 kernel trace, no events"].sort_values("mib")
-    eager = df[(df["mode"] == "eager") & (df["method"] == "rocprofv3 kernel trace, no events")].sort_values("mib")
-    fig, axs = plt.subplots(1, 2, figsize=(14, 5.2))
-    for ax, logx in zip(axs, (True, False)):
-        for d, lab, c, ls in ((real, "graph: one event pair around the replay / N (real time)", "k", "-"),
-                              (trace, "graph: rocprofv3 trace, mean duration", "tab:red", "-"),
-                              (eager, "plain loop: rocprofv3 trace, mean duration", "tab:red", ":")):
-            sel = d if logx else d[d["mib"] >= 16]
-            ax.errorbar(sel["mib"], sel["mean_us"], yerr=[sel["mean_us"] - sel["min_us"], sel["max_us"] - sel["mean_us"]]
-                        if "min_us" in sel else None, fmt=ls, marker="o", ms=4, color=c, lw=1.5, capsize=2, label=lab)
-        ax.grid(alpha=0.3)
-        ax.set_ylabel("time per kernel (us)")
-        if logx:
-            ax.set_xscale("log", base=2)
-            ax.set_xticks(SIZES_MIB)
-            ax.set_xticklabels([f"{m * 1024:g}K" if m < 1 else f"{m:g}M" for m in SIZES_MIB], fontsize=8)
-            ax.set_title("all sizes", fontsize=10)
-        else:
-            ax.set_title("16 to 64 MiB, where the trace meets the real time", fontsize=10)
-        ax.set_xlabel("bytes read per kernel" + ("" if logx else " (MiB)"))
-        ax.set_ylim(0, None)
-    axs[0].legend(fontsize=8, loc="upper left")
-    fig.suptitle(f"Read kernel replayed as a graph: real time against the rocprofv3 trace "
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for d, lab, c in ((real, "one event pair around the replay / N (the real time)", "k"),
+                      (trace, "rocprofv3 trace, mean duration", "tab:red")):
+        ax.errorbar(d["mib"], d["mean_us"], yerr=[d["mean_us"] - d["min_us"], d["max_us"] - d["mean_us"]],
+                    fmt="-", marker="o", ms=4, color=c, lw=1.5, capsize=2, label=lab)
+    small = real[real["mib"] <= 8]
+    ax.annotate(f"64 KiB to 8 MiB: {small['mean_us'].min():.1f} to {small['mean_us'].max():.1f} us",
+                (4, small["mean_us"].max()), xytext=(6, 1.0), fontsize=8.5,
+                arrowprops=dict(arrowstyle="-", color="0.4", lw=0.8))
+    floor = trace[trace["mib"] <= 32]["mean_us"]
+    ax.axhspan(floor.min(), floor.max(), color="tab:red", alpha=0.08, lw=0)
+    ax.text(1, floor.max() + 0.12, f"trace floor, back to back: {floor.min():.1f} to {floor.max():.1f} us",
+            fontsize=8.5, color="tab:red")
+    ax.set_xlim(0, 66)
+    ax.set_ylim(0, None)
+    ax.set_xticks(range(0, 65, 8))
+    ax.set_xlabel("MiB read per kernel")
+    ax.set_ylabel("time per kernel (us)")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8.5, loc="upper left", frameon=False)
+    ax.set_title(f"Read kernel replayed as a graph: real time against the rocprofv3 trace\n"
                  f"({n} kernels per run, mean of 3 processes, bars: range)", fontsize=11)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "sweep_graph.png"), dpi=130)
