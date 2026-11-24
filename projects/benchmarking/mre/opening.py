@@ -75,15 +75,23 @@ def shown(key):
     return SHOW is None or key in SHOW
 
 
-def empty_ref_us():
-    """(one event pair, trace without events) per kernel for the empty kernel in the same launch
-    mode: results/opening/empty_n1000[_graph]."""
+def empty_ref(n):
+    """The empty kernel launched the same way (results/opening/empty_n1000[_graph]): its one event
+    pair per kernel (mean of 3 processes), and per process the trace's last n durations and the
+    trace run's whole-run event pair."""
     run = "empty_n1000" + ("" if LAUNCH == "eager" else f"_{LAUNCH}")
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", run, "opening.csv")
-    with open(path) as f:
-        rows = {r["method"]: float(r["mean_us"]) for r in csv.DictReader(f)}
-    pair = [v for k, v in rows.items() if k.startswith("one event pair")][0]
-    return pair, rows["rocprofv3 kernel trace, no events"]
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", run)
+    with open(os.path.join(d, "opening.csv")) as f:
+        pair = [float(r["mean_us"]) for r in csv.DictReader(f) if r["method"].startswith("one event pair")][0]
+    reps = {}
+    for rep in range(3):
+        path = glob.glob(os.path.join(d, "traces", "**", f"trace_r{rep}_kernel_trace.csv"), recursive=True)[0]
+        tr = sorted((int(r["Start_Timestamp"]), int(r["End_Timestamp"]))
+                    for r in csv.DictReader(open(path)) if r["Kernel_Name"] == "empty_kernel")[-n:]
+        js = json.load(open(os.path.join(d, f"trace_r{rep}.json")))
+        reps[rep] = dict(trace_us=[(e - s) / 1e3 for s, e in tr],
+                         gpu_loop_ms=js.get("gpu_loop_ms", (tr[-1][1] - tr[0][0]) / 1e6))
+    return pair, reps
 
 
 @triton.jit
@@ -403,6 +411,14 @@ def plot(results, n, out):
     rows = [r for r in rows_all if shown(r["key"])]
     per_iter = [r for r in rows if r["col"]]
     loop_row = [r for r in rows if not r["col"]][0]
+    empty_pair = None
+    if REF_EMPTY:  # the empty kernel's trace as one more series, in grey
+        empty_pair, reps = empty_ref(n)
+        results = {**results, **{("empty_trace", k): v for k, v in reps.items()}}
+        mean = float(np.mean([np.mean(v["trace_us"]) for v in reps.values()]))
+        per_iter.append(dict(method="empty kernel: rocprofv3 kernel trace, no events", short="empty kernel:\ntrace",
+                             colour="0.5", key="empty_trace", col="trace_us", v=float(val(mean)), mean_us=mean,
+                             gpu_loop_ms=float(np.mean([v["gpu_loop_ms"] for v in reps.values()]))))
     # ---- opening.png ---------------------------------------------------------------------------
     fig = plt.figure(figsize=(15, 7))
     gs = fig.add_gridspec(1, 2, width_ratios=[3.2, 1], wspace=0.03)
@@ -419,19 +435,21 @@ def plot(results, n, out):
                 label=f"{r['method']}: mean {fmt.format(r['v'])} {unit}")
         ax.axhline(r["v"], color=r["colour"], ls="--", lw=1.0)
     ax.axhline(loop_row["v"], color="k", lw=1.8, label=f"{loop_row['method']}: {fmt.format(loop_row['v'])} {unit}")
-    if REF_EMPTY:
-        pair, trace = empty_ref_us()
+    if empty_pair is not None:
         for a in (ax, ax_d):
-            a.axhline(pair, color="k", ls=(0, (4, 3)), lw=1.2,
-                      label=f"empty kernel, {HOW[LAUNCH]}: one event pair {pair:.2f} us" if a is ax else None)
-            a.axhline(trace, color="tab:red", ls=(0, (4, 3)), lw=1.2,
-                      label=f"empty kernel, {HOW[LAUNCH]}: trace {trace:.2f} us" if a is ax else None)
-    run_v = {r["method"]: float(val(r["gpu_loop_ms"] * 1e3 / n)) for r in rows}  # whole run: one event pair
+            a.axhline(empty_pair, color="0.5", ls=(0, (4, 3)), lw=1.5,
+                      label=f"empty kernel: {loop_row['method']}: {fmt.format(empty_pair)} {unit}" if a is ax else None)
+    # legend: the read's series, then the empty kernel's; each trace above its event pair
+    h, l = ax.get_legend_handles_labels()
+    order = sorted(range(len(l)), key=lambda i: (l[i].startswith("empty kernel"), "event pair" in l[i]))
+    ax.legend([h[i] for i in order], [l[i] for i in order], fontsize=8.5, loc="upper center",
+              bbox_to_anchor=(0.6, -0.1), ncol=2, frameon=False)
+    run_v = {r["method"]: float(val(r["gpu_loop_ms"] * 1e3 / n)) for r in rows + per_iter}  # whole run: one event pair
     body = np.concatenate(list(allv.values()))
     lo, hi = np.percentile(body, 1.5), np.percentile(body, 98.5)
     pad = 0.04 * (hi - lo)
     if as_time:
-        lo, hi = 0.0, max(hi, max(run_v.values()) + pad)
+        lo, hi = 0.0, max(hi, max(run_v.values()) + pad) * 1.05
     else:
         lo = min(lo, min(run_v.values()) - pad)
     ax.set_ylim(lo - (0 if as_time else pad), hi + pad)
@@ -442,7 +460,6 @@ def plot(results, n, out):
                  "rolling median of 25 (line) and its middle 50% (band); "
                  "dashed: mean of 3 processes", fontsize=9.5)
     ax.grid(alpha=0.3)
-    ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.6, -0.1), ncol=2, frameon=False)
 
     grid = np.linspace(*ax.get_ylim(), 400)
     kdes = {r["method"]: gaussian_kde(allv[r["method"]])(grid) for r in per_iter}
@@ -480,9 +497,11 @@ def plot(results, n, out):
     ax_d.set_title(f"Distribution of all {3 * n:,} iterations (bar: middle 50%,\ndot: median, tick: mean) "
                    "and what the whole run delivered (diamond)", fontsize=9)
     fig.suptitle(f"The same {describe()}, {n} iterations {HOW[LAUNCH]}, timed {len(rows)} ways"
+                 + ("\n(grey: an empty kernel, launched the same way)" if empty_pair is not None else "")
                  + ("\n(events inside a captured graph cannot be timed on HIP)" if LAUNCH == "graph" else ""),
                  fontsize=12)
-    fig.subplots_adjust(left=0.06, right=0.94, top=0.88, bottom=0.2)
+    extra = (empty_pair is not None) + (LAUNCH == "graph")
+    fig.subplots_adjust(left=0.06, right=0.94, top=0.88 - 0.035 * extra, bottom=0.2)
     fig.savefig(os.path.join(out, "opening.png"), dpi=130)
     plt.close(fig)
 

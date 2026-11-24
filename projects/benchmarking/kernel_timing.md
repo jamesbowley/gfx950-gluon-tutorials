@@ -92,9 +92,9 @@ At 1 MiB the kernel takes about 3 us, and the picture falls apart.
 ![1 MiB read, plain loop](mre/results/opening/1mib_n1000/opening.png)
 
 The one event pair now reads 9.4 us per kernel, three times the kernel. The trace reads 2.95 us
-per kernel, with 11.0 us gaps between kernels (median). The dashed lines are a kernel that does
-nothing, launched the same way: its one event pair reads 7.7 us and its trace 1.3 us. So an
-empty kernel takes almost as long per iteration as the 1 MiB read, and neither number is the
+per kernel, with 11.0 us gaps between kernels (median). Grey is a kernel that does nothing,
+launched the same way: its trace reads 1.3 us and its one event pair 7.7 us. So an empty kernel
+takes almost as long per iteration as the 1 MiB read, and the event pair measures neither
 kernel. The cause is **launch overhead**: when the kernel is shorter than the host's time to
 launch the next one, the GPU finishes and waits, so the loop measures the host, not the GPU.
 
@@ -122,7 +122,7 @@ difference).
 ![1 MiB read, replayed as one graph](mre/results/opening/1mib_n1000_graph/opening.png)
 
 The one event pair now reads 2.72 us per kernel, the real back-to-back time. The trace reads
-4.28 us, 57% too high (section 5).
+4.28 us, 57% too high, and for the empty kernel (grey) 4.03 us against 1.55 us (section 5).
 
 For a long kernel the graph changes nothing: the 1 GiB read as a graph reads 149.9 us (149.1 to
 151.1), against 150.6 us for one event pair around the plain loop, within the spread between
