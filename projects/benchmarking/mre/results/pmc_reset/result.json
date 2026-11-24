@@ -1,0 +1,506 @@
+{
+ "icache": [
+  {
+   "name": "straight 16 KB",
+   "dispatches": [
+    {
+     "SQC_ICACHE_HITS": 531256.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531237.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531310.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531198.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531544.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531339.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531180.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531121.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531162.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531178.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531186.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531232.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531365.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531137.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531177.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531127.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531195.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531197.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531144.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    },
+    {
+     "SQC_ICACHE_HITS": 531282.0,
+     "SQC_ICACHE_MISSES": 720.0,
+     "SQC_ICACHE_REQ": 536320.0,
+     "SQC_TC_INST_REQ": 40176.0
+    }
+   ]
+  },
+  {
+   "name": "straight 64 KB",
+   "dispatches": [
+    {
+     "SQC_ICACHE_HITS": 2091756.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091770.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091772.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091854.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091950.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091882.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2092063.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091851.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091784.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091873.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2092073.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091890.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091737.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091680.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091764.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091798.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091782.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2092147.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2091758.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    },
+    {
+     "SQC_ICACHE_HITS": 2092076.0,
+     "SQC_ICACHE_MISSES": 2448.0,
+     "SQC_ICACHE_REQ": 2109184.0,
+     "SQC_TC_INST_REQ": 150768.0
+    }
+   ]
+  }
+ ],
+ "l2": [
+  {
+   "name": "1 MiB read, 1 pass(es)",
+   "dispatches": [
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8368.0,
+     "TCC_REQ_sum": 11776.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8368.0,
+     "TCC_REQ_sum": 11776.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8368.0,
+     "TCC_REQ_sum": 11776.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8368.0,
+     "TCC_REQ_sum": 11776.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8368.0,
+     "TCC_REQ_sum": 11776.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8376.0,
+     "TCC_HIT_sum": 3408.0,
+     "TCC_MISS_sum": 8352.0,
+     "TCC_REQ_sum": 11760.0
+    }
+   ]
+  },
+  {
+   "name": "1 MiB read, 2 pass(es)",
+   "dispatches": [
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8408.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8376.0,
+     "TCC_REQ_sum": 20256.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8408.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8376.0,
+     "TCC_REQ_sum": 20256.0
+    },
+    {
+     "TCC_EA0_RDREQ_sum": 8392.0,
+     "TCC_HIT_sum": 11880.0,
+     "TCC_MISS_sum": 8360.0,
+     "TCC_REQ_sum": 20240.0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,282 @@
+[
+ {
+  "tag": "eager_single_r0",
+  "method": "eager_single",
+  "round": 0,
+  "position": 0,
+  "start": 1795411327.0175488,
+  "end": 1795411636.1473348
+ },
+ {
+  "tag": "graph_trace_r0",
+  "method": "graph_trace",
+  "round": 0,
+  "position": 1,
+  "start": 1795411666.1476843,
+  "end": 1795411984.8510606
+ },
+ {
+  "tag": "graph_events_r0",
+  "method": "graph_events",
+  "round": 0,
+  "position": 2,
+  "start": 1795412014.8516245,
+  "end": 1795412321.8869529
+ },
+ {
+  "tag": "graph_events_4sets_r0",
+  "method": "graph_events_4sets",
+  "round": 0,
+  "position": 3,
+  "start": 1795412351.887368,
+  "end": 1795412659.0267048
+ },
+ {
+  "tag": "eager_sparse_r0",
+  "method": "eager_sparse",
+  "round": 0,
+  "position": 4,
+  "start": 1795412689.027052,
+  "end": 1795412998.0961928
+ },
+ {
+  "tag": "eager_single_r1",
+  "method": "eager_single",
+  "round": 1,
+  "position": 0,
+  "start": 1795413028.096658,
+  "end": 1795413337.1799695
+ },
+ {
+  "tag": "eager_sparse_r1",
+  "method": "eager_sparse",
+  "round": 1,
+  "position": 1,
+  "start": 1795413367.1804116,
+  "end": 1795413676.2085154
+ },
+ {
+  "tag": "graph_events_4sets_r1",
+  "method": "graph_events_4sets",
+  "round": 1,
+  "position": 2,
+  "start": 1795413706.2089484,
+  "end": 1795414013.2502203
+ },
+ {
+  "tag": "graph_events_r1",
+  "method": "graph_events",
+  "round": 1,
+  "position": 3,
+  "start": 1795414043.2506614,
+  "end": 1795414350.3143857
+ },
+ {
+  "tag": "graph_trace_r1",
+  "method": "graph_trace",
+  "round": 1,
+  "position": 4,
+  "start": 1795414380.3150647,
+  "end": 1795414700.3950706
+ },
+ {
+  "tag": "eager_single_r2",
+  "method": "eager_single",
+  "round": 2,
+  "position": 0,
+  "start": 1795414730.3956919,
+  "end": 1795415039.5053198
+ },
+ {
+  "tag": "graph_trace_r2",
+  "method": "graph_trace",
+  "round": 2,
+  "position": 1,
+  "start": 1795415069.5069454,
+  "end": 1795415389.1043718
+ },
+ {
+  "tag": "eager_sparse_r2",
+  "method": "eager_sparse",
+  "round": 2,
+  "position": 2,
+  "start": 1795415419.105008,
+  "end": 1795415728.3301463
+ },
+ {
+  "tag": "graph_events_4sets_r2",
+  "method": "graph_events_4sets",
+  "round": 2,
+  "position": 3,
+  "start": 1795415758.3306737,
+  "end": 1795416065.3301835
+ },
+ {
+  "tag": "graph_events_r2",
+  "method": "graph_events",
+  "round": 2,
+  "position": 4,
+  "start": 1795416095.3308215,
+  "end": 1795416402.2801778
+ },
+ {
+  "tag": "graph_events_r3",
+  "method": "graph_events",
+  "round": 3,
+  "position": 0,
+  "start": 1795416432.2815797,
+  "end": 1795416739.6688297
+ },
+ {
+  "tag": "eager_single_r3",
+  "method": "eager_single",
+  "round": 3,
+  "position": 1,
+  "start": 1795416769.6693408,
+  "end": 1795417078.9240544
+ },
+ {
+  "tag": "eager_sparse_r3",
+  "method": "eager_sparse",
+  "round": 3,
+  "position": 2,
+  "start": 1795417108.9246006,
+  "end": 1795417417.938388
+ },
+ {
+  "tag": "graph_events_4sets_r3",
+  "method": "graph_events_4sets",
+  "round": 3,
+  "position": 3,
+  "start": 1795417447.9388804,
+  "end": 1795417755.01116
+ },
+ {
+  "tag": "graph_trace_r3",
+  "method": "graph_trace",
+  "round": 3,
+  "position": 4,
+  "start": 1795417785.0116372,
+  "end": 1795418104.1124125
+ },
+ {
+  "tag": "eager_sparse_r4",
+  "method": "eager_sparse",
+  "round": 4,
+  "position": 0,
+  "start": 1795418134.1129363,
+  "end": 1795418443.2706864
+ },
+ {
+  "tag": "graph_events_4sets_r4",
+  "method": "graph_events_4sets",
+  "round": 4,
+  "position": 1,
+  "start": 1795418473.271197,
+  "end": 1795418780.3454323
+ },
+ {
+  "tag": "graph_events_r4",
+  "method": "graph_events",
+  "round": 4,
+  "position": 2,
+  "start": 1795418810.3459148,
+  "end": 1795419117.4547389
+ },
+ {
+  "tag": "eager_single_r4",
+  "method": "eager_single",
+  "round": 4,
+  "position": 3,
+  "start": 1795419147.4553905,
+  "end": 1795419456.4880784
+ },
+ {
+  "tag": "graph_trace_r4",
+  "method": "graph_trace",
+  "round": 4,
+  "position": 4,
+  "start": 1795419486.4885912,
+  "end": 1795419806.1108253
+ },
+ {
+  "tag": "graph_events_r5",
+  "method": "graph_events",
+  "round": 5,
+  "position": 0,
+  "start": 1795504688.5953991,
+  "end": 1795504995.7581973
+ },
+ {
+  "tag": "eager_single_r5",
+  "method": "eager_single",
+  "round": 5,
+  "position": 1,
+  "start": 1795505025.7587874,
+  "end": 1795505334.9160352
+ },
+ {
+  "tag": "eager_single_r6",
+  "method": "eager_single",
+  "round": 6,
+  "position": 0,
+  "start": 1795505364.9166222,
+  "end": 1795505673.9588408
+ },
+ {
+  "tag": "graph_events_r6",
+  "method": "graph_events",
+  "round": 6,
+  "position": 1,
+  "start": 1795505703.9594116,
+  "end": 1795506011.089986
+ },
+ {
+  "tag": "graph_events_r7",
+  "method": "graph_events",
+  "round": 7,
+  "position": 0,
+  "start": 1795506041.0905764,
+  "end": 1795506348.1569328
+ },
+ {
+  "tag": "eager_single_r7",
+  "method": "eager_single",
+  "round": 7,
+  "position": 1,
+  "start": 1795506378.1573482,
+  "end": 1795506687.2397711
+ },
+ {
+  "tag": "eager_single_r8",
+  "method": "eager_single",
+  "round": 8,
+  "position": 0,
+  "start": 1795506717.2405791,
+  "end": 1795507026.371795
+ },
+ {
+  "tag": "graph_events_r8",
+  "method": "graph_events",
+  "round": 8,
+  "position": 1,
+  "start": 1795507056.372578,
+  "end": 1795507363.2987328
+ },
+ {
+  "tag": "graph_events_r9",
+  "method": "graph_events",
+  "round": 9,
+  "position": 0,
+  "start": 1795507393.299294,
+  "end": 1795507700.3697095
+ },
+ {
+  "tag": "eager_single_r9",
+  "method": "eager_single",
+  "round": 9,
+  "position": 1,
+  "start": 1795507730.3702152,
+  "end": 1795508039.429276
+ }
+]

@@ -1,0 +1,1 @@
+{"tile": [256, 128], "sets": 1, "d": 1000, "event_us": 208.5440673828125, "flops": 274877906944, "bytes": 167772160, "npz": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/tiles_1000/r2_256x128_s1_pm.npz"}

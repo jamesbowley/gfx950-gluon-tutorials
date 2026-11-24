@@ -1,0 +1,50 @@
+[
+ {
+  "tag": "v9_1set_r0",
+  "method": "v9_1set",
+  "round": 0,
+  "position": 0,
+  "start": 1795504845.6165698,
+  "end": 1795505152.691206
+ },
+ {
+  "tag": "v9_3sets_r0",
+  "method": "v9_3sets",
+  "round": 0,
+  "position": 1,
+  "start": 1795505182.6915762,
+  "end": 1795505489.7672791
+ },
+ {
+  "tag": "v9_3sets_r1",
+  "method": "v9_3sets",
+  "round": 1,
+  "position": 0,
+  "start": 1795505519.7677426,
+  "end": 1795505826.7611396
+ },
+ {
+  "tag": "v9_1set_r1",
+  "method": "v9_1set",
+  "round": 1,
+  "position": 1,
+  "start": 1795505856.7615616,
+  "end": 1795506163.7532716
+ },
+ {
+  "tag": "v9_3sets_r2",
+  "method": "v9_3sets",
+  "round": 2,
+  "position": 0,
+  "start": 1795506193.7537034,
+  "end": 1795506500.760559
+ },
+ {
+  "tag": "v9_1set_r2",
+  "method": "v9_1set",
+  "round": 2,
+  "position": 1,
+  "start": 1795506530.7609851,
+  "end": 1795506837.8931346
+ }
+]

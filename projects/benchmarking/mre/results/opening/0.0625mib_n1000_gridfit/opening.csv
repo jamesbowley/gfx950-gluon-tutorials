@@ -1,0 +1,6 @@
+method,mean_us,median_us,min_us,max_us,proc_std_us,iter_std_us,tbs,gpu_loop_ms,host_ms
+events around each kernel,13.2760,13.3610,13.0041,13.4629,0.1967,5.1390,0.0049,18.3081,18.7375
+"events around each kernel, under rocprofv3",19.2497,19.4775,18.4589,19.8127,0.5757,6.3341,0.0034,25.9372,26.4435
+"rocprofv3 kernel trace, with events",1.5415,1.5342,1.5172,1.5732,0.0235,0.2156,0.0425,25.9372,26.4435
+"rocprofv3 kernel trace, no events",1.5578,1.5418,1.5353,1.5963,0.0274,0.2465,0.0421,15.7005,16.1920
+one event pair around the whole loop,9.3932,9.6440,8.8757,9.6600,0.3660,,0.0070,9.3932,9.7737

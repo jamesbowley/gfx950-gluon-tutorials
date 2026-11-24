@@ -1,0 +1,111 @@
+{
+ "settings": {
+  "dtype": "bfloat16",
+  "optimizer": "AdamW foreach, bf16 states",
+  "attention": "SDPA causal GQA",
+  "experts": "torch._grouped_mm"
+ },
+ "env": {
+  "HIP_VISIBLE_DEVICES": "4"
+ },
+ "gpus": {
+  "0000:f5:00.0": {
+   "idle_before_train_2k": {
+    "windows": 2500,
+    "socket_w": 288.8975580160255,
+    "socket_w_p99": 317.14774126708096,
+    "xcd_w": 54.56868783982315,
+    "hbm_w": 47.465245445434086,
+    "clk_mean_mhz": 2399.8862701660155,
+    "clk_busy_mhz": 2294.9991148103545,
+    "clk_slowest_xcd_mhz": 2384.4350265625,
+    "ppt_pct": 0.0,
+    "busy_pct": 0.1577265625,
+    "dram_gbps": 0.0083515625,
+    "temp_c": 43.872205078125,
+    "power_limit_w": 1400.0
+   },
+   "train_2k": {
+    "windows": 9795,
+    "socket_w": 940.7303376447421,
+    "socket_w_p99": 1432.0832620870615,
+    "xcd_w": 441.0984403495881,
+    "hbm_w": 141.09063998260004,
+    "clk_mean_mhz": 2232.286656562061,
+    "clk_busy_mhz": 2232.0562665087214,
+    "clk_slowest_xcd_mhz": 2154.1917258885273,
+    "ppt_pct": 22.633996937212864,
+    "busy_pct": 99.75714411051557,
+    "dram_gbps": 1798.3888763599093,
+    "temp_c": 46.021058755264164,
+    "power_limit_w": 1400.0,
+    "in_tok_per_s": 44557.97309123188,
+    "duration_s": 10.295620922000001
+   },
+   "idle_before_train_8k": {
+    "windows": 2500,
+    "socket_w": 294.0967951252621,
+    "socket_w_p99": 318.31618598726044,
+    "xcd_w": 56.486780910752714,
+    "hbm_w": 47.40744689413857,
+    "clk_mean_mhz": 2400.119562548828,
+    "clk_busy_mhz": NaN,
+    "clk_slowest_xcd_mhz": 2385.156521875,
+    "ppt_pct": 0.0,
+    "busy_pct": 0.0,
+    "dram_gbps": 0.008066796875,
+    "temp_c": 43.978890625,
+    "power_limit_w": 1400.0
+   },
+   "train_8k": {
+    "windows": 10118,
+    "socket_w": 1003.1182552296932,
+    "socket_w_p99": 1421.3937748105438,
+    "xcd_w": 515.6884805620332,
+    "hbm_w": 126.48804522348878,
+    "clk_mean_mhz": 2203.5405063874214,
+    "clk_busy_mhz": 2203.249468126715,
+    "clk_slowest_xcd_mhz": 2133.201010980585,
+    "ppt_pct": 21.002174342755488,
+    "busy_pct": 99.71005455932496,
+    "dram_gbps": 1504.2234644862497,
+    "temp_c": 47.885338841513885,
+    "power_limit_w": 1400.0,
+    "in_tok_per_s": 37031.70906747033,
+    "duration_s": 10.618359506000001
+   },
+   "idle_before_train_32k": {
+    "windows": 2500,
+    "socket_w": 291.75678552478615,
+    "socket_w_p99": 318.64547143322164,
+    "xcd_w": 55.36358633902993,
+    "hbm_w": 47.452272335697586,
+    "clk_mean_mhz": 2400.030253076172,
+    "clk_busy_mhz": 2318.9633596573112,
+    "clk_slowest_xcd_mhz": 2385.12713984375,
+    "ppt_pct": 0.0,
+    "busy_pct": 0.1550140625,
+    "dram_gbps": 0.008113671875,
+    "temp_c": 44.629344140625,
+    "power_limit_w": 1400.0
+   },
+   "train_32k": {
+    "windows": 11300,
+    "socket_w": 1149.6669264933394,
+    "socket_w_p99": 1467.0592321105241,
+    "xcd_w": 682.4789734692756,
+    "hbm_w": 94.05082730474437,
+    "clk_mean_mhz": 2220.4065984405247,
+    "clk_busy_mhz": 2220.4841915730003,
+    "clk_slowest_xcd_mhz": 2171.2871036711836,
+    "ppt_pct": 34.75221238938053,
+    "busy_pct": 99.88273402931416,
+    "dram_gbps": 876.3099513447179,
+    "temp_c": 54.597364750414826,
+    "power_limit_w": 1400.0,
+    "in_tok_per_s": 22213.648471890647,
+    "duration_s": 11.80103306
+   }
+  }
+ }
+}

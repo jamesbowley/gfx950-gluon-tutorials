@@ -1,0 +1,166 @@
+{
+ "opt_flush": "1",
+ "n": 200,
+ "rows": [
+  {
+   "kind": "write",
+   "mib": 0.25,
+   "bytes": 262144,
+   "per_disp_us": 1.860097497701645,
+   "span_graph_us": 0.759765625,
+   "stamp_gap_graph_us": 1.060546875,
+   "idle_us": 1.100331872701645,
+   "span_isolated_us": 1.6298828125
+  },
+  {
+   "kind": "write",
+   "mib": 1,
+   "bytes": 1048576,
+   "per_disp_us": 1.918799951672554,
+   "span_graph_us": 0.77978515625,
+   "stamp_gap_graph_us": 1.0908203125,
+   "idle_us": 1.139014795422554,
+   "span_isolated_us": 1.6298828125
+  },
+  {
+   "kind": "write",
+   "mib": 4,
+   "bytes": 4194304,
+   "per_disp_us": 2.2707974910736084,
+   "span_graph_us": 0.6103515625,
+   "stamp_gap_graph_us": 1.6298828125,
+   "idle_us": 1.6604459285736084,
+   "span_isolated_us": 1.830078125
+  },
+  {
+   "kind": "write",
+   "mib": 8,
+   "bytes": 8388608,
+   "per_disp_us": 2.9354700446128845,
+   "span_graph_us": 0.919921875,
+   "stamp_gap_graph_us": 1.990234375,
+   "idle_us": 2.0155481696128845,
+   "span_isolated_us": 2.150390625
+  },
+  {
+   "kind": "write",
+   "mib": 16,
+   "bytes": 16777216,
+   "per_disp_us": 4.907914996147156,
+   "span_graph_us": 1.8349609375,
+   "stamp_gap_graph_us": 3.080078125,
+   "idle_us": 3.0729540586471558,
+   "span_isolated_us": 2.75
+  },
+  {
+   "kind": "write",
+   "mib": 32,
+   "bytes": 33554432,
+   "per_disp_us": 6.764660179615021,
+   "span_graph_us": 3.3896484375,
+   "stamp_gap_graph_us": 3.3505859375,
+   "idle_us": 3.3750117421150208,
+   "span_isolated_us": 4.78955078125
+  },
+  {
+   "kind": "write",
+   "mib": 64,
+   "bytes": 67108864,
+   "per_disp_us": 11.02221965789795,
+   "span_graph_us": 8.0302734375,
+   "stamp_gap_graph_us": 2.9599609375,
+   "idle_us": 2.991946220397949,
+   "span_isolated_us": 9.3896484375
+  },
+  {
+   "kind": "write",
+   "mib": 256,
+   "bytes": 268435456,
+   "per_disp_us": 38.271117210388184,
+   "span_graph_us": 35.279296875,
+   "stamp_gap_graph_us": 2.9599609375,
+   "idle_us": 2.9918203353881836,
+   "span_isolated_us": 36.4296875
+  },
+  {
+   "kind": "read",
+   "mib": 0.25,
+   "bytes": 262144,
+   "per_disp_us": 1.9405350089073181,
+   "span_graph_us": 0.609375,
+   "stamp_gap_graph_us": 1.2900390625,
+   "idle_us": 1.3311600089073181,
+   "span_isolated_us": 1.830078125
+  },
+  {
+   "kind": "read",
+   "mib": 1,
+   "bytes": 1048576,
+   "per_disp_us": 1.9328349828720093,
+   "span_graph_us": 0.58984375,
+   "stamp_gap_graph_us": 1.2900390625,
+   "idle_us": 1.3429912328720093,
+   "span_isolated_us": 1.830078125
+  },
+  {
+   "kind": "read",
+   "mib": 4,
+   "bytes": 4194304,
+   "per_disp_us": 1.9435349851846695,
+   "span_graph_us": 0.689453125,
+   "stamp_gap_graph_us": 1.2294921875,
+   "idle_us": 1.2540818601846695,
+   "span_isolated_us": 1.91015625
+  },
+  {
+   "kind": "read",
+   "mib": 8,
+   "bytes": 8388608,
+   "per_disp_us": 2.063940018415451,
+   "span_graph_us": 0.8505859375,
+   "stamp_gap_graph_us": 1.150390625,
+   "idle_us": 1.213354080915451,
+   "span_isolated_us": 2.1103515625
+  },
+  {
+   "kind": "read",
+   "mib": 16,
+   "bytes": 16777216,
+   "per_disp_us": 2.363709956407547,
+   "span_graph_us": 1.2099609375,
+   "stamp_gap_graph_us": 1.1103515625,
+   "idle_us": 1.153749018907547,
+   "span_isolated_us": 2.43994140625
+  },
+  {
+   "kind": "read",
+   "mib": 32,
+   "bytes": 33554432,
+   "per_disp_us": 3.015512377023697,
+   "span_graph_us": 1.8896484375,
+   "stamp_gap_graph_us": 1.0703125,
+   "idle_us": 1.125863939523697,
+   "span_isolated_us": 3.23046875
+  },
+  {
+   "kind": "read",
+   "mib": 64,
+   "bytes": 67108864,
+   "per_disp_us": 10.652740001678467,
+   "span_graph_us": 9.640625,
+   "stamp_gap_graph_us": 0.9609375,
+   "idle_us": 1.0121150016784668,
+   "span_isolated_us": 10.58984375
+  },
+  {
+   "kind": "read",
+   "mib": 256,
+   "bytes": 268435456,
+   "per_disp_us": 38.09606075286865,
+   "span_graph_us": 37.0205078125,
+   "stamp_gap_graph_us": 0.9599609375,
+   "idle_us": 1.0755529403686523,
+   "span_isolated_us": 37.669921875
+  }
+ ]
+}

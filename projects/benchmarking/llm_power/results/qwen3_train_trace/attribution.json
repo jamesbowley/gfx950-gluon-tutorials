@@ -1,0 +1,338 @@
+{
+ "train_2k": {
+  "dispatches": 29727,
+  "kernel_over_wall": 0.2623686920854726,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.3195349708924257,
+   "moe": 0.34319956313098915,
+   "attention": 0.08683750430023114,
+   "gemm": 0.1393081901741021,
+   "other": 0.11111977150225189
+  },
+  "top": [
+   {
+    "name": "flyc_bwd_dkdv",
+    "cls": "attention",
+    "share": 0.04736398406819383,
+    "count": 24,
+    "mean_us": 2442.1774166666664
+   },
+   {
+    "name": "Cijk_Ailk_Bjlk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT96x128x64_MI16x16x1_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB1_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI1_LBSPPA0_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA0_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT6_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS14_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR3_PLR1_PKA1_RAP0_SGROB1_SIA3_SS0_SPO1_SRVW0_SSO0_SVW4_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN1_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS0_TLDSMn1_ULSGRO1_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS64_WAH_WG16_16_1_WGMXCCn1_WQS0",
+    "cls": "moe",
+    "share": 0.04551225535430505,
+    "count": 2018,
+    "mean_us": 27.90920218037661
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO4_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.042120002304091075,
+    "count": 58,
+    "mean_us": 898.670775862069
+   },
+   {
+    "name": "Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA0_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA0_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS16_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO1_SRVW0_SSO0_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP1_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.03792284466816745,
+    "count": 70,
+    "mean_us": 670.4140285714286
+   },
+   {
+    "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+    "cls": "norm_elementwise",
+    "share": 0.0375729715642492,
+    "count": 288,
+    "mean_us": 161.44451041666665
+   },
+   {
+    "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<c10::BFloat16, 1, 1, 0>, std::multiplies<float>, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<c10::BFloat16, 1, 1, 0>, std::multiplies<float>, float)",
+    "cls": "norm_elementwise",
+    "share": 0.035789902223735084,
+    "count": 1548,
+    "mean_us": 28.610785529715763
+   },
+   {
+    "name": "Cijk_Ailk_Bjlk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x96x64_MI16x16x1_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB1_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI1_LBSPPA1024_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_3_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS12_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR4_PLR1_PKA1_RAP0_SGROB1_SIA3_SS0_SPO0_SRVW0_SSO0_SVW4_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN1_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS0_TLDSMn1_ULSGRO1_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "moe",
+    "share": 0.03504515832806247,
+    "count": 2281,
+    "mean_us": 19.01266374397194
+   },
+   {
+    "name": "void at::native::indexFuncLargeIndex<c10::BFloat16, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::ReduceAdd>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, unsigned int, long, long, at::native::(anonymous namespace)::ReduceAdd const&, c10::BFloat16)",
+    "cls": "moe",
+    "share": 0.03025273972314152,
+    "count": 24,
+    "mean_us": 1559.889
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 413,
+    "socket_w": 921.5593110601351,
+    "xcd_w": 356.3307510251722,
+    "clk_mhz": 2264.5024623917034,
+    "ppt_pct": 18.401937046004843,
+    "class_fill": 0.8278548800129079
+   },
+   "moe": {
+    "windows": 1047,
+    "socket_w": 585.1523561614838,
+    "xcd_w": 264.45153791979055,
+    "clk_mhz": 2330.6917387662666,
+    "ppt_pct": 4.202483285577841,
+    "class_fill": 0.3602504760994283
+   },
+   "attention": {
+    "windows": 112,
+    "socket_w": 1054.392866039593,
+    "xcd_w": 577.9514560023,
+    "clk_mhz": 1989.364352634975,
+    "ppt_pct": 75.0,
+    "class_fill": 0.8484054056537103
+   },
+   "gemm": {
+    "windows": 222,
+    "socket_w": 986.3099226007839,
+    "xcd_w": 514.1871861852883,
+    "clk_mhz": 2059.737619760874,
+    "ppt_pct": 58.108108108108105,
+    "class_fill": 0.6276454259652857
+   },
+   "other": {
+    "windows": 127,
+    "socket_w": 1024.5904223868472,
+    "xcd_w": 385.34785062783556,
+    "clk_mhz": 2297.712743563915,
+    "ppt_pct": 24.409448818897637,
+    "class_fill": 0.773821900846371
+   }
+  }
+ },
+ "train_8k": {
+  "dispatches": 56771,
+  "kernel_over_wall": 0.7709254985924793,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.2501700504714137,
+   "moe": 0.1396207992123786,
+   "attention": 0.32626549697520435,
+   "gemm": 0.1967339265135139,
+   "other": 0.08720972682748945
+  },
+  "top": [
+   {
+    "name": "bwd_kernel_dk_dv",
+    "cls": "attention",
+    "share": 0.19861724348754695,
+    "count": 48,
+    "mean_us": 13142.265625
+   },
+   {
+    "name": "bwd_kernel_dq",
+    "cls": "attention",
+    "share": 0.07172180162982787,
+    "count": 48,
+    "mean_us": 4745.745895833333
+   },
+   {
+    "name": "attn_fwd",
+    "cls": "attention",
+    "share": 0.0559264518578295,
+    "count": 48,
+    "mean_us": 3700.5864791666663
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO4_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.0390075899036604,
+    "count": 530,
+    "mean_us": 233.7586962264151
+   },
+   {
+    "name": "Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA0_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA0_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS16_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO1_SRVW0_SSO0_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP1_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "moe",
+    "share": 0.03626124130983018,
+    "count": 735,
+    "mean_us": 156.69309387755104
+   },
+   {
+    "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+    "cls": "norm_elementwise",
+    "share": 0.02844768650144562,
+    "count": 576,
+    "mean_us": 156.86245138888887
+   },
+   {
+    "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<c10::BFloat16, 1, 1, 0>, std::multiplies<float>, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<c10::BFloat16, 1, 1, 0>, std::multiplies<float>, float)",
+    "cls": "norm_elementwise",
+    "share": 0.027794830079724317,
+    "count": 3096,
+    "mean_us": 28.51396414728682
+   },
+   {
+    "name": "void at::native::indexFuncLargeIndex<c10::BFloat16, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::ReduceAdd>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, unsigned int, long, long, at::native::(anonymous namespace)::ReduceAdd const&, c10::BFloat16)",
+    "cls": "moe",
+    "share": 0.023595987176652424,
+    "count": 48,
+    "mean_us": 1561.3182708333331
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 775,
+    "socket_w": 928.8869722025214,
+    "xcd_w": 359.3837972979627,
+    "clk_mhz": 2286.120474105343,
+    "ppt_pct": 8.38709677419355,
+    "class_fill": 0.836901207623502
+   },
+   "moe": {
+    "windows": 677,
+    "socket_w": 698.7931296561927,
+    "xcd_w": 328.3274296105025,
+    "clk_mhz": 2318.3587484204786,
+    "ppt_pct": 6.056129985228951,
+    "class_fill": 0.48486178972041266
+   },
+   "attention": {
+    "windows": 946,
+    "socket_w": 1119.3380424138134,
+    "xcd_w": 707.0700127066701,
+    "clk_mhz": 2102.8549749200993,
+    "ppt_pct": 45.348837209302324,
+    "class_fill": 0.9742981061718857
+   },
+   "gemm": {
+    "windows": 1014,
+    "socket_w": 790.9333253056378,
+    "xcd_w": 387.380774824128,
+    "clk_mhz": 2235.3817590115336,
+    "ppt_pct": 19.723865877712033,
+    "class_fill": 0.4839914137717385
+   },
+   "other": {
+    "windows": 201,
+    "socket_w": 1059.3601890586801,
+    "xcd_w": 409.9133540573209,
+    "clk_mhz": 2311.7222250563586,
+    "ppt_pct": 19.900497512437813,
+    "class_fill": 0.7760363628402236
+   }
+  }
+ },
+ "train_32k": {
+  "dispatches": 46994,
+  "kernel_over_wall": 0.923262190135744,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.1445085044376119,
+   "moe": 0.06168534522716387,
+   "attention": 0.6493176709319647,
+   "gemm": 0.0963377657659973,
+   "other": 0.048150713637262206
+  },
+  "top": [
+   {
+    "name": "bwd_kernel_dk_dv",
+    "cls": "attention",
+    "share": 0.3964943939755315,
+    "count": 48,
+    "mean_us": 47248.421729166665
+   },
+   {
+    "name": "bwd_kernel_dq",
+    "cls": "attention",
+    "share": 0.14930961595271908,
+    "count": 48,
+    "mean_us": 17792.543375
+   },
+   {
+    "name": "attn_fwd",
+    "cls": "attention",
+    "share": 0.10351366100371416,
+    "count": 48,
+    "mean_us": 12335.249083333334
+   },
+   {
+    "name": "Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA0_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA0_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS16_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO1_SRVW0_SSO0_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP1_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "moe",
+    "share": 0.026305626007194743,
+    "count": 676,
+    "mean_us": 222.58374112426034
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO4_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.023460065688623234,
+    "count": 357,
+    "mean_us": 375.8828403361345
+   },
+   {
+    "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+    "cls": "norm_elementwise",
+    "share": 0.016401182337525293,
+    "count": 576,
+    "mean_us": 162.87115104166665
+   },
+   {
+    "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<c10::BFloat16, 1, 1, 0>, std::multiplies<float>, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<c10::BFloat16, 1, 1, 0>, std::multiplies<float>, float)",
+    "cls": "norm_elementwise",
+    "share": 0.015444125661976976,
+    "count": 3096,
+    "mean_us": 28.533422480620157
+   },
+   {
+    "name": "void at::native::indexFuncLargeIndex<c10::BFloat16, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::ReduceAdd>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, unsigned int, long, long, at::native::(anonymous namespace)::ReduceAdd const&, c10::BFloat16)",
+    "cls": "moe",
+    "share": 0.013007435523474218,
+    "count": 48,
+    "mean_us": 1550.0365416666668
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 792,
+    "socket_w": 940.3031793797212,
+    "xcd_w": 359.6848772211741,
+    "clk_mhz": 2314.6187700984456,
+    "ppt_pct": 7.07070707070707,
+    "class_fill": 0.8405151061320058
+   },
+   "moe": {
+    "windows": 436,
+    "socket_w": 827.1660127308286,
+    "xcd_w": 403.9262219449969,
+    "clk_mhz": 2289.3585538251687,
+    "ppt_pct": 5.045871559633028,
+    "class_fill": 0.5844271689104789
+   },
+   "attention": {
+    "windows": 3507,
+    "socket_w": 1218.4454411432969,
+    "xcd_w": 805.7195178984912,
+    "clk_mhz": 2192.218509792636,
+    "ppt_pct": 39.492443684060454,
+    "class_fill": 0.9925381056166046
+   },
+   "gemm": {
+    "windows": 758,
+    "socket_w": 923.2803446483147,
+    "xcd_w": 465.1781078528412,
+    "clk_mhz": 2161.3406831041802,
+    "ppt_pct": 27.96833773087071,
+    "class_fill": 0.5678036316530184
+   },
+   "other": {
+    "windows": 202,
+    "socket_w": 1050.327625808905,
+    "xcd_w": 402.82317200711134,
+    "clk_mhz": 2337.6232807423808,
+    "ppt_pct": 20.792079207920793,
+    "class_fill": 0.7781104590849426
+   }
+  }
+ }
+}

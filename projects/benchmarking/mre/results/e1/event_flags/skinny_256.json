@@ -1,0 +1,215 @@
+{
+ "args": {
+  "kernel": "skinny",
+  "size": "256",
+  "n": 1000,
+  "reps": 5,
+  "variants": "none,default,no_system_fence,release_to_device,untimed",
+  "out": "results/e1/event_flags/skinny_256.json"
+ },
+ "rows": [
+  {
+   "variant": "none",
+   "gpu_us_per_iter": 7.024999141693115,
+   "timeout": false,
+   "rep": 0
+  },
+  {
+   "variant": "default",
+   "gpu_us_per_iter": 14.272359848022461,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.081000350415707,
+   "rep": 0
+  },
+  {
+   "variant": "no_system_fence",
+   "gpu_us_per_iter": 11.42486572265625,
+   "timeout": false,
+   "bracket_us": 7.319999858736992,
+   "period_us": 11.40000019222498,
+   "rep": 0
+  },
+  {
+   "variant": "release_to_device",
+   "gpu_us_per_iter": 14.235123634338379,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 0
+  },
+  {
+   "variant": "untimed",
+   "gpu_us_per_iter": 14.239843368530273,
+   "timeout": false,
+   "rep": 0
+  },
+  {
+   "variant": "none",
+   "gpu_us_per_iter": 7.065441131591797,
+   "timeout": false,
+   "rep": 1
+  },
+  {
+   "variant": "default",
+   "gpu_us_per_iter": 14.251084327697754,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 1
+  },
+  {
+   "variant": "no_system_fence",
+   "gpu_us_per_iter": 11.397428512573242,
+   "timeout": false,
+   "bracket_us": 7.280000019818544,
+   "period_us": 11.40000019222498,
+   "rep": 1
+  },
+  {
+   "variant": "release_to_device",
+   "gpu_us_per_iter": 14.229166030883789,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 1
+  },
+  {
+   "variant": "untimed",
+   "gpu_us_per_iter": 14.2439603805542,
+   "timeout": false,
+   "rep": 1
+  },
+  {
+   "variant": "none",
+   "gpu_us_per_iter": 7.0347208976745605,
+   "timeout": false,
+   "rep": 2
+  },
+  {
+   "variant": "default",
+   "gpu_us_per_iter": 14.233481407165527,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 2
+  },
+  {
+   "variant": "no_system_fence",
+   "gpu_us_per_iter": 11.403265953063965,
+   "timeout": false,
+   "bracket_us": 7.280000019818544,
+   "period_us": 11.40000019222498,
+   "rep": 2
+  },
+  {
+   "variant": "release_to_device",
+   "gpu_us_per_iter": 14.263764381408691,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 2
+  },
+  {
+   "variant": "untimed",
+   "gpu_us_per_iter": 14.262682914733887,
+   "timeout": false,
+   "rep": 2
+  },
+  {
+   "variant": "none",
+   "gpu_us_per_iter": 7.053561210632324,
+   "timeout": false,
+   "rep": 3
+  },
+  {
+   "variant": "default",
+   "gpu_us_per_iter": 14.263524055480957,
+   "timeout": false,
+   "bracket_us": 8.87999963015318,
+   "period_us": 14.120000414550304,
+   "rep": 3
+  },
+  {
+   "variant": "no_system_fence",
+   "gpu_us_per_iter": 11.390267372131348,
+   "timeout": false,
+   "bracket_us": 7.280000019818544,
+   "period_us": 11.359999887645245,
+   "rep": 3
+  },
+  {
+   "variant": "release_to_device",
+   "gpu_us_per_iter": 14.246644020080566,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 3
+  },
+  {
+   "variant": "untimed",
+   "gpu_us_per_iter": 14.238882064819336,
+   "timeout": false,
+   "rep": 3
+  },
+  {
+   "variant": "none",
+   "gpu_us_per_iter": 7.060360908508301,
+   "timeout": false,
+   "rep": 4
+  },
+  {
+   "variant": "default",
+   "gpu_us_per_iter": 14.243721961975098,
+   "timeout": false,
+   "bracket_us": 8.86049959808588,
+   "period_us": 14.08000010997057,
+   "rep": 4
+  },
+  {
+   "variant": "no_system_fence",
+   "gpu_us_per_iter": 11.381265640258789,
+   "timeout": false,
+   "bracket_us": 7.280000019818544,
+   "period_us": 11.359999887645245,
+   "rep": 4
+  },
+  {
+   "variant": "release_to_device",
+   "gpu_us_per_iter": 14.232922554016113,
+   "timeout": false,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057,
+   "rep": 4
+  },
+  {
+   "variant": "untimed",
+   "gpu_us_per_iter": 14.241363525390625,
+   "timeout": false,
+   "rep": 4
+  }
+ ],
+ "median": {
+  "none": {
+   "gpu_us_per_iter": 7.053561210632324
+  },
+  "default": {
+   "gpu_us_per_iter": 14.251084327697754,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057
+  },
+  "no_system_fence": {
+   "gpu_us_per_iter": 11.397428512573242,
+   "bracket_us": 7.280000019818544,
+   "period_us": 11.40000019222498
+  },
+  "release_to_device": {
+   "gpu_us_per_iter": 14.235123634338379,
+   "bracket_us": 8.840000256896019,
+   "period_us": 14.08000010997057
+  },
+  "untimed": {
+   "gpu_us_per_iter": 14.241363525390625
+  }
+ }
+}

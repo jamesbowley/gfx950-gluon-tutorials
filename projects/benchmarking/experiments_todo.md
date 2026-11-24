@@ -84,6 +84,36 @@ touching a different buffer helps. Tests that would separate the candidates:
   1 MiB reads), so a 7 ms gap alone does not explain 1.2 to 1.6x.
 - **Copy engine:** the same copy done by a kernel instead of `copy_` (no SDMA).
 
+## To investigate: the instruction cache on a large kernel
+
+The two GEMMs in `icache.md` have 6 and 16 KB of code and change by 1.5% or less with cold code.
+The stream-K GEMM (`kernels/gemm/intra_wave/a16w16/v32_streamk_subtile`, or `v31_streamk_aiter`) is
+much larger. Add it to `icache.py` (a `make_streamk` in `timing_common/kernels.py`, its code size
+from `kernels.code_bytes`) and run warm, flush, copies_l2, copies_mall, copies_hbm and flush_read,
+with warm and cold data. If its code is over 64 KB, warm already refetches from L2 and only the
+copies past L2 (or flush plus read) show the cost.
+
+## To investigate: attention kernels with a KV cache
+
+Decode and prefill attention in vLLM read the KV cache through a block table: each sequence's
+keys and values sit in fixed-size blocks scattered through one large preallocated pool
+(`llm_power/` runs Qwen3 with `ROCM_ATTN` and `ROCM_AITER_FA`). How fast the kernel is can then
+depend on the layout (pool size, how scattered the blocks are, block size), not only on the
+shapes, and a benchmark with a small pool or blocks in order may not match serving (`tlb.md`).
+Steps:
+- **Access pattern in serving:** from a vLLM run, dump the KV pool size, block size and block
+  tables at a few decode steps (how scattered the blocks are, how many sequences share the pool).
+  Note which attention kernels the trace shows (`llm_power/attribute_kernels.py`).
+- **How benchmarks set it up:** the layout used by aiter's and vLLM's attention benchmarks and
+  tests (pool size, ordered or random block tables).
+- **Does the layout change the time:** time the decode attention kernel with the same shapes and
+  sequence lengths, varying only the layout: blocks in order against random over a small pool
+  (a few GiB) against random over a serving-sized pool (100 GiB or more). Data cold in all of
+  them (rotate the pool or use one larger than the Infinity Cache), and record UTCL1 translation
+  misses per dispatch (`--pmc` keeps translations) and the clock, as in `tlb.py`.
+- If the layout matters, the benchmark rule is to reproduce the serving layout, not to flush
+  anything.
+
 ## Later rounds
 
 - **Eager against graph, 10 rounds** (24 Nov): 188.34 +- 0.67 against 188.13 +- 1.06 us, +0.11%

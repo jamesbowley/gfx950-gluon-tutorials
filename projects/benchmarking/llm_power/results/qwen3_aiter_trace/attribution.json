@@ -1,0 +1,850 @@
+{
+ "decode_b1": {
+  "dispatches": 712935,
+  "kernel_over_wall": 0.9939827690647709,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.1951789094918984,
+   "moe": 0.4329457117351794,
+   "attention": 0.17717383656981425,
+   "gemm": 0.18805073551675333,
+   "other": 0.006650806686354675
+  },
+  "top": [
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.221273054476564,
+    "count": 49152,
+    "mean_us": 22.4407309366862
+   },
+   {
+    "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int)",
+    "cls": "gemm",
+    "share": 0.13987457931891198,
+    "count": 99232,
+    "mean_us": 7.026462139229281
+   },
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.0903065503735932,
+    "count": 49152,
+    "mean_us": 9.158571085611978
+   },
+   {
+    "name": "void paged_attention_ll4mi_QKV_mfma16_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0, __hip_bfloat16, 16, 128, 256, false, 8, (MFMAType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, int, float, int const*, int const*, int const*, int, float const*, int, int, int, float*, float*, __hip_bfloat16*, __hip_bfloat16*, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.08786872755619117,
+    "count": 49152,
+    "mean_us": 8.911335713704428
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.08767487831040595,
+    "count": 98304,
+    "mean_us": 4.445838104248047
+   },
+   {
+    "name": "void vllm::moe::topkGatingSoftmax<std::bfloat16_t, 16, 128, 8, 32, true, 0, (vllm::moe::SharedExpertScoringFunc)0>(std::bfloat16_t const*, bool const*, float*, int, int*, int*, int, int, int, int, int, int)",
+    "cls": "moe",
+    "share": 0.06322371533663065,
+    "count": 49152,
+    "mean_us": 6.4119256998697916
+   },
+   {
+    "name": "void aiter::opus_moe_sorting_entry<aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >, aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >::Kargs>(aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >::Kargs)",
+    "cls": "moe",
+    "share": 0.0580515313345255,
+    "count": 49104,
+    "mean_us": 5.893136098892147
+   },
+   {
+    "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int)",
+    "cls": "gemm",
+    "share": 0.04786658306239884,
+    "count": 49104,
+    "mean_us": 4.85920495275334
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 1061,
+    "socket_w": 501.01367996510737,
+    "xcd_w": 134.03966224801624,
+    "clk_mhz": 2389.709995798296,
+    "ppt_pct": 0.0,
+    "class_fill": 0.4037168730655119
+   },
+   "moe": {
+    "windows": 3053,
+    "socket_w": 498.30109056793145,
+    "xcd_w": 133.22961215750618,
+    "clk_mhz": 2390.527668777701,
+    "ppt_pct": 0.0,
+    "class_fill": 0.5025775176909807
+   },
+   "attention": {
+    "windows": 51,
+    "socket_w": 493.38358766823393,
+    "xcd_w": 132.71383926816307,
+    "clk_mhz": 2374.366818895527,
+    "ppt_pct": 0.0,
+    "class_fill": 0.39057710433833126
+   },
+   "gemm": {
+    "windows": 350,
+    "socket_w": 502.30894202076155,
+    "xcd_w": 133.7995189636401,
+    "clk_mhz": 2388.6228348214286,
+    "ppt_pct": 0.0,
+    "class_fill": 0.44227568718884414
+   }
+  }
+ },
+ "decode_b8": {
+  "dispatches": 712935,
+  "kernel_over_wall": 0.9923466325867746,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.15000890641352874,
+   "moe": 0.5298628266674696,
+   "attention": 0.14561285322883505,
+   "gemm": 0.16951310750674403,
+   "other": 0.005002306183422519
+  },
+  "top": [
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.2795929833550044,
+    "count": 49104,
+    "mean_us": 39.32974252606712
+   },
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.15977111900901414,
+    "count": 49104,
+    "mean_us": 22.474659050179213
+   },
+   {
+    "name": "void paged_attention_ll4mi_QKV_mfma16_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0, __hip_bfloat16, 16, 128, 256, false, 8, (MFMAType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, int, float, int const*, int const*, int const*, int, float const*, int, int, int, float*, float*, __hip_bfloat16*, __hip_bfloat16*, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.07707207009138503,
+    "count": 49152,
+    "mean_us": 10.830974568684896
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.0692862984379818,
+    "count": 98304,
+    "mean_us": 4.868418192545573
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x16x512_MI16x16x1_SN_LDSB1_AFC0_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT2_1_MXLIBL_MXSFNS_MO40_MGRIPM3_NTn1_NTA4_NTB0_NTC0_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS64_WAH_WG16_4_4_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.06915057714485491,
+    "count": 49104,
+    "mean_us": 9.727262687357445
+   },
+   {
+    "name": "hgemm_bf16_t16x32x64x9_ksd_w1x1x1_gm0_bias0_lnt_pft_0",
+    "cls": "gemm",
+    "share": 0.04876787552744284,
+    "count": 49104,
+    "mean_us": 6.86007196969697
+   },
+   {
+    "name": "void vllm::moe::topkGatingSoftmax<std::bfloat16_t, 16, 128, 8, 32, true, 0, (vllm::moe::SharedExpertScoringFunc)0>(std::bfloat16_t const*, bool const*, float*, int, int*, int*, int, int, int, int, int, int)",
+    "cls": "moe",
+    "share": 0.046048327153355814,
+    "count": 49152,
+    "mean_us": 6.471193257649739
+   },
+   {
+    "name": "void aiter::opus_moe_sorting_entry<aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >, aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >::Kargs>(aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >::Kargs)",
+    "cls": "moe",
+    "share": 0.042429982639335964,
+    "count": 49104,
+    "mean_us": 5.968534233463669
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 1344,
+    "socket_w": 709.6336097187526,
+    "xcd_w": 203.07391425547246,
+    "clk_mhz": 2366.673709324428,
+    "ppt_pct": 0.0,
+    "class_fill": 0.5421011334738752
+   },
+   "moe": {
+    "windows": 3778,
+    "socket_w": 712.6058046822185,
+    "xcd_w": 202.66649319521025,
+    "clk_mhz": 2366.505290898272,
+    "ppt_pct": 0.0,
+    "class_fill": 0.808223133309242
+   },
+   "attention": {
+    "windows": 765,
+    "socket_w": 709.7555888260301,
+    "xcd_w": 201.70850657678142,
+    "clk_mhz": 2366.380393273846,
+    "ppt_pct": 0.0,
+    "class_fill": 0.621458506618776
+   },
+   "gemm": {
+    "windows": 519,
+    "socket_w": 709.2974597765893,
+    "xcd_w": 202.1803733866705,
+    "clk_mhz": 2365.570847821833,
+    "ppt_pct": 0.0,
+    "class_fill": 0.6299926444949124
+   }
+  }
+ },
+ "decode_b32": {
+  "dispatches": 713031,
+  "kernel_over_wall": 0.9967676815196259,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.0949518073384539,
+   "moe": 0.666236787511169,
+   "attention": 0.1194933305775652,
+   "gemm": 0.11590211050568892,
+   "other": 0.0034159640671230203
+  },
+  "top": [
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.38758003476251773,
+    "count": 49104,
+    "mean_us": 85.24654875366569
+   },
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.19904253753253742,
+    "count": 49104,
+    "mean_us": 43.778543418051484
+   },
+   {
+    "name": "void paged_attention_ll4mi_QKV_mfma16_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0, __hip_bfloat16, 16, 128, 256, false, 8, (MFMAType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, int, float, int const*, int const*, int const*, int, float const*, int, int, int, float*, float*, __hip_bfloat16*, __hip_bfloat16*, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.07452272394141218,
+    "count": 49152,
+    "mean_us": 16.374943339029947
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x32x256_MI16x16x1_SN_LDSB0_AFC0_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB1_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA32_LPB32_LPMXSA0_LPMXSB0_LPM0_LRVWn1_LWPMn1_MIAV0_MIWT1_1_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA4_NTB0_NTC0_NTD0_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS4_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR3_PLR1_PKA1_RAP0_SGROB0_SIA3_SS0_SPO1_SRVW0_SSO0_SVW4_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN1_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSMn1_ULSGRO1_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.05629295200884709,
+    "count": 50128,
+    "mean_us": 12.128467403447175
+   },
+   {
+    "name": "void aiter::opus_moe_sorting_entry<aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 4, true, false, false, true, 0> >, aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 4, true, false, false, true, 0> >::Kargs>(aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 4, true, false, false, true, 0> >::Kargs)",
+    "cls": "moe",
+    "share": 0.046841157053113126,
+    "count": 49104,
+    "mean_us": 10.30250946969697
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.04328675135128607,
+    "count": 98304,
+    "mean_us": 4.755717875162761
+   },
+   {
+    "name": "hgemm_bf16_t32x32x64x6_ksd_w2x2x1_gm0_bias0_lnt_pft_0",
+    "cls": "gemm",
+    "share": 0.03544178578477322,
+    "count": 49104,
+    "mean_us": 7.795267167644184
+   },
+   {
+    "name": "void vllm::moe::topkGatingSoftmax<std::bfloat16_t, 16, 128, 8, 32, true, 0, (vllm::moe::SharedExpertScoringFunc)0>(std::bfloat16_t const*, bool const*, float*, int, int*, int*, int, int, int, int, int, int)",
+    "cls": "moe",
+    "share": 0.029932834092316955,
+    "count": 49152,
+    "mean_us": 6.577167826334636
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 1838,
+    "socket_w": 859.1157299074762,
+    "xcd_w": 255.18417881596014,
+    "clk_mhz": 2365.1535929450533,
+    "ppt_pct": 0.0544069640914037,
+    "class_fill": 0.5494442565280164
+   },
+   "moe": {
+    "windows": 7588,
+    "socket_w": 859.1760699700421,
+    "xcd_w": 254.4746222801773,
+    "clk_mhz": 2364.5642274686647,
+    "ppt_pct": 0.0,
+    "class_fill": 0.8042000226929518
+   },
+   "attention": {
+    "windows": 424,
+    "socket_w": 863.2686862368554,
+    "xcd_w": 256.6581409831592,
+    "clk_mhz": 2365.3590925684516,
+    "ppt_pct": 0.0,
+    "class_fill": 0.5234686539926194
+   },
+   "gemm": {
+    "windows": 308,
+    "socket_w": 861.109347255016,
+    "xcd_w": 256.9129317740107,
+    "clk_mhz": 2364.656515542563,
+    "ppt_pct": 0.0,
+    "class_fill": 0.564905315086567
+   }
+  }
+ },
+ "decode_b128": {
+  "dispatches": 762135,
+  "kernel_over_wall": 0.9969997093857687,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.0691885416998166,
+   "moe": 0.631106339564969,
+   "attention": 0.1837240340192063,
+   "gemm": 0.11290751473577257,
+   "other": 0.003073569980235524
+  },
+  "top": [
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 64, 64, 8, 8, 16, 16, 2, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.37811891588147717,
+    "count": 49104,
+    "mean_us": 115.59602040566959
+   },
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 32, 128, 128, 8, 8, 16, 16, 2, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.1925308500690394,
+    "count": 49104,
+    "mean_us": 58.85926130254154
+   },
+   {
+    "name": "void paged_attention_ll4mi_QKV_mfma16_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0, __hip_bfloat16, 16, 128, 256, false, 8, (MFMAType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, int, float, int const*, int const*, int const*, int, float const*, int, int, int, float*, float*, __hip_bfloat16*, __hip_bfloat16*, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.13743957963551948,
+    "count": 49152,
+    "mean_us": 41.976089213053385
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x48x256_MI16x16x1_SN_LDSB0_AFC0_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA512_LBSPPB512_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT1_3_MXLIBL_MXSFNS_MO40_MGRIPM2_NTn1_NTA0_NTB0_NTC1_NTD5_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS16_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO1_SRVW0_SSO0_SVW1_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS2_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS64_WAH_WG64_4_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.04269789767475803,
+    "count": 49104,
+    "mean_us": 13.053319586999024
+   },
+   {
+    "name": "hgemm_bf16_t32x32x128x4_ks1_w2x2x1_gm4_bias0_lnt_pft_0",
+    "cls": "gemm",
+    "share": 0.037217612303647035,
+    "count": 49104,
+    "mean_us": 11.377922898338221
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.03185412643237629,
+    "count": 98304,
+    "mean_us": 4.864361694335938
+   },
+   {
+    "name": "void paged_attention_ll4mi_reduce_kernel<__hip_bfloat16, __hip_bfloat16, 128, 128, 256, 3>(__hip_bfloat16*, float const*, float const*, __hip_bfloat16 const*, int const*, int const*, int, float const*)",
+    "cls": "attention",
+    "share": 0.028287647860998914,
+    "count": 49104,
+    "mean_us": 8.647913082437276
+   },
+   {
+    "name": "void vllm::moe::topkGatingSoftmax<std::bfloat16_t, 16, 128, 8, 32, true, 0, (vllm::moe::SharedExpertScoringFunc)0>(std::bfloat16_t const*, bool const*, float*, int, int*, int*, int, int, int, int, int, int)",
+    "cls": "moe",
+    "share": 0.024149955175978254,
+    "count": 49152,
+    "mean_us": 7.375755045572917
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 1526,
+    "socket_w": 962.6642405173238,
+    "xcd_w": 317.6011852553432,
+    "clk_mhz": 2351.7770158560215,
+    "ppt_pct": 0.19659239842726078,
+    "class_fill": 0.6992148456534625
+   },
+   "moe": {
+    "windows": 9827,
+    "socket_w": 964.9959481152066,
+    "xcd_w": 317.0790790377465,
+    "clk_mhz": 2351.866265159227,
+    "ppt_pct": 0.17299277500763202,
+    "class_fill": 0.913740269826774
+   },
+   "attention": {
+    "windows": 1566,
+    "socket_w": 967.6051430424164,
+    "xcd_w": 317.74186149331877,
+    "clk_mhz": 2351.5521902033197,
+    "ppt_pct": 0.19157088122605362,
+    "class_fill": 0.6197199876305701
+   },
+   "gemm": {
+    "windows": 686,
+    "socket_w": 968.6572298219074,
+    "xcd_w": 318.8946901926557,
+    "clk_mhz": 2351.7851745783414,
+    "ppt_pct": 0.43731778425655976,
+    "class_fill": 0.6901062725537198
+   },
+   "other": {
+    "windows": 21,
+    "socket_w": 935.9407265822467,
+    "xcd_w": 335.9561861563346,
+    "clk_mhz": 2347.3670712425596,
+    "ppt_pct": 0.0,
+    "class_fill": 0.07321406491429426
+   }
+  }
+ },
+ "decode_b256": {
+  "dispatches": 762135,
+  "kernel_over_wall": 0.9971649031621687,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.05535875342957234,
+   "moe": 0.549944777428694,
+   "attention": 0.2783882214417226,
+   "gemm": 0.11323292243742204,
+   "other": 0.003075325262589021
+  },
+  "top": [
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 64, 64, 64, 8, 8, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 64, 64, 64, 8, 8, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.32404851235202653,
+    "count": 49104,
+    "mean_us": 128.23712616080155
+   },
+   {
+    "name": "void paged_attention_ll4mi_QKV_mfma16_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0, __hip_bfloat16, 16, 128, 256, false, 8, (MFMAType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, int, float, int const*, int const*, int const*, int, float const*, int, int, int, float*, float*, __hip_bfloat16*, __hip_bfloat16*, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.22753929642032072,
+    "count": 49152,
+    "mean_us": 89.95718001302083
+   },
+   {
+    "name": "void ck::kernel_moe_gemm<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 64, 128, 128, 8, 8, 16, 16, 4, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 64, 128, 128, 8, 8, 16, 16, 4, 2, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<16, 16, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.17413740678975723,
+    "count": 49104,
+    "mean_us": 68.91215281850766
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x128x128_MI16x16x1_SN_LDSB0_AFC0_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_2_MXLIBL_MXSFNS_MO40_MGRIPM2_NTn1_NTA4_NTB0_NTC5_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO1_SVW4_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO1_USI0_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WAH_WG16_16_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.045639878644151345,
+    "count": 49104,
+    "mean_us": 18.061267534213098
+   },
+   {
+    "name": "hgemm_bf16_t32x64x128x4_ks1_w2x2x1_gm4_bias0_lnt_pft_0",
+    "cls": "gemm",
+    "share": 0.03785993396582754,
+    "count": 49104,
+    "mean_us": 14.982476213750408
+   },
+   {
+    "name": "void paged_attention_ll4mi_reduce_kernel<__hip_bfloat16, __hip_bfloat16, 128, 128, 256, 3>(__hip_bfloat16*, float const*, float const*, __hip_bfloat16 const*, int const*, int const*, int, float const*)",
+    "cls": "attention",
+    "share": 0.034152477377455595,
+    "count": 49104,
+    "mean_us": 13.515308304822417
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.026099411561578297,
+    "count": 98304,
+    "mean_us": 5.1591736043294265
+   },
+   {
+    "name": "void vllm::moe::topkGatingSoftmax<std::bfloat16_t, 16, 128, 8, 32, true, 0, (vllm::moe::SharedExpertScoringFunc)0>(std::bfloat16_t const*, bool const*, float*, int, int*, int*, int, int, int, int, int, int)",
+    "cls": "moe",
+    "share": 0.019487847760406553,
+    "count": 49152,
+    "mean_us": 7.704479431152344
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 1097,
+    "socket_w": 1020.7907254901335,
+    "xcd_w": 376.21295911705045,
+    "clk_mhz": 2338.704790697819,
+    "ppt_pct": 2.2789425706472195,
+    "class_fill": 1.0598453943215773
+   },
+   "moe": {
+    "windows": 9605,
+    "socket_w": 1023.1776260132206,
+    "xcd_w": 373.7629917145239,
+    "clk_mhz": 2338.741124541458,
+    "ppt_pct": 1.5096304008328996,
+    "class_fill": 1.1591433747923898
+   },
+   "attention": {
+    "windows": 2426,
+    "socket_w": 1021.9356404309393,
+    "xcd_w": 373.0667713765357,
+    "clk_mhz": 2339.2553022593775,
+    "ppt_pct": 1.8961253091508656,
+    "class_fill": 0.6064892821587523
+   },
+   "gemm": {
+    "windows": 1329,
+    "socket_w": 1022.9618556747112,
+    "xcd_w": 377.00852447611123,
+    "clk_mhz": 2338.8101265636756,
+    "ppt_pct": 2.1068472535741156,
+    "class_fill": 0.5524921791697714
+   },
+   "other": {
+    "windows": 101,
+    "socket_w": 1044.210668878553,
+    "xcd_w": 401.21750828777516,
+    "clk_mhz": 2337.0071803933324,
+    "ppt_pct": 3.9603960396039604,
+    "class_fill": 0.07263636557236533
+   }
+  }
+ },
+ "prefill_2k": {
+  "dispatches": 14320,
+  "kernel_over_wall": 0.9832444757414288,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.05425262948690031,
+   "moe": 0.5277976052193588,
+   "attention": 0.2908350845939435,
+   "gemm": 0.12693483958546986,
+   "other": 0.0001798411143275275
+  },
+  "top": [
+   {
+    "name": "_fwd_kernel",
+    "cls": "attention",
+    "share": 0.26811794647852527,
+    "count": 768,
+    "mean_us": 1888.11999609375
+   },
+   {
+    "name": "void ck::kernel_moe_gemm_2lds<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 1, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.2647708967788803,
+    "count": 768,
+    "mean_us": 1864.5496549479167
+   },
+   {
+    "name": "void ck::kernel_moe_gemm_2lds<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.24877982639782903,
+    "count": 768,
+    "mean_us": 1751.9385442708333
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO4_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.12211569368864937,
+    "count": 1536,
+    "mean_us": 429.9769674479167
+   },
+   {
+    "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_0",
+    "cls": "norm_elementwise",
+    "share": 0.026168986842445965,
+    "count": 752,
+    "mean_us": 188.2062300531915
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.022574214163719367,
+    "count": 1536,
+    "mean_us": 79.48521484375
+   },
+   {
+    "name": "void vllm::reshape_and_cache_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, __hip_bfloat16*, long const*, int, int, int, int, int, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.021415459643959696,
+    "count": 768,
+    "mean_us": 150.8103359375
+   },
+   {
+    "name": "void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >, aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >::Kargs>(aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >::Kargs)",
+    "cls": "moe",
+    "share": 0.010129802356862989,
+    "count": 768,
+    "mean_us": 71.33533072916667
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 311,
+    "socket_w": 1222.3837266146359,
+    "xcd_w": 629.1456847994202,
+    "clk_mhz": 2083.4343034063504,
+    "ppt_pct": 45.659163987138264,
+    "class_fill": 1.0719549098501902
+   },
+   "moe": {
+    "windows": 2140,
+    "socket_w": 1226.1960283348053,
+    "xcd_w": 659.3367519513537,
+    "clk_mhz": 2080.835995911215,
+    "ppt_pct": 71.58878504672897,
+    "class_fill": 1.1821641654241724
+   },
+   "attention": {
+    "windows": 1594,
+    "socket_w": 1026.216783033504,
+    "xcd_w": 586.2793301220047,
+    "clk_mhz": 2182.4392974355737,
+    "ppt_pct": 11.166875784190715,
+    "class_fill": 0.8613528322066639
+   },
+   "gemm": {
+    "windows": 342,
+    "socket_w": 1172.789858624577,
+    "xcd_w": 613.4026599968006,
+    "clk_mhz": 2104.633807265968,
+    "ppt_pct": 33.62573099415205,
+    "class_fill": 0.5419812456580957
+   }
+  }
+ },
+ "prefill_8k": {
+  "dispatches": 7160,
+  "kernel_over_wall": 0.9911487647601455,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.03237351513734356,
+   "moe": 0.3118136237509682,
+   "attention": 0.5809968483931011,
+   "gemm": 0.07468830111868342,
+   "other": 0.00012771159990368155
+  },
+  "top": [
+   {
+    "name": "_fwd_kernel",
+    "cls": "attention",
+    "share": 0.5675833984418632,
+    "count": 384,
+    "mean_us": 6776.591890625
+   },
+   {
+    "name": "void ck::kernel_moe_gemm_2lds<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 1, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.15686102302674748,
+    "count": 384,
+    "mean_us": 1872.8228125
+   },
+   {
+    "name": "void ck::kernel_moe_gemm_2lds<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.14652408161362196,
+    "count": 384,
+    "mean_us": 1749.4061770833332
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO4_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.07186930598409727,
+    "count": 768,
+    "mean_us": 429.0373515625
+   },
+   {
+    "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_0",
+    "cls": "norm_elementwise",
+    "share": 0.015724307030107583,
+    "count": 376,
+    "mean_us": 191.73285638297872
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.013330023929176961,
+    "count": 768,
+    "mean_us": 79.57608723958333
+   },
+   {
+    "name": "void vllm::reshape_and_cache_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, __hip_bfloat16*, long const*, int, int, int, int, int, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.0126436795932133,
+    "count": 384,
+    "mean_us": 150.95765104166665
+   },
+   {
+    "name": "void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >, aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >::Kargs>(aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >::Kargs)",
+    "cls": "moe",
+    "share": 0.006004452733303402,
+    "count": 384,
+    "mean_us": 71.689421875
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 135,
+    "socket_w": 1131.223282145622,
+    "xcd_w": 575.2601189788487,
+    "clk_mhz": 2003.2919976128471,
+    "ppt_pct": 80.0,
+    "class_fill": 1.05322047772298
+   },
+   "moe": {
+    "windows": 1066,
+    "socket_w": 1196.9105241406407,
+    "xcd_w": 638.2384305242497,
+    "clk_mhz": 2073.5120509507283,
+    "ppt_pct": 89.39962476547842,
+    "class_fill": 1.1793699261129753
+   },
+   "attention": {
+    "windows": 2493,
+    "socket_w": 913.3017806000877,
+    "xcd_w": 556.6094003003881,
+    "clk_mhz": 2203.8530166693304,
+    "ppt_pct": 6.177296430004011,
+    "class_fill": 0.948563262578535
+   },
+   "gemm": {
+    "windows": 142,
+    "socket_w": 1087.0767659126193,
+    "xcd_w": 558.3677059814521,
+    "clk_mhz": 2059.6150357958295,
+    "ppt_pct": 64.7887323943662,
+    "class_fill": 0.5366837364744421
+   }
+  }
+ },
+ "prefill_32k": {
+  "dispatches": 7160,
+  "kernel_over_wall": 0.9967278849442786,
+  "class_share": {
+   "comm": 0.0,
+   "norm_elementwise": 0.012391941819388123,
+   "moe": 0.11827492219551479,
+   "attention": 0.840831099249189,
+   "gemm": 0.028410135536418527,
+   "other": 9.19011994896128e-05
+  },
+  "top": [
+   {
+    "name": "_fwd_kernel",
+    "cls": "attention",
+    "share": 0.8356617708286966,
+    "count": 384,
+    "mean_us": 25983.5427265625
+   },
+   {
+    "name": "void ck::kernel_moe_gemm_2lds<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)0, 1, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8, 1, 8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 1, false, true, false, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.05909323292260898,
+    "count": 384,
+    "mean_us": 1837.4079036458334
+   },
+   {
+    "name": "void ck::kernel_moe_gemm_2lds<ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>, true, (ck::InMemoryDataOperationEnum)1, 2, (ck::TailNumber)1>(ck::GridwiseMoeGemm<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::tensor_layout::gemm::RowMajor>, ck::tensor_layout::gemm::RowMajor, std::bfloat16_t, std::bfloat16_t, float, float, ck::Tuple<float, float, float>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, TypeCast, (ck::tensor_operation::device::GemmSpecialization)0, 256, 128, 128, 64, 8, 8, 16, 16, 8, 2, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 8, 8, false, 0, 2, 2, ck::Sequence<1, 8, 1, 32>, ck::Sequence<2, 1, 2, 1>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)2, 0, false, false, true, true, int, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t, std::bfloat16_t>::Argument)",
+    "cls": "moe",
+    "share": 0.055954905457884445,
+    "count": 384,
+    "mean_us": 1739.82671875
+   },
+   {
+    "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_CMS_SN_LDSB0_AFC0_AG1_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA1_DTLB1_DTLM0_DTVA0_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSU0_GSUAMB_GLS0_HPLR0_ISA950_ICIW0_IU1_IA0_K1_LDSSI0_LDSTI0_LBSPPA1024_LBSPPB1024_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_8_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC4_NTD4_NTE0_NTG0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVG0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB1_ONLL1_PXCCM0_PAP0_PGL0_PGR2_PLR1_PKA1_RAP0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO4_SVW8_SKFTR0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THG0_THMXSA0_THMXSB0_THM0_THWS0_TPSSK_TLDS1_TLDSM1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO0_USI0_VSn1_VWA8_VWB8_WSGRA0_WSGRB0_WS64_WAH_WG32_8_1_WGMXCCn1_WQS0",
+    "cls": "gemm",
+    "share": 0.02724836875178274,
+    "count": 768,
+    "mean_us": 423.62183984375
+   },
+   {
+    "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_0",
+    "cls": "norm_elementwise",
+    "share": 0.005970015863277179,
+    "count": 376,
+    "mean_us": 189.57745744680852
+   },
+   {
+    "name": "void aiter::add_rmsnorm_quant_kernel<std::bfloat16_t, std::bfloat16_t, 256, 8, true, false, true, 1>(std::bfloat16_t*, std::bfloat16_t*, float*, std::bfloat16_t*, std::bfloat16_t*, std::bfloat16_t*, double, bool, int, int, int, int, int, int, int, bool, bool)",
+    "cls": "norm_elementwise",
+    "share": 0.005111383244640181,
+    "count": 768,
+    "mean_us": 79.46507161458332
+   },
+   {
+    "name": "void vllm::reshape_and_cache_kernel<__hip_bfloat16, __hip_bfloat16, (vllm::Fp8KVCacheDataType)0>(__hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, __hip_bfloat16*, long const*, int, int, int, int, int, int, float const*, float const*)",
+    "cls": "attention",
+    "share": 0.004872000271380849,
+    "count": 384,
+    "mean_us": 151.48691927083334
+   },
+   {
+    "name": "void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >, aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >::Kargs>(aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >::Kargs)",
+    "cls": "moe",
+    "share": 0.0023075220683493724,
+    "count": 384,
+    "mean_us": 71.74864322916667
+   }
+  ],
+  "by_dominant_class": {
+   "norm_elementwise": {
+    "windows": 163,
+    "socket_w": 1133.9810486745487,
+    "xcd_w": 558.4017156565468,
+    "clk_mhz": 2069.665243511551,
+    "ppt_pct": 80.98159509202453,
+    "class_fill": 1.059959944103675
+   },
+   "moe": {
+    "windows": 1118,
+    "socket_w": 1207.8043867439762,
+    "xcd_w": 651.5213696852331,
+    "clk_mhz": 2161.864970580836,
+    "ppt_pct": 86.31484794275492,
+    "class_fill": 1.1718362978567145
+   },
+   "attention": {
+    "windows": 9714,
+    "socket_w": 997.352749456995,
+    "xcd_w": 599.4693852464231,
+    "clk_mhz": 2337.999693316247,
+    "ppt_pct": 1.461807700226477,
+    "class_fill": 0.9906456595140962
+   },
+   "gemm": {
+    "windows": 180,
+    "socket_w": 1071.1435609301775,
+    "xcd_w": 518.0204623010766,
+    "clk_mhz": 2144.9176628960504,
+    "ppt_pct": 58.88888888888889,
+    "class_fill": 0.5291343913146922
+   }
+  }
+ }
+}

@@ -13,3 +13,5 @@ llm_power/results/**/bench/
 mre/timing_common/_gen/
 mre/timing_common/perfetto_proto/
 .rocprofv3/
+# Internal starting material (the issue text and its HTML attachments): local only, never committed
+private/

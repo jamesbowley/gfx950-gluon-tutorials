@@ -1,0 +1,1 @@
+{"method": "eager_single", "sets": 3, "flops": 274877906944, "bytes": 167772160, "npz": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/long_run_repeats/eager_single_r4_pm.npz", "t_ref_ns": 5846199352022401, "whole_us": 188.2068610910609, "dispatches": 1609846, "skipped": 500, "start_ns": 96222839.35546875, "t_end_ns": 5846502432331307}

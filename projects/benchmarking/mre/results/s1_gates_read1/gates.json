@@ -1,0 +1,33 @@
+{
+ "bdf": "0000:f5:00.0",
+ "args": {
+  "points": "read:1",
+  "d": 128,
+  "warmup": 1.0,
+  "seconds": 3.0,
+  "out": "results/s1_gates_read1"
+ },
+ "rows": [
+  {
+   "kernel": "read",
+   "size": 1.0,
+   "sets": 1024,
+   "d": 1024,
+   "grid": null,
+   "us_per_dispatch": 2.425,
+   "kernel_gbps": 432.4,
+   "tflops": 0,
+   "windows": 3000,
+   "busy_windows": 3000,
+   "socket_w": 418.705,
+   "clk_mean_mhz": 2395.232,
+   "clk_slowest_xcd_mhz": 2385.098,
+   "ppt_frac": 0.0,
+   "dram_gbps": 444.664,
+   "fclk_mhz": 1499.995,
+   "uclk_mhz": 1999.996,
+   "temp_c": 41.827,
+   "dram_over_kernel": 1.028
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"method": "graph_trace", "flops": 274877906944, "npz": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/long_run/graph_trace_pm.npz", "t_ref_ns": 5715849033735542, "replays": 1621, "t_end_ns": 5716152200171466}

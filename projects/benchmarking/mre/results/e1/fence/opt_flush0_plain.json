@@ -1,0 +1,166 @@
+{
+ "opt_flush": "0",
+ "n": 200,
+ "rows": [
+  {
+   "kind": "write",
+   "mib": 0.25,
+   "bytes": 262144,
+   "per_disp_us": 3.7237225472927094,
+   "span_graph_us": 1.3603515625,
+   "stamp_gap_graph_us": 2.240234375,
+   "idle_us": 2.3633709847927094,
+   "span_isolated_us": 4.3896484375
+  },
+  {
+   "kind": "write",
+   "mib": 1,
+   "bytes": 1048576,
+   "per_disp_us": 3.801322430372238,
+   "span_graph_us": 1.3896484375,
+   "stamp_gap_graph_us": 2.2705078125,
+   "idle_us": 2.411673992872238,
+   "span_isolated_us": 4.390625
+  },
+  {
+   "kind": "write",
+   "mib": 4,
+   "bytes": 4194304,
+   "per_disp_us": 4.187927544116974,
+   "span_graph_us": 1.5703125,
+   "stamp_gap_graph_us": 2.4697265625,
+   "idle_us": 2.617615044116974,
+   "span_isolated_us": 4.58984375
+  },
+  {
+   "kind": "write",
+   "mib": 8,
+   "bytes": 8388608,
+   "per_disp_us": 4.86933246254921,
+   "span_graph_us": 1.8701171875,
+   "stamp_gap_graph_us": 2.890625,
+   "idle_us": 2.9992152750492096,
+   "span_isolated_us": 4.91015625
+  },
+  {
+   "kind": "write",
+   "mib": 16,
+   "bytes": 16777216,
+   "per_disp_us": 6.6539424657821655,
+   "span_graph_us": 2.5107421875,
+   "stamp_gap_graph_us": 3.990234375,
+   "idle_us": 4.1432002782821655,
+   "span_isolated_us": 5.5107421875
+  },
+  {
+   "kind": "write",
+   "mib": 32,
+   "bytes": 33554432,
+   "per_disp_us": 8.82315993309021,
+   "span_graph_us": 4.390625,
+   "stamp_gap_graph_us": 4.25,
+   "idle_us": 4.43253493309021,
+   "span_isolated_us": 7.3095703125
+  },
+  {
+   "kind": "write",
+   "mib": 64,
+   "bytes": 67108864,
+   "per_disp_us": 12.988789677619934,
+   "span_graph_us": 8.990234375,
+   "stamp_gap_graph_us": 3.8701171875,
+   "idle_us": 3.998555302619934,
+   "span_isolated_us": 12.1103515625
+  },
+  {
+   "kind": "write",
+   "mib": 256,
+   "bytes": 268435456,
+   "per_disp_us": 40.12718439102173,
+   "span_graph_us": 36.06494140625,
+   "stamp_gap_graph_us": 3.9404296875,
+   "idle_us": 4.0622429847717285,
+   "span_isolated_us": 38.91015625
+  },
+  {
+   "kind": "read",
+   "mib": 0.25,
+   "bytes": 262144,
+   "per_disp_us": 3.769429922103882,
+   "span_graph_us": 1.5703125,
+   "stamp_gap_graph_us": 2.0498046875,
+   "idle_us": 2.199117422103882,
+   "span_isolated_us": 4.599609375
+  },
+  {
+   "kind": "read",
+   "mib": 1,
+   "bytes": 1048576,
+   "per_disp_us": 3.7546250224113464,
+   "span_graph_us": 1.58984375,
+   "stamp_gap_graph_us": 2.0498046875,
+   "idle_us": 2.1647812724113464,
+   "span_isolated_us": 4.599609375
+  },
+  {
+   "kind": "read",
+   "mib": 4,
+   "bytes": 4194304,
+   "per_disp_us": 3.7778249382972717,
+   "span_graph_us": 1.689453125,
+   "stamp_gap_graph_us": 1.9697265625,
+   "idle_us": 2.0883718132972717,
+   "span_isolated_us": 4.6796875
+  },
+  {
+   "kind": "read",
+   "mib": 8,
+   "bytes": 8388608,
+   "per_disp_us": 3.9096298813819885,
+   "span_graph_us": 1.849609375,
+   "stamp_gap_graph_us": 1.9306640625,
+   "idle_us": 2.0600205063819885,
+   "span_isolated_us": 4.8798828125
+  },
+  {
+   "kind": "read",
+   "mib": 16,
+   "bytes": 16777216,
+   "per_disp_us": 4.291234910488129,
+   "span_graph_us": 2.2099609375,
+   "stamp_gap_graph_us": 1.91015625,
+   "idle_us": 2.0812739729881287,
+   "span_isolated_us": 5.2001953125
+  },
+  {
+   "kind": "read",
+   "mib": 32,
+   "bytes": 33554432,
+   "per_disp_us": 4.91629496216774,
+   "span_graph_us": 2.8505859375,
+   "stamp_gap_graph_us": 1.9296875,
+   "idle_us": 2.06570902466774,
+   "span_isolated_us": 5.9599609375
+  },
+  {
+   "kind": "read",
+   "mib": 64,
+   "bytes": 67108864,
+   "per_disp_us": 12.38233506679535,
+   "span_graph_us": 10.419921875,
+   "stamp_gap_graph_us": 1.8896484375,
+   "idle_us": 1.9624131917953491,
+   "span_isolated_us": 12.8798828125
+  },
+  {
+   "kind": "read",
+   "mib": 256,
+   "bytes": 268435456,
+   "per_disp_us": 39.80307459831238,
+   "span_graph_us": 37.6201171875,
+   "stamp_gap_graph_us": 1.9794921875,
+   "idle_us": 2.182957410812378,
+   "span_isolated_us": 39.8798828125
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+{
+ "opt_flush": "0",
+ "n": 200,
+ "rows": [
+  {
+   "kind": "write",
+   "mib": 0.25,
+   "bytes": 262144,
+   "per_disp_us": 5.117437541484833,
+   "span_graph_us": 1.41015625,
+   "stamp_gap_graph_us": 3.6103515625,
+   "idle_us": 3.7072812914848328,
+   "span_isolated_us": 4.359375,
+   "trace_isolated_us": 5.48
+  },
+  {
+   "kind": "write",
+   "mib": 1,
+   "bytes": 1048576,
+   "per_disp_us": 5.166832506656647,
+   "span_graph_us": 1.4296875,
+   "stamp_gap_graph_us": 3.66015625,
+   "idle_us": 3.7371450066566467,
+   "span_isolated_us": 4.3603515625,
+   "trace_isolated_us": 5.56
+  },
+  {
+   "kind": "write",
+   "mib": 4,
+   "bytes": 4194304,
+   "per_disp_us": 5.475135147571564,
+   "span_graph_us": 1.640625,
+   "stamp_gap_graph_us": 3.75,
+   "idle_us": 3.8345101475715637,
+   "span_isolated_us": 4.5302734375,
+   "trace_isolated_us": 6.04
+  },
+  {
+   "kind": "write",
+   "mib": 8,
+   "bytes": 8388608,
+   "per_disp_us": 5.92633992433548,
+   "span_graph_us": 1.91015625,
+   "stamp_gap_graph_us": 3.9091796875,
+   "idle_us": 4.01618367433548,
+   "span_isolated_us": 4.8603515625,
+   "trace_isolated_us": 6.76
+  },
+  {
+   "kind": "write",
+   "mib": 16,
+   "bytes": 16777216,
+   "per_disp_us": 6.7564451694488525,
+   "span_graph_us": 2.560546875,
+   "stamp_gap_graph_us": 4.0703125,
+   "idle_us": 4.1958982944488525,
+   "span_isolated_us": 5.4599609375,
+   "trace_isolated_us": 8.44
+  },
+  {
+   "kind": "write",
+   "mib": 32,
+   "bytes": 33554432,
+   "per_disp_us": 8.837159872055054,
+   "span_graph_us": 4.390625,
+   "stamp_gap_graph_us": 4.25,
+   "idle_us": 4.446534872055054,
+   "span_isolated_us": 7.4501953125,
+   "trace_isolated_us": 10.68
+  },
+  {
+   "kind": "write",
+   "mib": 64,
+   "bytes": 67108864,
+   "per_disp_us": 13.034090399742126,
+   "span_graph_us": 9.029296875,
+   "stamp_gap_graph_us": 3.8505859375,
+   "idle_us": 4.0047935247421265,
+   "span_isolated_us": 12.359375,
+   "trace_isolated_us": 15.32
+  },
+  {
+   "kind": "write",
+   "mib": 256,
+   "bytes": 268435456,
+   "per_disp_us": 40.176286697387695,
+   "span_graph_us": 36.05078125,
+   "stamp_gap_graph_us": 3.9501953125,
+   "idle_us": 4.125505447387695,
+   "span_isolated_us": 39.0400390625,
+   "trace_isolated_us": 42.0
+  },
+  {
+   "kind": "read",
+   "mib": 0.25,
+   "bytes": 262144,
+   "per_disp_us": 5.123037397861481,
+   "span_graph_us": 1.630859375,
+   "stamp_gap_graph_us": 3.41015625,
+   "idle_us": 3.4921780228614807,
+   "span_isolated_us": 4.580078125,
+   "trace_isolated_us": 5.68
+  },
+  {
+   "kind": "read",
+   "mib": 1,
+   "bytes": 1048576,
+   "per_disp_us": 5.1248350739479065,
+   "span_graph_us": 1.6396484375,
+   "stamp_gap_graph_us": 3.400390625,
+   "idle_us": 3.4851866364479065,
+   "span_isolated_us": 4.55078125,
+   "trace_isolated_us": 5.68
+  },
+  {
+   "kind": "read",
+   "mib": 4,
+   "bytes": 4194304,
+   "per_disp_us": 5.127735137939453,
+   "span_graph_us": 1.7099609375,
+   "stamp_gap_graph_us": 3.330078125,
+   "idle_us": 3.417774200439453,
+   "span_isolated_us": 4.650390625,
+   "trace_isolated_us": 5.76
+  },
+  {
+   "kind": "read",
+   "mib": 8,
+   "bytes": 8388608,
+   "per_disp_us": 5.1328349113464355,
+   "span_graph_us": 1.880859375,
+   "stamp_gap_graph_us": 3.1806640625,
+   "idle_us": 3.2519755363464355,
+   "span_isolated_us": 4.830078125,
+   "trace_isolated_us": 5.96
+  },
+  {
+   "kind": "read",
+   "mib": 16,
+   "bytes": 16777216,
+   "per_disp_us": 5.135437548160553,
+   "span_graph_us": 2.1904296875,
+   "stamp_gap_graph_us": 2.8505859375,
+   "idle_us": 2.945007860660553,
+   "span_isolated_us": 5.1796875,
+   "trace_isolated_us": 6.28
+  },
+  {
+   "kind": "read",
+   "mib": 32,
+   "bytes": 33554432,
+   "per_disp_us": 5.325937569141388,
+   "span_graph_us": 2.91015625,
+   "stamp_gap_graph_us": 2.2998046875,
+   "idle_us": 2.415781319141388,
+   "span_isolated_us": 6.009765625,
+   "trace_isolated_us": 7.04
+  },
+  {
+   "kind": "read",
+   "mib": 64,
+   "bytes": 67108864,
+   "per_disp_us": 12.436989545822144,
+   "span_graph_us": 10.4599609375,
+   "stamp_gap_graph_us": 1.8603515625,
+   "idle_us": 1.9770286083221436,
+   "span_isolated_us": 12.8798828125,
+   "trace_isolated_us": 13.88
+  },
+  {
+   "kind": "read",
+   "mib": 256,
+   "bytes": 268435456,
+   "per_disp_us": 39.74767804145813,
+   "span_graph_us": 37.509765625,
+   "stamp_gap_graph_us": 1.9599609375,
+   "idle_us": 2.23791241645813,
+   "span_isolated_us": 40.0498046875,
+   "trace_isolated_us": 41.041
+  }
+ ]
+}

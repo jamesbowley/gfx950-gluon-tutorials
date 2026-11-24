@@ -17,6 +17,9 @@ Triton 3.9.0 from `~/repos/triton`, rocprofv3 1.3.2. All kernels are Triton/Gluo
 | `s1_methods.py`, `s1_run.py`, `s1_analyze.py` | Stage 1: all five methods + cross-checks on the same kernel, overhead analysis |
 | `timing_common/rotating.py`, `timing_common/hinted.py` | Rotating-buffer study: graph timing under `rocprofv3 --kernel-trace` with one event pair around the measured replays and the PM sampler; GEMM copies with load/store cache hints as parameters |
 | `rot_read.py`, `rot_gemm.py`, `rot_init.py`, `rot_pmc.py`, `rot_isa.py`, `rot_jobs.py`, `rot_plot.py` | Rotating-buffer study (`../timing.md`, "How big the rotating buffer has to be"): ring read/copy/write and GEMM sweeps, initialization residue, L2 counters, ISA check, multi-GPU job queue, figures |
+| `icache.py` | Instruction cache (`../icache.md`): warm, dummy, `s_icache_inv` flush and rotating code copies (`kernels.copies`) for the straight-line kernel (`kernels.make_straight`) and the two GEMMs |
+| `pmc_reset_check.py` | Whether `rocprofv3 --pmc` keeps instruction cache and L2 state between counted dispatches (it does not) |
+| `tlb.py` | TLB (`../tlb.md`): the same kernel over 1 to 128 GiB of rotation, data cold, plus UTCL1 counters |
 
 Run from this directory with `HIP_VISIBLE_DEVICES=<gpu>`:
 

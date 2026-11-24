@@ -2,13 +2,16 @@
 
 ## Goal and status
 
-[`issue.md`](issue.md) sets the goal: one standard way to measure kernel time on AMD GPUs. The way
+The goal, set by an internal issue: one standard way to measure kernel time on AMD GPUs. The way
 to get there is to make each known timing mistake on purpose, measure how much it moves the
 number, and explain why. The results go into a ROCm blog post, with the gfx950 tutorial
-benchmarks as its worked example. The issue's starting material is in this directory:
-[`kernel_timing_pitfalls.html`](kernel_timing_pitfalls.html) (prior art for every mistake),
-[`graph_replay_harness_study.html`](graph_replay_harness_study.html) (MI355X harness study) and
-[`gemm1_optimization_notes.html`](gemm1_optimization_notes.html) (MI450 notes).
+benchmarks as its worked example.
+
+The issue text and its starting material (a pitfalls page, an MI355X graph-replay harness study
+and notes on another GPU) contain internal information. They are kept outside git, in
+`private/` (gitignored): `issue.md`, `kernel_timing_pitfalls.html`,
+`graph_replay_harness_study.html`, `gemm1_optimization_notes.html`. Copy that folder by hand to a
+new machine. Never commit it, and cite only public sources in anything committed or published.
 
 | Mistake (numbering of `issue.md`) | State | Where |
 |---|---|---|
