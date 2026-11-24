@@ -8,6 +8,85 @@ GPU as these.
 Run from `mre/` with `HIP_VISIBLE_DEVICES=<gpu>`. Use a result in `kernel_timing.md` only if it
 changes or supports a statement there. Anything else goes in [timing_notes.md](timing_notes.md).
 
+## Done (23 Nov 2026)
+
+- **1. The 1 GiB read as a graph:** one pair 150.5 us (150.4 to 150.7), trace 150.2 us, against
+  151.3 us (one pair) and 150.8 us (trace) in the plain loop: all within 0.5%. Added to "The
+  method" in `kernel_timing.md`.
+- **2. Where the trace becomes accurate:** the trace reads max(real time, about 4.3 us). From
+  36 MiB (4.3 us) on it is within 1.2% of the real time and slightly low (40 MiB: 4.83 against
+  4.88 us; 60 MiB: 7.71 against 7.78 us). Points added to `sweep_graph.png`.
+- **5. First event pair dropped** from the statistics and the figures (`opening.py` `load`): the
+  1 GiB event spread goes from 6.9 to 2.6 us. All runs replotted.
+- **6. Same statistic for every method:** `opening.csv` now gives, for every method, the mean,
+  median, min and max over the 3 processes, the process std and the per-iteration std.
+  `kernel_timing.md` quotes the mean.
+- **7. Graph-only size sweep as a PNG:** `results/opening/sweep_n1000/sweep_graph.png` replaces
+  the Mermaid chart.
+- **3. Graph size** (`opening.py --replays R`, 24 Nov): at 10,000 kernels in total, graphs of
+  10 / 100 / 1000 kernels read 1.89 / 1.58 / 1.56 us (empty) and 3.00 / 2.75 / 2.74 us (1 MiB).
+  So use at least 100 kernels per graph (about 3 us per replay). A single replay of 1000 reads 6
+  to 11% higher than 10 (start-up after idle). Added to "The method".
+- **4. Launcher overhead** (`launcher_test.py`, 24 Nov): host time per launch 7.2 / 8.9 us
+  (Triton, empty / 1 MiB), 3.6 / 3.7 us (compiled kernel's `run()` directly), 2.5 / 2.7 us (C++
+  `hipLaunchKernelGGL`). Added to `kernel_timing.md`.
+
+## Done (24 Nov 2026): graph overhead, idle, the recipe
+
+- **Graph-replay overhead** (`graph_size.py`, `results/graph_size/`): each replay costs about
+  3.3 us on the GPU (empty kernel; 2.4 to 2.9 us for the 1 MiB read), the same with the host out
+  of the way. Minimum graph duration G = c / 0.001, about 3.3 ms; the method uses 4 ms. For the
+  1 GiB read only graphs of 1 kernel are visibly slower (about 1%). Section "Graph overhead" of
+  `kernel_timing.md`. The 32 MiB read's cache hit rate depends on the graph size: in
+  `timing_notes.md`.
+- **Coming out of idle** (`idle_ramp.py`, `results/idle_ramp/`): every kernel pays a one-time cost
+  around the first dispatch, growing with the idle gap (10 to 20 us after 100 ms for the shorter
+  reads, 23 to 48 us after 5 s). Kernels that depend on the clock
+  then ramp while it dips: the 64 MiB read (6 rotating buffers, not power-bound) runs 1 to 2% slow
+  from 2 to 10 ms after 10 ms or more of idle; the power-bound GEMM up to 35% slow for about 20 ms.
+  The 1 GiB read has no ramp. Warm-up 50 ms for every kernel. The trace (even started before the
+  idle gap) inflates or misses the first-dispatch cost; its ramp agrees with the event pairs.
+  Section "Coming out of idle".
+- **The recipe** (`timing_common/graph_time.py`, `recipe_check.py`, `results/recipe/`): within
+  0.33% of the best values above on the empty kernel, the 1 MiB and 1 GiB reads and the GEMM.
+- **1001 iterations, the first dropped** (`opening.py`): every method runs n + 1 kernels and drops
+  the first, and graph mode replays the graph once, untimed, before the timed replays. The
+  reproducing runs were redone with it.
+
+## To investigate: the one-time cost after idle
+
+After 100 ms or more of idle, the first two dispatches of the 1 MiB read start 30 to 39 us apart
+instead of 10 us, while the kernel's own span does not change (`idle_ramp.py`, stamps table).
+Candidates: the command processor or its firmware waking up, a clock domain outside the compute
+dies, or the first doorbell after idle. A test: the same idle gaps with a kernel that only writes
+`s_memrealtime` at start, and the host's doorbell time from `rocprofv3 --sys-trace`, to see where
+the 20 to 30 us falls.
+
+## To investigate: the slow first dispatch
+
+The first timed dispatch after the inputs are copied from the host is 1.2 to 1.6x its steady time;
+every later dispatch, including the first visit to each other set, is normal. No clock explains it
+(compute, fabric and memory clocks are steady through the copy and the dispatch;
+`results/rotating/init3`). A 512 MiB read of an unrelated buffer before timing removes most of it
+(1.09x), about 10 ms of arithmetic only part (1.18x), and even after GPU initialization plus a
+read the first dispatch is 1.27x. Address translation (TLB) for the pages the copy engine wrote is
+possible, but only the first dispatch is slow although every set has its own new pages, and
+touching a different buffer helps. Tests that would separate the candidates:
+- **TLB:** after the copy, touch one 4 KiB line per 2 MiB of the sets with a tiny kernel; if that
+  removes it, it is translation. Also count translation misses on that dispatch under `--pmc`
+  (UTCL1/UTCL2 counters, if available).
+- **Idle:** no copy, just the same idle gap (about 7 ms) before the first dispatch. Partly answered
+  by `idle_ramp.py`: after 1 to 10 ms of idle the first dispatch is only 2 to 4% slow (1 GiB and
+  1 MiB reads), so a 7 ms gap alone does not explain 1.2 to 1.6x.
+- **Copy engine:** the same copy done by a kernel instead of `copy_` (no SDMA).
+
+## Later rounds
+
+- **Eager against graph, 10 rounds** (24 Nov): 188.34 +- 0.67 against 188.13 +- 1.06 us, +0.11%
+  (p = 0.60). With 5 rounds it had been +0.59% (p = 0.054): no difference.
+
+The original descriptions follow.
+
 ## Ready to run
 
 1. **The 1 GiB read as a graph** (1 min). This is step 3 of the reproducing table.
@@ -75,7 +154,8 @@ changes or supports a statement there. Anything else goes in [timing_notes.md](t
 
 ## Deferred to the power study
 
-- When to start timing a power-bound kernel. The GEMM numbers in `kernel_timing.md` are
-  1000-iteration (21 to 34 ms) runs, inside the period in which the clock is still settling.
+- When to stop timing: the power-bound GEMM's time rises 0.75% over 60 to 100 s
+  ([timing_notes.md](timing_notes.md)). The transition out of idle (the first 20 ms) is measured;
+  this slower approach to the long-run steady state is not.
 - Whether a kernel launched on its own after idle is slower than back to back, and why
   ([timing_notes.md](timing_notes.md), "Isolated against back-to-back").

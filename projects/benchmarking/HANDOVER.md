@@ -12,11 +12,13 @@ benchmarks as its worked example. The issue's starting material is in this direc
 
 | Mistake (numbering of `issue.md`) | State | Where |
 |---|---|---|
-| 1 No rotating buffer | Done: the sizing rule, measured | [`timing.md`](timing.md), "How big the rotating buffer has to be" |
-| 2 Eager launches instead of graph replay, 3 Profiling while timing | Stage 1 done (five methods, floors, overheads) | [`timing.md`](timing.md) first half, [`mre/README.md`](mre/README.md) |
+| 1 No rotating buffer | Done: the sizing rule, measured and checked | [`cache_rotating_buffers.md`](cache_rotating_buffers.md) |
+| 2 Eager launches instead of graph replay, 3 Profiling while timing | Done: the method, graph overhead, launcher overhead, the recipe as a helper | [`kernel_timing.md`](kernel_timing.md), [`timing_notes.md`](timing_notes.md), [`experiments_todo.md`](experiments_todo.md) |
 | 4 Kernel taken out of a model without its clock | Measured on Qwen3 inference and training | [`llm_power/README.md`](llm_power/README.md) |
-| 6 Timing before steady state | First 5-minute run (below); a repeated run is planned | this file |
+| 6 Timing before steady state | The transition out of idle measured (warm-up 50 ms); 25 five-minute runs: settling and run-to-run spread measured; when to stop timing open | [`kernel_timing.md`](kernel_timing.md), [`timing_notes.md`](timing_notes.md) |
 | 5, 7 to 11 | Not started | |
+
+[`timing.md`](timing.md) is the first, combined write-up; the documents above supersede it.
 
 ## Environment
 
@@ -46,39 +48,41 @@ benchmarks as its worked example. The issue's starting material is in this direc
 
 ## Results so far
 
-- **Timing methods** ([`timing.md`](timing.md)):
-  - Five methods give 6.93 to 7.16 TB/s for one 1 GiB read.
-  - Events add gaps between kernels, about 9.6 us per pair.
-  - rocprofv3 alone adds no overhead to long kernels, but folds the inter-kernel gap into a queued
-    kernel's duration.
-  - Every method has a floor (1.7 us is a dispatch).
-  - Default for kernel time: events around a graph of at least 64 to 128 dispatches.
-- **Rotating buffers** ([`timing.md`](timing.md), [`mre/results/rotating/`](mre/results/rotating)):
-  - Rule: N = ceil(L/D) + 1 sets, with L = 256 MiB (Infinity Cache) and D counting outputs too.
-  - It is what the worst access order needs, and no kernel needed more. The 2x-LLC rule
-    (512 MB) adds nothing.
-  - The Infinity Cache thrashes like LRU (a sharp step).
-  - `.cg`/`.cs` loads mostly bypass it, and writes reach HBM even when hot.
-  - Initializing the sets on the GPU leaves residue for one period, which can make the first
-    dispatches faster or slower. A 512 MiB read flush, or warming up for one period, removes it.
-- **Tiles, 1,000 iterations** ([figure](mre/results/tiles_1000/tiles_1000.png),
-  [summary](mre/results/tiles_1000/summary.json)): 4096x4096x8192 fp16, AITER kernel, same
-  seeded inputs.
-  - With 3 rotating sets: 256x256 at 185.7 us (1,480 TFLOPS), 256x128 at 220.0, 128x256 at
-    226.1, 128x128 at 241.8.
-  - With one set reused, each tile is 5 to 11% faster. The smaller the tile, the more it gains.
-  - The first 20 to 50 ms of every run are 10 to 30% slow while the limiter brings the clock
-    from 2.4 GHz to about 1.7 GHz.
-- **5 minutes, 256x256** ([full run](mre/results/long_run/long_run.png),
-  [first 10 s](mre/results/long_run/long_run_first10s.png),
-  [summary](mre/results/long_run/summary.json)):
-  - Power reaches 1,400 W in about 50 ms. Time then drifts up 0.5 to 1% over the first 1 to 2
-    minutes (board warming) and is flat after that.
-  - Repeated blocks behind the blocking kernel idle the GPU for about 60 ms every block (power
-    drops to about 320 W), so that method does not measure the sustained state.
-  - Graph with events read 188.4 us and the rocprofv3 trace 186.8 us. The trace number was a
-    median, the events a mean, and there was one process per method, so this 0.85% is not yet
-    separated from noise.
+- **Timing methods** ([`kernel_timing.md`](kernel_timing.md)):
+  - Five methods give 150.3 to 155.0 us for one 1 GiB read; events around each kernel read high
+    and add a 10 us gap after every kernel.
+  - The method: a graph replay with one event pair around it. For the 1 GiB read it agrees with
+    the plain loop within 0.5%; it gives the real back-to-back time down to the 1.7 us dispatch.
+  - The rocprofv3 trace reads max(real time, about 4.3 us) back to back, and is within about 1%
+    above that.
+  - Each graph replay costs about 3.3 us on the GPU: graphs of at least 4 ms of work
+    (`mre/graph_size.py`).
+  - After idle: a one-time cost around the first dispatch, growing with the idle gap (10 to
+    20 us after 100 ms for the shorter reads, 23 to 48 us after 5 s); then, for any kernel that
+    depends on the clock, a ramp while the clock dips: a 64 MiB read (not power-bound) runs 1 to 2%
+    slow from 2 to 10 ms, the power-bound GEMM up to 35% slow for about 20 ms. The 1 GiB read (at
+    89% of HBM peak) has no ramp. Warm up 50 ms, for every kernel (`mre/idle_ramp.py`).
+  - The recipe, `timing_common.graph_time` (warm-up 50 ms, graphs of 4 ms, about 1 s in one event
+    pair), is within 0.33% of the best values on four kernels (`mre/recipe_check.py`).
+- **Steady state and methods over 5 minutes** ([`timing_notes.md`](timing_notes.md),
+  `mre/results/long_run_repeats/`): 5 methods x 5 rounds on the 4096 x 4096 x 8192 GEMM.
+  - No method differs significantly from another (graph with events, trace, eager loop with one
+    pair or sparse events: within 0.6%, p >= 0.05; eager against graph +0.11% after 10 rounds).
+  - Power reaches 1,400 W in about 50 ms; time rises 0.75% over the first 60 to 100 s, then is
+    flat.
+  - The 1.4% spread between runs follows the slowest compute die's clock (XCD 3, r = -0.99). It is
+    fixed for the life of a process (`mre/results/rot_ab/`).
+  - Repeated blocks behind the blocking kernel idle the GPU every block: not for sustained runs.
+- **Rotating buffers** ([`cache_rotating_buffers.md`](cache_rotating_buffers.md)):
+  - Rule: N = ceil(L/D) + 1 sets is what the worst order needs; use ceil(L/D) + 2 to cover the
+    cases found once "cold" was judged against the plateau (small D, a few GEMM shapes, the
+    256 x 128 tile). D counts outputs too; L = 256 MiB. The 2x-LLC rule adds nothing.
+  - `.cg` loads keep about 21 MiB in the Infinity Cache whatever the footprint, so they never
+    read fully cold; writes reach HBM even when hot.
+  - Dirty lines left by a write are paid for by the next 256 MiB of traffic (exactly 16 launches
+    of a 16 MiB read). Warm up at least one period, or read (not write) 512 MiB before timing.
+  - Padding the row stride (the 512-byte guidance) does not help AITER's kernel; 128 x 128 gets
+    7.6% slower.
 
 ## How the measurement works
 
@@ -117,6 +121,15 @@ From `mre/`:
 | Hint bits in the ISA | `python rot_isa.py` | about 10 s | `results/rotating/isa.json` |
 | Four tiles, 1,000 iterations | `python tiles_1000.py` (`--plot` redraws) | about 2 min | `results/tiles_1000/` |
 | 5 minutes, three methods | `python long_run.py` (`--methods`, `--seconds`, `--plot`) | about 17 min | `results/long_run/` |
+| 5 methods x 5 rounds x 5 min | `python long_run.py --out results/long_run_repeats --repeats 5` | about 2.5 h | `results/long_run_repeats/` |
+| Same memory, 3 against 4 sets | `python long_run.py --out results/rot_ab --methods rot_ab --repeats 6` | about 1 h | `results/rot_ab/` |
+| Tiles x sets x stride padding | `python tiles_pad.py` | about 15 min | `results/tiles_pad/` |
+| `.cg` check | `python rot_cg_check.py` | about 15 min | `results/rotating/cg_check/` |
+| Initialization and dirty lines | `python rot_init.py ...` (see `cache_rotating_buffers.md`, "Reproducing") | about 5 min each | `results/rotating/init`, `init2` |
+| Trace accuracy, 36 to 60 MiB | see `kernel_timing.md`, step 7b | about 10 min | `results/opening/*mib_n1000_graph_gridfit/` |
+| Graph-replay overhead | `python graph_size.py` (`--replot`) | about 15 min | `results/graph_size/` |
+| Coming out of idle | `python idle_ramp.py` (`--replot`, `--kernels`) | about 35 min | `results/idle_ramp/` |
+| The recipe against the best values | `python recipe_check.py --warmup-ms 50 --min-graph-ms 4` | about 1 min | `results/recipe/` |
 | LLM power by phase | see [`llm_power/README.md`](llm_power/README.md) | 1 to 7 min each | `llm_power/results/` |
 
 ## Gotchas met so far
@@ -132,31 +145,34 @@ From `mre/`:
 - **Graph capture runs nothing,** but `rotating.capture(prewarm=True)` runs each launcher once
   first. Use `prewarm=False` when the cache state matters (`rot_init.py`).
 - **Different GPUs differ by up to 17%.** Compare points measured on the same GPU in one job.
+- **The queue behind the blocking kernel holds about 16K packets,** and a replay of n kernels
+  takes n + 1. A full queue blocks the host before it releases the blocker, which then times out.
+- **rocprofv3 and the first dispatches after idle:** it inflates the delay after the first dispatch
+  about tenfold (64 MiB read: 150 to 460 us against 10 to 48 us without it), even with the region
+  started before the idle gap, and shows none of it for the 1 GiB read. Do not read the first
+  dispatches after idle from a traced run; its ramp after the first ms agrees with event pairs.
 
 ## Open questions
 
-- Why the hot v9 square GEMM (4096x4096, K = 4096 to 8192) is 1 to 2% slower than cold at a
-  higher clock. AITER's kernel was faster hot in the tile runs, but that was mostly the start-up
-  window, so the two are not comparable yet.
-- Why D = 32 MiB needed r = 10 rather than 9 in the worst order. L2 (4 MiB per XCD) may add
-  capacity.
+- Why the rotation sweep showed the hot v9 square GEMM 1 to 2% slower, when 5-minute runs show
+  it 5.0% faster (power moves from HBM to the compute dies; `mre/results/v9_hot/`).
 - Why 50 to 70% of the written bytes reach HBM in a hot run (the Infinity Cache's write policy?).
-- Whether graph against rocprofv3 (0.85%) is a real difference.
-- The first dispatch after a host-to-device copy is up to 1.6x slower.
+- Where the 21 MiB of `.cg` data is kept, and why it is not more.
+- Why the slowest compute die settles 1.4% differently from one process to the next.
+- Why the first dispatch after a host copy is slow (1.2 to 1.6x): a memory read removes most of
+  it, arithmetic only part. It is not a clock (compute, fabric and memory clocks are all steady;
+  `results/rotating/init3`).
+- Why 4 sets is 0.2% slower than 3 on the same memory, with the same HBM traffic.
+- What the one-time 20 to 30 us after 100 ms or more of idle is: it falls between the first two
+  dispatches, outside the kernel (`results/idle_ramp/summary.md`, stamps table).
+- Why the clock overshoots to about 1,250 MHz about 5 ms into a power-bound run after idle, before
+  settling at about 1,650 MHz.
+- Why a replay boundary keeps a 32 MiB read in the Infinity Cache (`timing_notes.md`).
 
 ## Next steps
 
-1. **Planned rerun.** One GPU, 5 rounds, methods in shuffled order each round, 5 minutes each,
-   30 s idle before each run, means everywhere:
-   - graph with events (an event pair per replay plus one outer pair)
-   - graph under the rocprofv3 trace
-   - eager loop with one event pair after the first 500 launches
-   - eager loop with an event every 1,000 launches
-   - graph with events on 4 sets instead of 3
-
-   Then compare each method difference with the run-to-run spread (Welch's t). About 2.5 hours.
-2. **Rerun the tile runs at 1, 3 and 4 sets.** At 3 sets, 256x128 read HBM/D = 0.95, and 4
-   sets should show whether it is fully cold. Also time them after a warm-up, not only the first
-   1,000 dispatches.
-3. **The remaining mistakes** from `issue.md` (5, 7 to 11), each as its own experiment with the
-   same instruments.
+1. **When to stop timing:** the long-run power tests (the GEMM's 0.75% rise over 60 to 100 s).
+2. **The remaining mistakes** from `issue.md` (5, 7 to 11), each as its own experiment with the
+   same instruments, timed with `timing_common.graph_time`.
+3. The slow first dispatch after a host copy and the one-time cost after idle: the tests listed
+   in [`experiments_todo.md`](experiments_todo.md), "To investigate".

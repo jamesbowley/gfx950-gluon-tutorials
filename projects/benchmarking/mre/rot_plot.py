@@ -73,8 +73,11 @@ def decorate(ax, axis, ylabel=None):
         ax.set_ylabel(ylabel)
 
 
+PLATEAU_TOL = dict(hbm_over_d=0.005, us=0.003)  # within 0.5% (HBM/D) or 0.3% (time) of the plateau
+
+
 def first_cold(pts, fx="r"):
-    """Smallest x from which every larger point is cold."""
+    """Smallest x from which every larger point has HBM/D >= COLD (the loose criterion)."""
     pts = sorted(pts, key=lambda p: p[fx])
     best = None
     for p in reversed(pts):
@@ -83,6 +86,23 @@ def first_cold(pts, fx="r"):
         else:
             break
     return best
+
+
+def plateau_from(pts, fx="r", f="hbm_over_d"):
+    """(plateau value, smallest x from which every larger point is within PLATEAU_TOL of it).
+    The plateau is the value at the largest x; kernels whose cold traffic is not 1.0 x D (non-
+    temporal loads, re-reads that do not fit) are judged against their own plateau."""
+    pts = sorted([p for p in pts if p.get(f) is not None], key=lambda p: p[fx])
+    if not pts:
+        return None, None
+    ref = pts[-1][f]
+    best = pts[-1][fx]
+    for p in reversed(pts):
+        if abs(p[f] / ref - 1) <= PLATEAU_TOL[f]:
+            best = p[fx]
+        else:
+            break
+    return ref, best
 
 
 def ring(d):
@@ -138,8 +158,11 @@ def ring(d):
                         continue
                     pts.sort(key=lambda r: r["r"])
                     rc = first_cold(pts)
+                    plat, rp = plateau_from(pts)
+                    _, rt = plateau_from(pts, f="us")
                     summary.append(dict(kind=kind, order=order, lhint=hp[0], shint=hp[1], d_mib=round(dm, 1),
                                         r_cold=rc, footprint_cold_mib=rc * dm if rc else None,
+                                        plateau_hbm_over_d=round(plat, 3), r_plateau=rp, r_time_plateau=rt,
                                         hbm_over_d_at_r1=round(pts[0].get("hbm_over_d", np.nan), 3),
                                         us_r1=round(pts[0]["us"], 2), us_cold=round(pts[-1]["us"], 2),
                                         rule_repeated_order_r=math.floor(L / dm) + 1 if dm < L else 1,
@@ -200,8 +223,11 @@ def gemm(d):
                     continue
                 dm = pts[0]["d_mib"]
                 sc = first_cold(pts, "sets")
+                plat, sp = plateau_from(pts, "sets")
+                _, st = plateau_from(pts, "sets", "us")
                 summary.append(dict(kernel=kernel, M=M, N=N, K=k, lhint=hp[0], shint=hp[1], d_mib=round(dm, 1),
-                                    sets_cold=sc, rule_repeated_order=pts[0]["repeated_order"],
+                                    sets_cold=sc, plateau_hbm_over_d=round(plat, 3), sets_plateau=sp,
+                                    sets_time_plateau=st, rule_repeated_order=pts[0]["repeated_order"],
                                     rule_any_order=pts[0]["any_order"], rule_twice_llc=pts[0]["twice_llc"],
                                     hbm_over_d_1set=round(pts[0].get("hbm_over_d", np.nan), 3),
                                     hot_over_cold=round(pts[0]["us"] / pts[-1]["us"], 4),
@@ -215,18 +241,28 @@ def gemm(d):
 def write_md(d, summary, ring):
     lines = []
     if ring:
-        lines.append("| kind | order | load | store | D (MiB) | cold from r | any-order rule r | 2L rule r | HBM/D at r=1 | time r=1 / cold |")
-        lines.append("|---|---|---|---|---|---|---|---|---|---|")
+        lines.append("Cold from (>= 0.95): every larger r has HBM/D >= 0.95. Plateau: every larger r within 0.5% of "
+                     "the HBM/D at the largest r (time: within 0.3%).")
+        lines.append("")
+        lines.append("| kind | order | load | store | D (MiB) | cold from (>= 0.95) | plateau HBM/D | HBM/D at plateau from | time at plateau from | any-order rule r | 2L rule r | HBM/D at r=1 | time r=1 / cold |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        dash = lambda v: "-" if v is None else v
         for s in summary:
             lines.append(f"| {s['kind']} | {s['order']} | {s['lhint']} | {s['shint']} | {s['d_mib']:g} | "
-                         f"{s['r_cold'] if s['r_cold'] is not None else '-'} | {s['rule_any_order_r']:.2f} | "
+                         f"{dash(s['r_cold'])} | {s['plateau_hbm_over_d']} | {dash(s['r_plateau'])} | "
+                         f"{dash(s['r_time_plateau'])} | {s['rule_any_order_r']:.2f} | "
                          f"{s['rule_twice_llc_r']:.2f} | {s['hbm_over_d_at_r1']} | {s['us_r1'] / s['us_cold']:.3f} |")
     else:
-        lines.append("| kernel | M | N | K | load | store | D (MiB) | cold from sets | repeated-order | any-order | 2L | HBM/D 1 set | time 1 set / most |")
-        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        lines.append("Cold from (>= 0.95): every larger N has HBM/D >= 0.95. Plateau: every larger N within 0.5% of "
+                     "the HBM/D at the most sets (time: within 0.3%).")
+        lines.append("")
+        lines.append("| kernel | M | N | K | load | store | D (MiB) | cold from sets (>= 0.95) | plateau HBM/D | HBM/D at plateau from | time at plateau from | repeated-order | any-order | 2L | HBM/D 1 set | time 1 set / most |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        dash = lambda v: "-" if v is None else v
         for s in summary:
             lines.append(f"| {s['kernel']} | {s['M']} | {s['N']} | {s['K']} | {s['lhint']} | {s['shint']} | {s['d_mib']:g} | "
-                         f"{s['sets_cold'] if s['sets_cold'] is not None else '-'} | {s['rule_repeated_order']} | "
+                         f"{dash(s['sets_cold'])} | {s['plateau_hbm_over_d']} | {dash(s['sets_plateau'])} | "
+                         f"{dash(s['sets_time_plateau'])} | {s['rule_repeated_order']} | "
                          f"{s['rule_any_order']} | {s['rule_twice_llc']} | {s['hbm_over_d_1set']} | {s['hot_over_cold']} |")
     open(os.path.join(d, "summary.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))

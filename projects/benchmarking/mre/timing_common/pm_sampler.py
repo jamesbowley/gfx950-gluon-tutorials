@@ -205,6 +205,7 @@ def windows(rec):
         ticks=dcnt,
         socket_w=np.diff(g("SocketEnergyAcc")) * ENERGY_J / dt,
         xcd_w=np.diff(g("XcdEnergyAcc")) * ENERGY_J / dt,
+        aid_w=np.diff(g("AidEnergyAcc")) * ENERGY_J / dt,
         hbm_w=np.diff(g("HbmEnergyAcc")) * ENERGY_J / dt,
         clk_mhz=np.diff(clk_acc, axis=0) / FIX / dcnt[:, None],
         busy_pct=np.diff(busy_acc, axis=0) / FIX / dcnt[:, None],
@@ -233,6 +234,8 @@ def summarize(w, t_from_ns=None, t_to_ns=None, min_busy=99.0):
         return dict(windows=int(m.sum()), busy_windows=0)
     return dict(windows=int(m.sum()), busy_windows=int(busy.sum()),
                 socket_w=float(w["socket_w"][busy].mean()),
+                xcd_w=float(w["xcd_w"][busy].mean()), aid_w=float(w["aid_w"][busy].mean()),
+                hbm_w=float(w["hbm_w"][busy].mean()),
                 clk_mean_mhz=float(w["clk_mhz"][busy].mean()),
                 clk_slowest_xcd_mhz=float(w["clk_mhz"][busy].mean(axis=0).min()),
                 ppt_frac=float(w["ppt_frac"][busy].mean()),

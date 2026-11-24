@@ -52,6 +52,7 @@ METHODS = [  # name, label, events, traced
 ]
 LAUNCH = "eager"  # set from --launch in main()
 GRID_FIT = False  # --grid-fit: one program per BLOCK * UNROLL elements (up to PROGRAMS), so small reads are short kernels
+REPLAYS = 1  # set from --replays in main()
 HOW = dict(eager="in a plain loop", blocked="queued behind a blocking kernel", graph="replayed as one graph")
 KERNEL = "read"  # set from --kernel in main()
 GEMM_N, GEMM_K = 65536, 1024  # GEMM_K set from --k
@@ -113,18 +114,23 @@ def make_launch():
 
 
 def worker(n, events, path):
+    """Every method runs n + 1 kernels and drops the first: event pair 0, the trace's dispatch 0,
+    and the one pair starts after launch 0. In graph mode the graph holds n kernels and one
+    untimed replay runs before the timed ones."""
     launch = make_launch()
     Ev = lambda: torch.cuda.Event(enable_timing=True)
-    ev = [Ev() for _ in range(2 * n)] if events == "per_kernel" else []
+    ev = [Ev() for _ in range(2 * (n + 1))] if events == "per_kernel" else []
     ref, end = Ev(), Ev()
 
-    def loop():
-        for i in range(n):
+    def loop(count, ref=None):
+        for i in range(count):
             if ev:
                 ev[2 * i].record()
             launch()
             if ev:
                 ev[2 * i + 1].record()
+            if i == 0 and ref is not None:
+                ref.record()
 
     res = {}
     if LAUNCH == "graph":
@@ -132,12 +138,16 @@ def worker(n, events, path):
         s = torch.cuda.Stream()
         g = torch.cuda.CUDAGraph()
         with torch.cuda.stream(s), torch.cuda.graph(g):
-            loop()
+            loop(n)
         torch.cuda.synchronize()
         time.sleep(2.0)  # start every run from the same idle state
-        t0 = time.perf_counter()  # host time: from the replay call to the end of the synchronize
+        warm = Ev()
+        t0 = time.perf_counter()  # host time: from the replay call to the end of the synchronize,
+        warm.record()             # less the untimed replay's GPU time
+        g.replay()  # untimed: the first replay after idle carries the start-up
         ref.record()
-        g.replay()
+        for _ in range(REPLAYS):
+            g.replay()
         end.record()
     elif LAUNCH == "blocked":
         from timing_common.blocker import Blocker
@@ -148,8 +158,7 @@ def worker(n, events, path):
         time.sleep(2.0)
         t_enq = time.perf_counter()
         blk.block()
-        ref.record()
-        loop()
+        loop(n + 1, ref)
         end.record()
         t0 = time.perf_counter()  # host time: from the release to the end of the synchronize
         res["enqueue_ms"] = (t0 - t_enq) * 1e3
@@ -157,15 +166,17 @@ def worker(n, events, path):
     else:
         time.sleep(2.0)
         t0 = time.perf_counter()
-        ref.record()
-        loop()
+        loop(n + 1, ref)
         end.record()
     torch.cuda.synchronize()
     res.update(host_ms=(time.perf_counter() - t0) * 1e3, gpu_loop_ms=ref.elapsed_time(end))
+    if LAUNCH == "graph":
+        res["warmup_replay_ms"] = warm.elapsed_time(ref)
+        res["host_ms"] -= res["warmup_replay_ms"]
     if LAUNCH == "blocked" and blk.timed_out():
         raise RuntimeError("the blocking kernel timed out before the loop was enqueued")
     if ev:
-        res["event_us"] = [ev[2 * i].elapsed_time(ev[2 * i + 1]) * 1e3 for i in range(n)]
+        res["event_us"] = [ev[2 * i].elapsed_time(ev[2 * i + 1]) * 1e3 for i in range(n + 1)]
     if events == "none":
         res.pop("gpu_loop_ms")  # its loop time comes from the trace
     json.dump(res, open(path, "w"))
@@ -194,6 +205,9 @@ def load(n, out, traced_tags):
             res["trace_start_ns"] = [s for s, _ in d]
             res["trace_end_ns"] = [e for _, e in d]
             res.setdefault("gpu_loop_ms", (d[-1][1] - d[0][0]) / 1e6)
+        if "event_us" in res:  # pair 0 (launch 0, not timed) reads 186 to 400 us: not the kernel
+            res["event_first_us"] = res["event_us"][0]
+            res["event_us"] = res["event_us"][1:]
         results[(name, rep)] = res
     return results
 
@@ -319,15 +333,15 @@ def run(n, out):
         if traced:
             import pftrace_gaps
             prefix = os.path.join(tdir, tag)
-            gaps = pftrace_gaps.gaps_from_csv(prefix + "_kernel_trace.csv", kernel_name(), n)
+            gaps = pftrace_gaps.gaps_from_csv(prefix + "_kernel_trace.csv", kernel_name(), n * REPLAYS)
             pftrace_gaps.add_gap_track(prefix + "_results.pftrace", gaps, prefix + "_results_gaps.pftrace")
         print(f"{tag} done", flush=True)
 
 
 def worker_cmd(n, events, js):
     return [sys.executable, os.path.abspath(__file__), "--n", str(n), "--mib", f"{NBYTES / 2**20:g}",
-            "--kernel", KERNEL, "--k", str(GEMM_K), "--launch", LAUNCH, "--worker", events, js] + (
-                ["--grid-fit"] if GRID_FIT else [])
+            "--kernel", KERNEL, "--k", str(GEMM_K), "--launch", LAUNCH, "--replays", str(REPLAYS),
+            "--worker", events, js] + (["--grid-fit"] if GRID_FIT else [])
 
 
 def systrace(out, n_sys):
@@ -359,19 +373,21 @@ def summarize(results, n):
         if key == "loop" and LAUNCH == "graph":
             label, short = "one event pair around the graph replay", "one pair\naround replay"
         reps = [results[(key, r)] for r in range(3)]
+        # Every method gets the same statistics: per process, the mean time per kernel (for the one
+        # pair, the loop / n); over the 3 processes, mean, median, min, max and std.
         if col:
             means = [np.mean(r[col]) for r in reps]
-            std = float(np.median([np.std(r[col]) for r in reps]))
-            std_kind = "iterations"
+            iter_std = float(np.mean([np.std(r[col]) for r in reps]))
         else:
             means = [r["gpu_loop_ms"] * 1e3 / n for r in reps]
-            std = float(np.std(means))
-            std_kind = "processes"
+            iter_std = float("nan")
         rows.append(dict(method=label, short=short, colour=colour, key=key, col=col,
-                         mean_us=float(np.median(means)), std_us=std, std_over=std_kind,
-                         tbs=NBYTES / (np.median(means) * 1e-6) / 1e12,
-                         gpu_loop_ms=float(np.median([r["gpu_loop_ms"] for r in reps])),
-                         host_ms=float(np.median([r["host_ms"] for r in reps]))))
+                         mean_us=float(np.mean(means)), median_us=float(np.median(means)),
+                         min_us=float(np.min(means)), max_us=float(np.max(means)),
+                         proc_std_us=float(np.std(means)), iter_std_us=iter_std,
+                         tbs=NBYTES / (np.mean(means) * 1e-6) / 1e12,
+                         gpu_loop_ms=float(np.mean([r["gpu_loop_ms"] for r in reps])),
+                         host_ms=float(np.mean([r["host_ms"] for r in reps]))))
     return rows
 
 
@@ -487,7 +503,7 @@ def plot(results, n, out):
     ax_l.set_xticks(x)
     ax_l.set_xticklabels([r["short"] for r in rows], fontsize=8)
     ax_l.set_ylabel(f"time for {n} kernels (ms)\n(axis does not start at 0)")
-    ax_l.set_title(f"Time for the whole loop of {n} kernels (median of 3 processes)", fontsize=9.5)
+    ax_l.set_title(f"Time for the whole loop of {n} kernels (mean of 3 processes)", fontsize=9.5)
     ax_l.legend(fontsize=7.5, loc="upper right")
     ax_l.grid(alpha=0.3, axis="y")
     fig.tight_layout()
@@ -500,7 +516,7 @@ def plot(results, n, out):
 
 
 def main():
-    global NBYTES, LAUNCH, GRID_FIT, KERNEL, GEMM_K
+    global NBYTES, LAUNCH, GRID_FIT, KERNEL, GEMM_K, REPLAYS
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1000, help="iterations per run")
     ap.add_argument("--mib", type=float, default=1024, help="buffer size read by every iteration")
@@ -512,11 +528,16 @@ def main():
                     help="only capture --sys-trace runs of N iterations (with and without events) for Perfetto")
     ap.add_argument("--kernel", choices=["read", "empty", *GEMMS], default="read")
     ap.add_argument("--k", type=int, default=GEMM_K, help="K of the GEMMs")
+    ap.add_argument("--replays", type=int, default=1,
+                    help="graph mode: replay the graph of --n kernels this many times inside the one event pair "
+                         "and the trace (per-kernel numbers use n x replays)")
     a = ap.parse_args()
     NBYTES = int(a.mib * 2**20)
     LAUNCH = a.launch
     GRID_FIT = a.grid_fit
     KERNEL, GEMM_K = a.kernel, a.k
+    REPLAYS = a.replays
+    assert REPLAYS == 1 or LAUNCH == "graph", "--replays is for --launch graph"
     if a.worker:
         return worker(a.n, *a.worker)
     if KERNEL == "read":
@@ -524,14 +545,16 @@ def main():
     else:
         name = KERNEL + (f"_k{GEMM_K}" if KERNEL in GEMMS else "") + f"_n{a.n}"
     name += ("" if LAUNCH == "eager" else f"_{LAUNCH}") + ("_gridfit" if GRID_FIT else "")
+    name += f"_x{REPLAYS}" if REPLAYS > 1 else ""
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", name)
     if a.systrace:
         return systrace(out, a.systrace)
     if not a.replot:
         run(a.n, out)
-    results = load(a.n, out, None)
-    plot(results, a.n, out)
-    print(json.dumps({k: round(v, 2) for k, v in plot_gaps(results, a.n, out).items()}))
+    total = a.n * REPLAYS
+    results = load(total, out, None)
+    plot(results, total, out)
+    print(json.dumps({k: round(v, 2) for k, v in plot_gaps(results, total, out).items()}))
 
 
 if __name__ == "__main__":

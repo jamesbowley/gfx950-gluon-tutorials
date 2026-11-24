@@ -252,12 +252,14 @@ def _load_aiter_gemm(hinted=False):
     return mod
 
 
-def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.float16, hints=None):
-    """hints: (load, store) cache modifiers; None runs the original kernel."""
+def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.float16, hints=None, pad=0):
+    """hints: (load, store) cache modifiers; None runs the original kernel. pad: extra elements per
+    row of x and w (leading dimension K + pad), e.g. 128 so the row stride is not a multiple of
+    512 bytes (the L2 channel hotspotting of the MI300/MI350 workload optimization guide)."""
     g = _load_aiter_gemm(hinted=hints is not None)
     bm, bn = tile
-    x = torch.randn((M, K), device=device, dtype=dtype)
-    w = torch.randn((N, K), device=device, dtype=dtype)
+    x = torch.randn((M, K + pad), device=device, dtype=dtype)[:, :K]
+    w = torch.randn((N, K + pad), device=device, dtype=dtype)[:, :K]
     y = torch.empty((M, N), device=device, dtype=dtype)
     reason = g.unsupported_reason(M, N, K, x, w, tile=tile)
     assert reason is None, reason
@@ -339,6 +341,133 @@ def make_square(K, M=4096, N=4096, device="cuda", dtype=torch.float16, hints=Non
     info = dict(kernel="square", name="v9_beyond_hotloop", bytes=(M * K + K * N + M * N) * 2,
                 flops=2 * M * N * K, size=f"K{K}", grid=grid_mn, tensors=(a, b, c))
     return launch, check, info
+
+
+# ---------------------------------------------------------------------------------------
+# instruction cache: straight-line code, the s_icache_inv flush, code copies
+# ---------------------------------------------------------------------------------------
+@triton.jit
+def _memtime():
+    """s_memtime: the shader-clock cycle counter."""
+    return tl.inline_asm_elementwise("s_memtime $0\ns_waitcnt lgkmcnt(0)", "=s", [],
+                                     dtype=tl.int64, is_pure=False, pack=1)
+
+
+def _straight_body(n_inst):
+    return "v_mov_b32_e32 $0, $1\n" + "v_add_u32_e32 $0, 1, $0\n" * (n_inst - 1)
+
+
+@triton.jit
+def straight_kernel(out_ptr, stamp_ptr, BODY: tl.constexpr, N: tl.constexpr):
+    """BODY: N 4-byte VALU instructions in one dependent chain. Each program stores its start and
+    end on the shader clock (s_memtime) and on the 100 MHz clock (s_memrealtime)."""
+    c0 = _memtime()
+    r0 = _realtime()
+    pid = tl.program_id(0)
+    offs = tl.arange(0, N)
+    x = tl.inline_asm_elementwise(BODY, "=v,v", [offs], dtype=tl.int32, is_pure=False, pack=1)
+    tl.store(out_ptr + pid, tl.sum(x, axis=0))
+    c1 = _memtime()
+    r1 = _realtime()
+    tl.store(stamp_ptr + 4 * pid, c0)
+    tl.store(stamp_ptr + 4 * pid + 1, c1)
+    tl.store(stamp_ptr + 4 * pid + 2, r0)
+    tl.store(stamp_ptr + 4 * pid + 3, r1)
+
+
+def make_straight(code_kb, waves_per_simd=1, device="cuda"):
+    """About code_kb KB of straight-line VALU code; NUM_CUS x waves_per_simd workgroups of 4 waves.
+    info["stamps"] (int64 [programs, 4]: memtime start, end, realtime start, end) holds the last
+    dispatch's stamps; clock_mhz(stamps) gives the shader clock during it."""
+    n_inst = code_kb * 1024 // 4
+    nprog = NUM_CUS * waves_per_simd
+    n = 256
+    out = torch.empty(nprog, device=device, dtype=torch.int32)
+    stamps = torch.zeros((nprog, 4), device=device, dtype=torch.int64)
+    body = _straight_body(n_inst)
+
+    def launch():
+        return straight_kernel[(nprog,)](out, stamps, BODY=body, N=n, num_warps=4)
+
+    def check():
+        launch()
+        torch.cuda.synchronize()
+        ref = n * (n - 1) // 2 + n * (n_inst - 1)
+        assert bool((out == ref).all()), (out[:4].tolist(), ref)
+
+    info = dict(kernel="straight", name="straight_kernel", bytes=0, flops=0,
+                size=f"{code_kb}KB_w{waves_per_simd}", code_kb=code_kb, grid=nprog, stamps=stamps,
+                tensors=(out, stamps))
+    return launch, check, info
+
+
+def clock_mhz(stamps):
+    """Shader clock over a dispatch from per-program stamps: median of cycles / (10 ns ticks)."""
+    s = stamps.double()
+    return float(((s[:, 1] - s[:, 0]) / (s[:, 3] - s[:, 2]) * 100.0).median())
+
+
+@triton.jit
+def icache_flush_kernel(x_ptr, never, ASM: tl.constexpr):
+    """ASM is s_icache_inv plus 16 s_nop (the flush), or the 16 s_nop alone (its dummy)."""
+    v = tl.inline_asm_elementwise(ASM, "=s", [], dtype=tl.int32, is_pure=False, pack=1)
+    if never != 0:
+        tl.store(x_ptr + tl.program_id(0), v)
+
+
+ICACHE_FLUSH_WG_PER_CU = 60
+_NOPS = "s_nop 0\n" * 16
+
+
+def make_icache_flush(dummy=False, device="cuda"):
+    """ck_tile's flush_icache: 60 one-wave workgroups per CU, each running s_icache_inv and 16
+    s_nop, so that every CU pair's instruction cache is invalidated. dummy: the same kernel
+    without s_icache_inv."""
+    grid = NUM_CUS * ICACHE_FLUSH_WG_PER_CU
+    x = torch.zeros(grid, device=device, dtype=torch.int32)
+    asm = ("" if dummy else "s_icache_inv\n") + _NOPS + "s_mov_b32 $0, 0"
+
+    def launch():
+        return icache_flush_kernel[(grid,)](x, 0, ASM=asm, num_warps=1)
+
+    info = dict(kernel="icache_dummy" if dummy else "icache_flush", name="icache_flush_kernel",
+                bytes=0, flops=0, size="", grid=grid, tensors=(x,))
+    return launch, (lambda: None), info
+
+
+def copies(launches, n):
+    """n launchers, launcher i running copy i of the same code object on data set i % len(launches)
+    (`launches`: launch functions of one kernel, one per data set, each returning the
+    CompiledKernel). Copy 0 is the one Triton loaded; the others are further loads of the same
+    binary, each in its own 2 MiB code allocation. The copy is chosen by swapping the
+    CompiledKernel's function handle before the launch."""
+    from triton.runtime import driver
+    ck = launches[0]()
+    torch.cuda.synchronize()
+    dev = driver.active.get_current_device()
+    shared = getattr(ck.run, "shared", ck.metadata.shared)
+    fns = [ck.function]
+    for _ in range(n - 1):
+        fns.append(driver.active.utils.load_binary(ck.name, ck.kernel, shared, dev)[1])
+
+    def one(fn, launch):
+        def go():
+            ck.function = fn
+            return launch()
+        return go
+
+    return [one(f, launches[i % len(launches)]) for i, f in enumerate(fns)]
+
+
+def code_bytes(ck):
+    """Size of the kernel's machine code (its symbol in the code object)."""
+    import io
+    from elftools.elf.elffile import ELFFile
+    elf = ELFFile(io.BytesIO(ck.kernel))
+    for sym in elf.get_section_by_name(".symtab").iter_symbols():
+        if sym.name == ck.name and sym["st_info"]["type"] == "STT_FUNC":
+            return int(sym["st_size"])
+    return int(elf.get_section_by_name(".text").data_size)
 
 
 def make_rotating(kernel, size, min_bytes=2**30, device="cuda"):

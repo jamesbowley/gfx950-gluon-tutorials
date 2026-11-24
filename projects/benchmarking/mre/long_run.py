@@ -45,26 +45,167 @@ BLOCK = 4000
 EAGER_SKIP = 500
 SPARSE_EVERY = 1000
 METHOD_SETS = dict(graph_events=3, graph_events_4sets=4, graph_trace=3, eager_single=3, eager_sparse=3,
-                   blocked_events=3)
-GRAPH_DS = {3: 999, 4: 1000}
+                   blocked_events=3, rot_ab=4, v9_1set=1, v9_3sets=3)
+# v9_*: the tutorial's v9 square GEMM (4096 x 4096 x 8192, 256 x 256 tile) timed like graph_events, with
+# 1 set (hot) or 3 sets (cold)
+AB_WARMUP_S = float(os.environ.get("ROT_AB_WARMUP", 30.0))
+AB_WINDOWS = [3, 4, 3, 4, 3, 4, 3, 4]  # sets per window; each window --seconds long
+
+
+def worker_ab(seconds, path):
+    """rot_ab: 4 sets allocated once; graphs over sets 0-2 (999 dispatches) and 0-3 (1000) on that same
+    memory; after a warm-up, windows alternate between them with no gap. One outer event pair per window;
+    an event pair per replay bounds the queue."""
+    import torch
+    from timing_common import kernels, pm_sampler as pm, rotating
+    fs, tens = [], []
+    for s in range(4):
+        torch.manual_seed(1234 + s)
+        launch, check, info = kernels.make_skinny(K, M=M, N=N, tile=TILE)
+        if s == 0:
+            check()
+        fs.append(launch)
+        tens.append([int(t.data_ptr()) for t in info["tensors"]])
+    graphs = {3: rotating.capture([fs[i % 3] for i in range(999)], min_d=999),
+              4: rotating.capture([fs[i % 4] for i in range(1000)], min_d=1000)}
+    Ev = lambda: torch.cuda.Event(enable_timing=True)
+    npz = path.replace(".json", "_pm.npz")
+    out = dict(method="rot_ab", flops=info["flops"], bytes=info["bytes"], npz=npz, data_ptrs=tens, windows=[])
+    with pm.PmSampler(pm.bdf_of_current_device(), npz):
+        time.sleep(2.0)
+        ref = Ev()
+        ref.record()
+        ref.synchronize()
+        out["t_ref_ns"] = t_ref = time.monotonic_ns()
+        pend = collections.deque()
+        plan = [(3, AB_WARMUP_S, True)] + [(s, seconds, False) for s in AB_WINDOWS]
+        t_next = t_ref
+        marks = []
+        for n_sets, dur, warm in plan:
+            g, d = graphs[n_sets]
+            t_next += int(dur * 1e9)
+            a = Ev()
+            a.record()
+            n = 0
+            while time.monotonic_ns() < t_next:
+                g.replay()
+                z = Ev()
+                z.record()
+                pend.append(z)
+                n += 1
+                if len(pend) > 4:
+                    pend.popleft().synchronize()
+            z = Ev()
+            z.record()
+            marks.append((n_sets, warm, a, z, n * d))
+        torch.cuda.synchronize()
+        for n_sets, warm, a, z, nd in marks:
+            if not warm:
+                out["windows"].append(dict(sets=n_sets, start_ns=ref.elapsed_time(a) * 1e6,
+                                           end_ns=ref.elapsed_time(z) * 1e6, dispatches=nd,
+                                           us=a.elapsed_time(z) * 1e3 / nd))
+        out["t_end_ns"] = time.monotonic_ns()
+        time.sleep(1.0)
+    json.dump(out, open(path, "w"))
+
+
+def plot_ab(out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from timing_common import pm_sampler as pm
+    rows = []
+    procs = sorted(glob.glob(os.path.join(out, "rot_ab_r*.json")))
+    for p in procs:
+        m = json.load(open(p))
+        w = pm.windows(pm.load(m["npz"]))
+        tw = (w["host_ns"] - m["t_ref_ns"]) / 1e9
+        for i, win in enumerate(m["windows"]):
+            s = (tw > win["start_ns"] / 1e9 + 5) & (tw < win["end_ns"] / 1e9) & (w["busy_pct"].min(axis=1) >= 95)
+            xc = w["clk_mhz"][s].mean(axis=0)
+            rows.append(dict(proc=os.path.basename(p)[:-5], window=i, sets=win["sets"], us=win["us"],
+                             slowest_xcd_mhz=float(xc.min()), slowest_xcd=int(xc.argmin()), clock_mhz=float(xc.mean()),
+                             xcd_w=float(w["xcd_w"][s].mean()), aid_w=float(w["aid_w"][s].mean()),
+                             hbm_w=float(w["hbm_w"][s].mean()), socket_w=float(w["socket_w"][s].mean()),
+                             hbm_over_d=float(w["dram_gbps"][s].mean()) * 1e3 * win["us"] / m["bytes"]))
+    names = sorted({r["proc"] for r in rows})
+    per = []
+    for nm in names:
+        rs = [r for r in rows if r["proc"] == nm]
+        m3 = [r for r in rs if r["sets"] == 3]
+        m4 = [r for r in rs if r["sets"] == 4]
+        f = lambda xs, k: float(np.mean([x[k] for x in xs]))
+        per.append(dict(proc=nm, us3=f(m3, "us"), us4=f(m4, "us"), diff_pct=100 * (f(m4, "us") / f(m3, "us") - 1),
+                        xcd3=f(m3, "slowest_xcd_mhz"), xcd4=f(m4, "slowest_xcd_mhz"),
+                        hbm3=f(m3, "hbm_over_d"), hbm4=f(m4, "hbm_over_d"),
+                        hbmw3=f(m3, "hbm_w"), hbmw4=f(m4, "hbm_w"), aidw3=f(m3, "aid_w"), aidw4=f(m4, "aid_w"),
+                        xcdw3=f(m3, "xcd_w"), xcdw4=f(m4, "xcd_w")))
+    us3 = [p["us3"] for p in per]
+    us4 = [p["us4"] for p in per]
+    d = [p["diff_pct"] for p in per]
+    stats = dict(n=len(per), us3_mean=float(np.mean(us3)), us3_std=float(np.std(us3, ddof=1)) if len(per) > 1 else 0,
+                 us4_mean=float(np.mean(us4)), us4_std=float(np.std(us4, ddof=1)) if len(per) > 1 else 0,
+                 within_diff_pct_mean=float(np.mean(d)),
+                 within_diff_pct_se=float(np.std(d, ddof=1) / np.sqrt(len(d))) if len(d) > 1 else 0,
+                 within_window_sd_pct=float(np.mean([np.std([r["us"] for r in rows if r["proc"] == nm and r["sets"] == s], ddof=1)
+                                                     / np.mean([r["us"] for r in rows if r["proc"] == nm]) * 100
+                                                     for nm in names for s in (3, 4)])))
+    json.dump(dict(windows=rows, processes=per, stats=stats), open(os.path.join(out, "summary_ab.json"), "w"), indent=1)
+    L = ["# Same memory, 3 against 4 sets (4096x4096x8192 fp16, AITER 256x256)", "",
+         "Each process allocates 4 sets once and alternates 60 s windows over sets 0-2 and 0-3 after a 30 s warm-up. "
+         "Per window: mean time per dispatch (outer event pair); PM values from 5 s into the window to its end.", "",
+         f"- 3 sets: {stats['us3_mean']:.2f} +- {stats['us3_std']:.2f} us over processes",
+         f"- 4 sets: {stats['us4_mean']:.2f} +- {stats['us4_std']:.2f} us over processes",
+         f"- 4 sets minus 3 sets within a process: {stats['within_diff_pct_mean']:+.3f}% +- {stats['within_diff_pct_se']:.3f}% (se)",
+         f"- window-to-window SD within a process and rotation: {stats['within_window_sd_pct']:.3f}%", "",
+         "| process | 3 sets us | 4 sets us | 4 vs 3 | slowest XCD MHz (3 / 4) | HBM/D (3 / 4) | HBM W (3 / 4) | AID W (3 / 4) | XCD W (3 / 4) |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for p in per:
+        L.append(f"| {p['proc']} | {p['us3']:.2f} | {p['us4']:.2f} | {p['diff_pct']:+.2f}% | {p['xcd3']:.0f} / {p['xcd4']:.0f} | "
+                 f"{p['hbm3']:.3f} / {p['hbm4']:.3f} | {p['hbmw3']:.1f} / {p['hbmw4']:.1f} | {p['aidw3']:.1f} / {p['aidw4']:.1f} | "
+                 f"{p['xcdw3']:.0f} / {p['xcdw4']:.0f} |")
+    open(os.path.join(out, "summary_ab.md"), "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.5))
+    for i, nm in enumerate(names):
+        rs = [r for r in rows if r["proc"] == nm]
+        axs[0].plot([r["window"] for r in rs], [r["us"] for r in rs], "-", color=f"C{i}", lw=0.8)
+        axs[1].plot([r["window"] for r in rs], [r["slowest_xcd_mhz"] for r in rs], "-", color=f"C{i}", lw=0.8)
+        for r in rs:
+            mk = "o" if r["sets"] == 3 else "s"
+            axs[0].plot(r["window"], r["us"], mk, color=f"C{i}", ms=6, mfc="white" if r["sets"] == 4 else f"C{i}")
+            axs[1].plot(r["window"], r["slowest_xcd_mhz"], mk, color=f"C{i}", ms=6, mfc="white" if r["sets"] == 4 else f"C{i}")
+    axs[0].set(xlabel="window (60 s each; filled circle: 3 sets, open square: 4 sets)", ylabel="time per dispatch (us)",
+               title="each line is one process (fresh allocation)")
+    axs[1].set(xlabel="window", ylabel="slowest XCD clock (MHz)", title="slowest compute die's clock")
+    for ax in axs:
+        ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "rot_ab.png"), dpi=110)
+GRAPH_DS = {1: 999, 3: 999, 4: 1000}
 METHODS = ["graph_events", "blocked_events", "graph_trace"]
 REPEAT_METHODS = ["graph_events", "graph_trace", "eager_single", "eager_sparse", "graph_events_4sets"]
 
 
 def worker(method, seconds, path):
+    if method == "rot_ab":
+        return worker_ab(seconds, path)
     import torch
     from timing_common import blocker as blk, kernels, pm_sampler as pm, rotating
     n_sets = METHOD_SETS[method]
     fs = []
     for s in range(n_sets):
         torch.manual_seed(1234 + s)
-        launch, check, info = kernels.make_skinny(K, M=M, N=N, tile=TILE)
+        if method.startswith("v9"):
+            launch, check, info = kernels.make_square(K, M=M, N=N)
+        else:
+            launch, check, info = kernels.make_skinny(K, M=M, N=N, tile=TILE)
         if s == 0:
             check()
         fs.append(launch)
     Ev = lambda: torch.cuda.Event(enable_timing=True)
     g, graph_d = None, GRAPH_DS[n_sets]
-    if method.startswith("graph"):
+    if method.startswith(("graph", "v9")):
         g, graph_d = rotating.capture([fs[i % n_sets] for i in range(graph_d)], min_d=graph_d)
     b = blk.Blocker()
     b.block()
@@ -80,7 +221,7 @@ def worker(method, seconds, path):
         t_ref = time.monotonic_ns()
         out["t_ref_ns"] = t_ref
         t_stop = t_ref + int(seconds * 1e9)
-        if method.startswith("graph_events"):
+        if method.startswith(("graph_events", "v9")):
             pend, ends, per, n = collections.deque(), [], [], 0
             o_a, o_z = Ev(), Ev()
             o_a.record()
@@ -294,7 +435,8 @@ SERIES_LABEL = dict(graph_events="graph, event pair per replay of 999",
                     graph_events_4sets="graph (4 sets), event pair per replay of 1000",
                     graph_trace="graph, rocprofv3 trace (bin means)",
                     eager_sparse="eager, event every 1000 launches",
-                    eager_single="eager, one event pair")
+                    eager_single="eager, one event pair",
+                    v9_1set="v9 square, 1 set (hot)", v9_3sets="v9 square, 3 sets (cold)")
 
 
 def welch(a, b):
@@ -329,10 +471,15 @@ def run_stats(out, tag):
     if t is not None:
         r["steady_us"] = float(us[t > t_late].mean())
         r["early_us"] = float(us[(t > 1) & (t < 10)].mean())
-        if m["method"].startswith("graph_events"):
+        if m["method"].startswith(("graph_events", "v9")):
             r["mean_of_replays_us"] = float(us.mean())
     win = (tw > t_late) & (tw < t_end) & (w["busy_pct"].min(axis=1) >= 95)
+    xcd_clk = w["clk_mhz"][win].mean(axis=0)
+    r.update(slowest_xcd_mhz=float(xcd_clk.min()), slowest_xcd=int(xcd_clk.argmin()),
+             xcd_clk_mhz=[round(float(c), 1) for c in xcd_clk])
     r.update(power_w=float(w["socket_w"][win].mean()), clock_mhz=float(w["clk_mhz"][win].mean()),
+             xcd_w=float(w["xcd_w"][win].mean()), aid_w=float(w["aid_w"][win].mean()),
+             hbm_w=float(w["hbm_w"][win].mean()),
              ppt_frac=float(w["ppt_frac"][win].mean()),
              hbm_over_d=float(w["dram_gbps"][win].mean()) * 1e3 * r.get("steady_us", r["whole_us"]) / m["bytes"])
     pre = (tw > -1.5) & (tw < -0.1)
@@ -359,12 +506,14 @@ def plot_repeats(out):
         r["position"] = sched.get(tag, {}).get("position")
         runs.append(r)
         data[tag] = (t, us, m, w, tw)
-    methods = [mm for mm in REPEAT_METHODS + ["blocked_events"] if any(r["method"] == mm for r in runs)]
+    methods = [mm for mm in REPEAT_METHODS + ["blocked_events", "v9_1set", "v9_3sets"]
+               if any(r["method"] == mm for r in runs)]
     stats = []
     for mm in methods:
         rs = [r for r in runs if r["method"] == mm]
         s = dict(method=mm, n=len(rs))
-        for f in ("whole_us", "steady_us", "early_us", "power_w", "clock_mhz", "hbm_over_d"):
+        for f in ("whole_us", "steady_us", "early_us", "power_w", "clock_mhz", "hbm_over_d", "slowest_xcd_mhz",
+                  "xcd_w", "aid_w", "hbm_w"):
             v = [r[f] for r in rs if f in r]
             if v:
                 s.update({f"{f}_mean": float(np.mean(v)), f"{f}_std": float(np.std(v, ddof=1)) if len(v) > 1 else 0.0,
@@ -372,7 +521,7 @@ def plot_repeats(out):
         stats.append(s)
     comps = []
     pairs = [("graph_trace", "graph_events"), ("eager_single", "graph_events"), ("eager_sparse", "eager_single"),
-             ("graph_events_4sets", "graph_events"), ("graph_trace", "eager_single")]
+             ("graph_events_4sets", "graph_events"), ("graph_trace", "eager_single"), ("v9_1set", "v9_3sets")]
     for a_, b_ in pairs:
         for f in ("whole_us", "steady_us"):
             va = [r[f] for r in runs if r["method"] == a_ and f in r]
@@ -395,12 +544,15 @@ def plot_repeats(out):
     L = ["# Repeated 5-minute runs: 4096x4096x8192 fp16, AITER 256x256", "",
          "Means per dispatch (us). whole: the full timed window; steady: 60 s to the end; early: 1 to 10 s.", "",
          "## Per method (mean, std, min to max over runs)", "",
-         "| method | n | whole | steady | early | power (W) | clock (MHz) | HBM/D |", "|---|---|---|---|---|---|---|---|"]
+         "| method | n | whole | steady | early | power (W) | clock (MHz) | slowest XCD (MHz) | XCD / AID / HBM (W) | HBM/D |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for s in stats:
         cell = lambda f, n=2: (f"{s[f + '_mean']:.{n}f} +- {s[f + '_std']:.{n}f} ({s[f + '_min']:.{n}f} to {s[f + '_max']:.{n}f})"
                                if f + "_mean" in s else "-")
+        mean = lambda f, n=0: f"{s[f + '_mean']:.{n}f}" if f + "_mean" in s else "-"
         L.append(f"| {s['method']} | {s['n']} | {cell('whole_us')} | {cell('steady_us')} | {cell('early_us')} | "
-                 f"{cell('power_w', 0)} | {cell('clock_mhz', 0)} | {cell('hbm_over_d', 3)} |")
+                 f"{cell('power_w', 0)} | {cell('clock_mhz', 0)} | {cell('slowest_xcd_mhz', 0)} | "
+                 f"{mean('xcd_w')} / {mean('aid_w')} / {mean('hbm_w', 1)} | {cell('hbm_over_d', 3)} |")
     L += ["", "## Comparisons (a - b; Welch's t over runs)", "",
           "| a | b | metric | a - b (us) | % of b | se (us) | t | p |", "|---|---|---|---|---|---|---|---|"]
     for c in comps:
@@ -490,6 +642,8 @@ def main():
         return worker(a.worker[0], float(a.worker[1]), a.worker[2])
     out = os.path.abspath(a.out)
     if a.plot:
+        if glob.glob(os.path.join(out, "rot_ab_r*.json")):
+            return plot_ab(out)
         return plot_repeats(out) if glob.glob(os.path.join(out, "*_r[0-9]*.json")) else plot(out)
     os.makedirs(out, exist_ok=True)
     if a.repeats is None:
@@ -516,7 +670,7 @@ def main():
             sched.append(dict(tag=tag, method=method, round=rd, position=pos, start=t0, end=time.time()))
             json.dump(sched, open(sched_path, "w"), indent=1)
             print(f"{time.strftime('%H:%M:%S')} round {rd} position {pos}: {method} done", flush=True)
-    plot_repeats(out)
+    plot_ab(out) if methods == ["rot_ab"] else plot_repeats(out)
 
 
 if __name__ == "__main__":

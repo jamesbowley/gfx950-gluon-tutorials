@@ -33,9 +33,27 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIGS = dict(read100=dict(kernel="read", d_mib=100, sets=4), read32=dict(kernel="read", d_mib=32, sets=10),
-               skinny=dict(kernel="skinny", K=1024, sets=3), square=dict(kernel="square", K=8192, sets=3))
+               skinny=dict(kernel="skinny", K=1024, sets=3), square=dict(kernel="square", K=8192, sets=3),
+               drain16=dict(kernel="read", d_mib=16, sets=17))
 PMC = "TCC_HIT_sum TCC_MISS_sum TCC_EA0_RDREQ_sum TCC_EA0_RDREQ_LEVEL_sum"
 PERIODS = 3
+# step 4 options: none; read512 (read a separate 512 MiB buffer twice); write512 (write a separate 512 MiB
+# buffer: leaves dirty lines); write512_read512 (the write, then the read flush); alu10ms (about 10 ms of
+# arithmetic on every CU that touches almost no memory: keeps the GPU busy without changing the cache)
+FLUSHES = ["none", "read512", "write512", "write512_read512", "alu10ms"]
+
+
+def alu_kernel_fn():
+    import triton
+    import triton.language as tl
+
+    @triton.jit
+    def alu_kernel(out_ptr, iters, BLOCK: tl.constexpr):
+        x = tl.arange(0, BLOCK).to(tl.float32) * 1e-3
+        for _ in range(iters):
+            x = x * 0.999 + 1e-3
+        tl.store(out_ptr + tl.program_id(0) * BLOCK + tl.arange(0, BLOCK), x)
+    return alu_kernel
 
 
 def build(cfg):
@@ -64,7 +82,7 @@ def build(cfg):
 def worker(spec, path):
     import torch
     import rot_read
-    from timing_common import rotating
+    from timing_common import pm_sampler as pm, rotating
     p = json.loads(spec)
     cfg = CONFIGS[p["config"]]
     fs, tensors, name, d_bytes = build(cfg)
@@ -79,50 +97,89 @@ def worker(spec, path):
     sfs, _ = scratch.launchers(1.0, "fwd")
     flush = rot_read.Ring("read", 512 * 2**20, 1.0)
     ffs, _ = flush.launchers(1.0, "fwd")
-    for f in sfs + ffs:
+    wflush = rot_read.Ring("write", 512 * 2**20, 1.0)
+    wfs, _ = wflush.launchers(1.0, "fwd")
+    alu = alu_kernel_fn()
+    alu_out = torch.empty(256 * 8 * 256, device="cuda")
+    alu_iters = 20000
+    alu_launch = lambda: alu[(256 * 8,)](alu_out, alu_iters, BLOCK=256, num_warps=4)
+    for f in sfs + ffs + wfs + [alu_launch]:
         f()
     torch.cuda.synchronize()
+    t0 = time.monotonic()
+    for _ in range(5):
+        alu_launch()
+    torch.cuda.synchronize()
+    alu_iters = max(1000, int(alu_iters * 0.010 / ((time.monotonic() - t0) / 5)))  # about 10 ms per launch
     tr = ctypes.CDLL(os.environ["ROT_ROCTX"]) if os.environ.get("ROT_ROCTX") else None
-    t_end = time.monotonic() + 0.3
-    while time.monotonic() < t_end:
-        for _ in range(20):
-            sfs[0]()
-        torch.cuda.synchronize()
-    order = range(len(tensors)) if p["order"] == "normal" else reversed(range(len(tensors)))
-    for i in order:
-        for j, t in enumerate(tensors[i]):
-            if host is None:
-                t.normal_()
-            else:
-                t.copy_(host[i][j], non_blocking=True)
-    if p["flush"] == "read512":
-        ffs[0]()
-        ffs[0]()
-    Ev = lambda: torch.cuda.Event(enable_timing=True)
-    a, b, c, e = Ev(), Ev(), Ev(), Ev()
-    if tr:
-        tr.roctxProfilerResume(0)
-    a.record()
-    g.replay()
-    b.record()
-    if tr:
-        tr.roctxProfilerPause(0)
-    b.synchronize()
-    t_end = time.monotonic() + 0.5
-    while time.monotonic() < t_end:
-        for _ in range(4):
-            g.replay()
-        torch.cuda.synchronize()
-    if tr:
-        tr.roctxProfilerResume(0)
-    c.record()
-    g.replay()
-    e.record()
-    if tr:
-        tr.roctxProfilerPause(0)
-    e.synchronize()
+    npz = path.replace(".json", "_pm.npz")
+    with pm.PmSampler(pm.bdf_of_current_device(), npz):
+        t_end = time.monotonic() + 0.3
+        while time.monotonic() < t_end:
+            for _ in range(20):
+                sfs[0]()
+            torch.cuda.synchronize()
+        order = range(len(tensors)) if p["order"] == "normal" else reversed(range(len(tensors)))
+        for i in order:
+            for j, t in enumerate(tensors[i]):
+                if host is None:
+                    t.normal_()
+                else:
+                    t.copy_(host[i][j], non_blocking=True)
+        if p["flush"] in ("write512", "write512_read512"):
+            wfs[0]()
+        if p["flush"] in ("read512", "write512_read512"):
+            ffs[0]()
+            ffs[0]()
+        if p["flush"] == "alu10ms":
+            alu_launch()
+        Ev = lambda: torch.cuda.Event(enable_timing=True)
+        a, b, c, e = Ev(), Ev(), Ev(), Ev()
+        if tr:
+            tr.roctxProfilerResume(0)
+        a.record()
+        g.replay()
+        b.record()
+        if tr:
+            tr.roctxProfilerPause(0)
+        a.synchronize()
+        t_first = time.monotonic_ns()  # the first replay starts about now (all before it has run)
+        b.synchronize()
+        t_end = time.monotonic() + 0.5
+        while time.monotonic() < t_end:
+            for _ in range(4):
+                g.replay()
+            torch.cuda.synchronize()
+        if tr:
+            tr.roctxProfilerResume(0)
+        c.record()
+        g.replay()
+        e.record()
+        if tr:
+            tr.roctxProfilerPause(0)
+        e.synchronize()
+        time.sleep(0.05)
+    w = pm.windows(pm.load(npz))
+    near = lambda lo, hi: (w["host_ns"] >= t_first + lo * 1e6) & (w["host_ns"] < t_first + hi * 1e6)
+    avg = lambda f, s: float(np.mean(w[f][s])) if s.any() else float("nan")
+    clk = lambda s: avg("clk_mhz", s)
+    steady = w["busy_pct"].min(axis=1) > 95
+    around = near(-200, 100)
+    os.remove(npz)
     json.dump(dict(name=name, d=d, period=len(fs), d_bytes=d_bytes, first_us=a.elapsed_time(b) * 1e3 / d,
-                   steady_us=c.elapsed_time(e) * 1e3 / d), open(path, "w"))
+                   steady_us=c.elapsed_time(e) * 1e3 / d, alu_iters=alu_iters,
+                   clk_before_first_mhz=clk(near(-5, 0)), clk_first_ms_mhz=clk(near(0, 2)),
+                   clk_steady_mhz=float(w["clk_mhz"][steady].mean()),
+                   fclk_before_first_mhz=avg("fclk_mhz", near(-5, 0)), fclk_first_ms_mhz=avg("fclk_mhz", near(0, 2)),
+                   fclk_steady_mhz=avg("fclk_mhz", steady),
+                   uclk_before_first_mhz=avg("uclk_mhz", near(-5, 0)), uclk_first_ms_mhz=avg("uclk_mhz", near(0, 2)),
+                   uclk_steady_mhz=avg("uclk_mhz", steady),
+                   around=dict(t_ms=((w["host_ns"][around] - t_first) / 1e6).tolist(),
+                               gfx_mhz=w["clk_mhz"][around].mean(axis=1).tolist(),
+                               fclk_mhz=w["fclk_mhz"][around].tolist(), uclk_mhz=w["uclk_mhz"][around].tolist(),
+                               busy=w["busy_pct"][around].mean(axis=1).tolist(),
+                               dram_gbps=w["dram_gbps"][around].tolist())),
+              open(path, "w"))
 
 
 def run(p, out, idx, mode):
@@ -174,6 +231,9 @@ def main():
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--modes", default="trace,pmc")
+    ap.add_argument("--inits", default="gpu,h2d")
+    ap.add_argument("--orders", default="normal,reverse")
+    ap.add_argument("--flushes", default="none,read512", help=f"from {','.join(FLUSHES)}")
     ap.add_argument("--worker", nargs=2)
     a = ap.parse_args()
     if a.worker:
@@ -181,10 +241,11 @@ def main():
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     rows_path = os.path.join(out, "rows.jsonl")
-    idx = 0
+    idx = int(time.time()) % 100000 * 1000
     for trial in range(a.trials):
         for config in a.configs.split(","):
-            for init, order, flush in itertools.product(("gpu", "h2d"), ("normal", "reverse"), ("none", "read512")):
+            for init, order, flush in itertools.product(a.inits.split(","), a.orders.split(","),
+                                                        a.flushes.split(",")):
                 for mode in a.modes.split(","):
                     p = dict(config=config, init=init, order=order, flush=flush)
                     m = run(p, out, idx, mode)

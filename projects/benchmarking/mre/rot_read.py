@@ -163,6 +163,7 @@ def main():
             os.remove(npz)
             row = dict(kind=a.kind, d_mib=ring.d_bytes / 2**20, r=s_c / ring.d_c, order=order,
                        lhint=lh or "default", shint=sh or "default", rep=rep,
+                       block=BLOCK, unroll=UNROLL, ppc=PPC, warps=WARPS,
                        footprint_mib=s_c / ring.d_c * ring.d_bytes / 2**20, bdf=bdf, **m)
             rotating.emit(row, rows_path)
             print(f"{a.kind} D={row['d_mib']:.0f} r={row['r']:.2f} {order} {row['lhint']}/{row['shint']} "
