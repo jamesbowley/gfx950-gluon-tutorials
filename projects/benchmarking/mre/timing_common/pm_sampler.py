@@ -87,8 +87,8 @@ def bdfs_of_visible_devices(n=None):
 def decode(raw):
     """Raw bytes of one pm_metrics read -> dict of field -> int or tuple."""
     hdr = HEADER.unpack_from(raw, 0)
-    if hdr[4] != 0x14:
-        raise ValueError(f"pmmetrics version {hdr[4]:#x}, this decoder is for 0x14")
+    if hdr[4] not in (0x14, 0x15):  # 0x15 (MI350X) has the same MetricsTable_t fields as 0x14
+        raise ValueError(f"pmmetrics version {hdr[4]:#x}, this decoder is for 0x14 and 0x15")
     vals = TABLE.unpack_from(raw, HEADER.size)
     out, k = {}, 0
     for name, _, n in FIELDS:

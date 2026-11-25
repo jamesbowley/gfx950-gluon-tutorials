@@ -1,0 +1,3 @@
+method,mean_us,median_us,min_us,max_us,proc_std_us,iter_std_us,tbs,gpu_loop_ms,host_ms
+"rocprofv3 kernel trace, no events",4.3832,4.4696,4.1983,4.4818,0.1309,0.0847,0.4784,4.3912,4.5301
+one event pair around the graph replay,1.8886,1.8884,1.8615,1.9158,0.0221,,1.1104,1.8886,2.0239

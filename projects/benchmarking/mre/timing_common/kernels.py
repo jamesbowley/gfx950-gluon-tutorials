@@ -252,14 +252,18 @@ def _load_aiter_gemm(hinted=False):
     return mod
 
 
-def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.float16, hints=None, pad=0):
+def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.float16, hints=None, pad=0,
+                x=None, w=None):
     """hints: (load, store) cache modifiers; None runs the original kernel. pad: extra elements per
     row of x and w (leading dimension K + pad), e.g. 128 so the row stride is not a multiple of
-    512 bytes (the L2 channel hotspotting of the MI300/MI350 workload optimization guide)."""
+    512 bytes (the L2 channel hotspotting of the MI300/MI350 workload optimization guide).
+    x, w: (M, K) and (N, K) views to use instead of fresh allocations (pad is then ignored)."""
     g = _load_aiter_gemm(hinted=hints is not None)
     bm, bn = tile
-    x = torch.randn((M, K + pad), device=device, dtype=dtype)[:, :K]
-    w = torch.randn((N, K + pad), device=device, dtype=dtype)[:, :K]
+    if x is None:
+        x = torch.randn((M, K + pad), device=device, dtype=dtype)[:, :K]
+    if w is None:
+        w = torch.randn((N, K + pad), device=device, dtype=dtype)[:, :K]
     y = torch.empty((M, N), device=device, dtype=dtype)
     reason = g.unsupported_reason(M, N, K, x, w, tile=tile)
     assert reason is None, reason

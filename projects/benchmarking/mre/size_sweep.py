@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+RESULTS = os.environ.get("MRE_RESULTS", os.path.join(HERE, "results"))
 SIZES_MIB = [1 / 16, 1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8, 16, 32, 64]
 EXTRA_GRAPH_MIB = [36, 40, 44, 48, 52, 56, 60]  # graph mode only (where the trace meets the real time)
 MODES = ["eager", "blocked", "graph"]
@@ -33,7 +34,7 @@ STYLE = {  # method label in opening.csv -> (legend label, colour, line style)
 
 
 def point_dir(n, mib, mode):
-    return os.path.join(HERE, "results", "opening",
+    return os.path.join(RESULTS, "opening",
                         f"{mib:g}mib_n{n}" + ("" if mode == "eager" else f"_{mode}") + "_gridfit")
 
 
@@ -140,7 +141,7 @@ def main():
     a = ap.parse_args()
     if not a.replot:
         run(a.n, a.force)
-    out = os.path.join(HERE, "results", "opening", f"sweep_n{a.n}")
+    out = os.path.join(RESULTS, "opening", f"sweep_n{a.n}")
     os.makedirs(out, exist_ok=True)
     df = collect(a.n)
     df.to_csv(os.path.join(out, "sweep.csv"), index=False, float_format="%.4f")

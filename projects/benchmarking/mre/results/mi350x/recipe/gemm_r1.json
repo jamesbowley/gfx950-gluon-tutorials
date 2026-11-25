@@ -1,0 +1,1 @@
+{"kernel": "gemm", "rep": 1, "warmup_ms": 50.0, "min_graph_ms": 4.0, "us": 230.96297354068395, "n": 15, "replays": 265, "t_estimate_us": 252.0123322804769}

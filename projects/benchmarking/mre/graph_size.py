@@ -36,7 +36,8 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "results", "graph_size")
+RESULTS = os.environ.get("MRE_RESULTS", os.path.join(HERE, "results"))
+OUT = os.path.join(RESULTS, "graph_size")
 KERNELS = {  # name -> (opening.py kernel, MiB, grid-fit, total kernels, graph sizes)
     "empty": ("empty", 1, False, 10000, [1, 10, 100, 1000, 10000]),
     "1 MiB read": ("read", 1, False, 10000, [1, 10, 100, 1000, 10000]),

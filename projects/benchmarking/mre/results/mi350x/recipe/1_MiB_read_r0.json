@@ -1,0 +1,1 @@
+{"kernel": "1 MiB read", "rep": 0, "warmup_ms": 50.0, "min_graph_ms": 4.0, "us": 2.895475544094953, "n": 1377, "replays": 250, "t_estimate_us": 2.9063625999760583}

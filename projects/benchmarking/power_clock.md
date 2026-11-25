@@ -88,6 +88,19 @@ experiment, +0.01% (`mre/recipe_check.py`).
 This is the transition out of idle only. The slower approach to the long-run steady state, a
 0.75% rise in the GEMM's time over 60 to 100 s, is a separate question.
 
+## Do not lock the clock
+
+On MI350X (`mre/pad_lock.py`, 4096 x 4096 x 8192 GEMM, 128 x 128 tile), capping the compute clock
+at 1,300 MHz (`amd-smi set -L sclk max 1300`; a minimum is not supported) made it settle at about
+0.81 of the cap, 1,043 to 1,050 MHz, with no limiter reported by the firmware, and the kernel 11%
+slower than free-running at the 1,000 W limit; performance-determinism mode at 1,200 and
+1,300 MHz gave 16% and 11%. Free-running, kernels that draw less power per cycle run faster
+clocks (the padded variants at 1,350 to 1,537 against 1,308 MHz), and a hot cache saves HBM power
+that goes to the compute dies (4.6% on the v9 GEMM). A locked clock removes those effects. The
+padding ratio happened to survive it (1.022 to 1.024 in every mode), but a comparison that works
+through power would not. Time at the clocks the GPU chooses. Details in
+[cache_rotating_buffers.md](cache_rotating_buffers.md), "On MI350X, timed cleanly".
+
 ## Still to establish
 
 The experiments for these are in [experiments_todo.md](experiments_todo.md).

@@ -43,8 +43,10 @@ def roctx_path():
     if os.environ.get("ROT_ROCTX"):
         return os.environ["ROT_ROCTX"]
     name = "librocprofiler-sdk-roctx.so"
-    cands = (glob.glob(os.path.join(sys.prefix, "lib/python3*/site-packages/_rocm_sdk_devel/lib", name))
-             + glob.glob(os.path.join("/opt/venv/lib/python3*/site-packages/_rocm_sdk_devel/lib", name))
+    wheel_libs = [os.path.join(sys.prefix, "lib/python3*/site-packages/_rocm_sdk_devel/lib"),
+                  "/opt/venv/lib/python3*/site-packages/_rocm_sdk_devel/lib",
+                  "/usr/local/lib/python3*/dist-packages/_rocm_sdk_devel/lib"]
+    cands = ([c for d in wheel_libs for n in (name, name + ".1") for c in glob.glob(os.path.join(d, n))]
              + [os.path.join("/opt/rocm/lib", name)] + sorted(glob.glob(os.path.join("/opt/rocm*/lib", name))))
     for c in cands:
         if os.path.exists(c):

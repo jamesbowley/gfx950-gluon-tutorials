@@ -41,6 +41,12 @@ The investigation is split into three parts, one document each:
   - ROCm 7.14 (HIP 7.14.60850), torch 2.13.0+rocm7.14.0
   - rocprofv3 1.3.2, from the ROCm SDK wheel in `/opt/venv`
   - Triton built from `~/repos/triton`, commit `bbe38e5742` (`gfx950-tutorial-v3.1-141`)
+- **MI350X machine (the later checks, `mre/results/mi350x/`, `mre/results/pad_lock/`):** 8x MI350X,
+  1,000 W limit, compute clock 500 to 2,200 MHz, memory clock 1,900 MHz. Physical GPUs 6 and 7
+  were used: amd-smi 6 is HIP 6 (`0000:e6:00.0`), amd-smi 7 is HIP 4 (`0000:f6:00.0`).
+  torch 2.14.0+rocm10.1.0, rocprofv3 1.4.1, Triton from `~/repos/triton` at `441eb1c63b`, AITER at
+  `2273f00f72`. Only `python3` is on the path; `$HOME` is `/root`, so git needs
+  `-c safe.directory='*'`. The disk is nearly full: avoid large traces.
 - **Software for `llm_power/`:** a different stack: vLLM 0.32.1.dev0, ROCm 10.2, torch 2.14 (see
   its README).
 - **AITER:** the skinny GEMM and the tile runs load AITER's
@@ -88,15 +94,26 @@ The investigation is split into three parts, one document each:
     fixed for the life of a process (`mre/results/rot_ab/`).
   - Repeated blocks behind the blocking kernel idle the GPU every block: not for sustained runs.
 - **Rotating buffers** ([`cache_rotating_buffers.md`](cache_rotating_buffers.md)):
-  - Rule: N = ceil(L/D) + 1 sets is what the worst order needs; use ceil(L/D) + 2 to cover the
-    cases found once "cold" was judged against the plateau (small D, a few GEMM shapes, the
-    256 x 128 tile). D counts outputs too; L = 256 MiB. The 2x-LLC rule adds nothing.
-  - `.cg` loads keep about 21 MiB in the Infinity Cache whatever the footprint, so they never
-    read fully cold; writes reach HBM even when hot.
-  - Dirty lines left by a write are paid for by the next 256 MiB of traffic (exactly 16 launches
-    of a 16 MiB read). Warm up at least one period, or read (not write) 512 MiB before timing.
-  - Padding the row stride (the 512-byte guidance) does not help AITER's kernel; 128 x 128 gets
-    7.6% slower.
+  - Rule: N = ceil(L/D) + 1 sets is what the worst order needs; use ceil(L/D) + 2 for D < L to
+    cover the cases found once "cold" was judged against the plateau (small D, a few GEMM shapes,
+    the 256 x 128 tile), and 2 sets for D >= L. Rotate every tensor (bias, scales, workspace);
+    D counts outputs too; L = 256 MiB. The 2x-LLC rule is wrong at both ends.
+  - `.cg` loads (`nt sc0`) are hit-evict in the Infinity Cache and hit-stream/miss-stream in L2.
+    Their residue (about 21 MiB on MI355X) is L2 lines left by the default-hint initialization,
+    which `.cg` misses never evict; the earlier `--pmc` check could not see it.
+  - The padding cost scales with tile size: 128x128 makes twice the TCP accesses per FLOP of
+    256x256, runs near the TCP's in-flight limit (TA stalled by TCP 7.6x as much), and a
+    stride change pushes it over. A contiguous K = 8192 + pad costs the same per K as the padded
+    stride (`pad_counters.py`, `pad_lock.py --contig`).
+  - Writes: about half go to HBM promptly; the other half stay dirty, even through 1 s of idle,
+    and the next 224 to 256 MiB of traffic pays for them (16 launches of a 16 MiB read on MI355X,
+    14 on MI350X). A single 256 MiB read before timing removes them; 512 MiB adds nothing.
+  - Padding the row stride (the 512-byte guidance) does not help AITER's kernel. 128 x 128 is 2.1%
+    slower padded by 128 elements on MI350X (7.6% on MI355X, older method), 21% with a 64-byte
+    pad; the L2 channels are balanced either way, so the cause is open (ATT next). The ratio is
+    the same with clocks capped or in determinism mode, but capping makes everything 11 to 16%
+    slower: do not lock clocks.
+  - The hot v9 GEMM is 5.0% (MI355X) and 4.6% (MI350X) faster than cold, through power.
 
 ## How the measurement works
 
@@ -139,6 +156,10 @@ From `mre/`:
 | Same memory, 3 against 4 sets | `python long_run.py --out results/rot_ab --methods rot_ab --repeats 6` | about 1 h | `results/rot_ab/` |
 | Tiles x sets x stride padding | `python tiles_pad.py` | about 15 min | `results/tiles_pad/` |
 | `.cg` check | `python rot_cg_check.py` | about 15 min | `results/rotating/cg_check/` |
+| Padding, graph timing, any clock mode | `python3 pad_lock.py --label <mode>` (`--tiles`, `--pads`, `--summary`) | about 10 min | `results/pad_lock/` |
+| Per-channel L2 traffic | `python3 pad_channels.py` | about 2 min | `results/mi350x/pad_channels/` |
+| `.cg` hit-evict probe | `python3 cg_probe.py` | about 2 min | `results/mi350x/cg_probe/` |
+| Dirty fraction after writes | `python3 write_dirty.py` | about 3 min | `results/mi350x/write_dirty/` |
 | Initialization and dirty lines | `python rot_init.py ...` (see `cache_rotating_buffers.md`, "Reproducing") | about 5 min each | `results/rotating/init`, `init2` |
 | Trace accuracy, 36 to 60 MiB | see `kernel_timing.md`, step 9b | about 10 min | `results/opening/*mib_n1000_graph_gridfit/` |
 | Graph-replay overhead | `python graph_size.py` (`--replot`) | about 15 min | `results/graph_size/` |
@@ -160,6 +181,12 @@ From `mre/`:
   also resets the instruction cache and L2 before every counted dispatch, so its hit rates show
   each dispatch starting cold, whatever ran before (`mre/pmc_reset_check.py`). Translations are
   kept.
+- **`--pmc` hides L2 residue between dispatches** for the same reason: a result like "every byte
+  leaves L2" under `--pmc` says nothing about an uninstrumented run.
+- **MI350X firmware metrics table is version 0x15;** its layout matches 0x14, and
+  `pm_sampler.py` accepts both.
+- **roctx on the MI350X stack** is `librocprofiler-sdk-roctx.so.1` in
+  `/usr/local/lib/python3*/dist-packages/_rocm_sdk_devel/lib`; `roctx_path()` looks there.
 - **Trace durations of queued dispatches** start at the previous dispatch's end, so they include
   the gap. Compare their mean (not the median) with event time / dispatches.
 - **Graph capture runs nothing,** but `rotating.capture(prewarm=True)` runs each launcher once
@@ -176,8 +203,11 @@ From `mre/`:
 
 - Why the rotation sweep showed the hot v9 square GEMM 1 to 2% slower, when 5-minute runs show
   it 5.0% faster (power moves from HBM to the compute dies; `mre/results/v9_hot/`).
-- Why 50 to 70% of the written bytes reach HBM in a hot run (the Infinity Cache's write policy?).
-- Where the 21 MiB of `.cg` data is kept, and why it is not more.
+- Why about half the written bytes reach HBM promptly and half stay dirty (the Infinity Cache's
+  write policy?).
+- Confirm directly that the `.cg` residue is L2 (an L2-clearing read between dispatches).
+- Why the 128 x 128 tile depends on the row stride by 2 to 21% (ATT trace, UTCL counters).
+- Why the MI350X hit curve is a sawtooth at large D with a fractional number of sets.
 - Why the slowest compute die settles 1.4% differently from one process to the next.
 - Why the first dispatch after a host copy is slow (1.2 to 1.6x): a memory read removes most of
   it, arithmetic only part. It is not a clock (compute, fabric and memory clocks are all steady;

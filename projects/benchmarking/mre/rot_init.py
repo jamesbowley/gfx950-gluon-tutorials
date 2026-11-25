@@ -39,8 +39,15 @@ PMC = "TCC_HIT_sum TCC_MISS_sum TCC_EA0_RDREQ_sum TCC_EA0_RDREQ_LEVEL_sum"
 PERIODS = 3
 # step 4 options: none; read512 (read a separate 512 MiB buffer twice); write512 (write a separate 512 MiB
 # buffer: leaves dirty lines); write512_read512 (the write, then the read flush); alu10ms (about 10 ms of
-# arithmetic on every CU that touches almost no memory: keeps the GPU busy without changing the cache)
-FLUSHES = ["none", "read512", "write512", "write512_read512", "alu10ms"]
+# arithmetic on every CU that touches almost no memory: keeps the GPU busy without changing the cache);
+# r<N> (read a separate N MiB buffer once: the flush-size sweep); w512r<N> (write512, then r<N>)
+FLUSHES = ["none", "read512", "write512", "write512_read512", "alu10ms", "r<N>", "w512r<N>"]
+
+
+def flush_read_mib(flush):
+    """N of r<N> or w512r<N>, else None."""
+    tail = flush[5:] if flush.startswith("w512r") else flush[1:] if flush.startswith("r") else None
+    return int(tail) if tail and tail.isdigit() else None
 
 
 def alu_kernel_fn():
@@ -99,11 +106,15 @@ def worker(spec, path):
     ffs, _ = flush.launchers(1.0, "fwd")
     wflush = rot_read.Ring("write", 512 * 2**20, 1.0)
     wfs, _ = wflush.launchers(1.0, "fwd")
+    nfs = []
+    if flush_read_mib(p["flush"]):
+        nflush = rot_read.Ring("read", flush_read_mib(p["flush"]) * 2**20, 1.0)
+        nfs, _ = nflush.launchers(1.0, "fwd")
     alu = alu_kernel_fn()
     alu_out = torch.empty(256 * 8 * 256, device="cuda")
     alu_iters = 20000
     alu_launch = lambda: alu[(256 * 8,)](alu_out, alu_iters, BLOCK=256, num_warps=4)
-    for f in sfs + ffs + wfs + [alu_launch]:
+    for f in sfs + ffs + wfs + nfs + [alu_launch]:
         f()
     torch.cuda.synchronize()
     t0 = time.monotonic()
@@ -126,11 +137,13 @@ def worker(spec, path):
                     t.normal_()
                 else:
                     t.copy_(host[i][j], non_blocking=True)
-        if p["flush"] in ("write512", "write512_read512"):
+        if p["flush"] in ("write512", "write512_read512") or p["flush"].startswith("w512r"):
             wfs[0]()
         if p["flush"] in ("read512", "write512_read512"):
             ffs[0]()
             ffs[0]()
+        if nfs:
+            nfs[0]()
         if p["flush"] == "alu10ms":
             alu_launch()
         Ev = lambda: torch.cuda.Event(enable_timing=True)

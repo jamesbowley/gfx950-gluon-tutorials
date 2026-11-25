@@ -22,7 +22,8 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "results", "recipe")
+RESULTS = os.environ.get("MRE_RESULTS", os.path.join(HERE, "results"))
+OUT = os.path.join(RESULTS, "recipe")
 KERNELS = ["empty", "1 MiB read", "1 GiB read", "gemm"]
 
 
@@ -54,7 +55,7 @@ def worker(spec, path):
 def references():
     import pandas as pd
     ref = {}
-    gs = os.path.join(HERE, "results", "graph_size", "graph_size.csv")
+    gs = os.path.join(RESULTS, "graph_size", "graph_size.csv")
     if os.path.exists(gs):
         d = pd.read_csv(gs)
         for k in ("empty", "1 MiB read"):
@@ -62,7 +63,7 @@ def references():
             ref[k] = ("graph_size, blocked, n = %d" % b.n.max(), float(b[b.n == b.n.max()].us.iloc[0]))
         p = d[(d.kernel == "1 GiB read") & (d.variant == "plain") & (d.n == 1000)]
         ref["1 GiB read"] = ("graph_size, plain, n = 1000", float(p.us.iloc[0]))
-    ir = os.path.join(HERE, "results", "idle_ramp", "runs.csv")
+    ir = os.path.join(RESULTS, "idle_ramp", "runs.csv")
     if os.path.exists(ir):
         d = pd.read_csv(ir)
         for k, name in (("read1g", "1 GiB read"), ("gemm", "gemm")):

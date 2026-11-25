@@ -42,6 +42,7 @@ import triton.language as tl
 
 NBYTES = 2**30  # set from --mib in main()
 PEAK_TBS = 8.0
+RESULTS = os.environ.get("MRE_RESULTS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
 TIME_AXIS_BELOW = 64 * 2**20  # smaller reads are plotted as time: bytes / time is not a bandwidth there
 PROGRAMS, BLOCK, UNROLL, WARPS = 256 * 16, 2048, 2, 4
 METHODS = [  # name, label, events, traced
@@ -80,7 +81,7 @@ def empty_ref(n):
     pair per kernel (mean of 3 processes), and per process the trace's last n durations and the
     trace run's whole-run event pair."""
     run = "empty_n1000" + ("" if LAUNCH == "eager" else f"_{LAUNCH}")
-    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", run)
+    d = os.path.join(RESULTS, "opening", run)
     with open(os.path.join(d, "opening.csv")) as f:
         pair = [float(r["mean_us"]) for r in csv.DictReader(f) if r["method"].startswith("one event pair")][0]
     reps = {}
@@ -604,7 +605,7 @@ def main():
         name = KERNEL + (f"_k{GEMM_K}" if KERNEL in GEMMS else "") + f"_n{a.n}"
     name += ("" if LAUNCH == "eager" else f"_{LAUNCH}") + ("_gridfit" if GRID_FIT else "")
     name += f"_x{REPLAYS}" if REPLAYS > 1 else ""
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "opening", name)
+    out = os.path.join(RESULTS, "opening", name)
     if a.systrace:
         return systrace(out, a.systrace)
     if not a.replot:
