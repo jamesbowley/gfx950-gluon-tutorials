@@ -16,6 +16,8 @@ write-up is `cache_rotating_buffers.md`, section "Tiles and row-stride padding",
 - The TA counter group allows only 2 counters per pass. AITER needs K >= 256.
 - Pads for `pad_lock.py` and `pad_counters.py` are in elements (bytes = 2 x elements). Pads for
   `set_stride.py` and `strided_read.py --l2` are in bytes.
+- Triton kernels compile different loads for a tensor whose storage is over 2 GiB (global instead
+  of buffer loads). Keep every benchmark tensor in its own allocation (`alloc_read.py`, part F).
 
 ## Established findings
 
@@ -158,12 +160,27 @@ write-up is `cache_rotating_buffers.md`, section "Tiles and row-stride padding",
    - It also records each allocation's base alignment.
 2. **The same stride set for the L2-resident read.** `strided_read.py --l2` reads only the first
    2 KiB of each row, so the stride is free. Add a `--strides` option.
-3. **Verify allocation alignment.** Print `data_ptr() % 2**k` for A, B and C in every set of the
-   ring (separate allocations), and for slots carved from one buffer with a C whose N is not a
-   power of two (for example N = 4100).
-4. **Rotating-buffer placement test.** Build the ring as one carved buffer with C = 4096 x 4100,
-   then time per set (extend `set_stride.py`) for pad 0 and +128 B. Expected: pad 0 flat;
-   +128 B varying by a few percent.
+3. **Done (replaces the alignment check and the carved-buffer test): `alloc_read.py`.** A GEMM-like
+   read (no MFMA, 3 tile variants) at the 16 KiB and +128 B controls and the tuned strides
+   (K 7168, 1536, 4224, 35840), every tensor placed at a chosen address. Results in
+   `mre/results/mi355x/alloc_read/summary.md` (MI355X, about 5 minutes):
+   - **Storage over 2 GiB changes the compiled code.** Triton on AMD compiles `tl.load` to buffer
+     loads only when the tensor's storage is at most 2^31 - 1 bytes
+     (`HIPBackend.get_tensor_specialization`); a view of a bigger buffer gets global loads. At the
+     same addresses that moves the read by -7.9% to +22.3% depending on the variant (+0.1% for
+     256x256), so a ring carved from one big buffer can reorder tuning results.
+   - **torch allocations start on 2 MiB boundaries or coarser**; separate allocations of the
+     production shape (what `bench.py` does) are the reference. Fresh rings of them agree within
+     0.41% at the real strides; empty_cache, reuse of a freed block and random 256-byte offsets
+     all stay within 0.5% there.
+   - **The address matters only at the controls** (16 KiB: 1.2 to 1.6%; +128 B: 2 to 2.6%, from
+     B's offset past a 2 MiB boundary and the A-to-B distance) and, by 1.2% between allocations,
+     at K 1536; not at K 7168, 4224 or 35840. The pattern follows the virtual address (a second
+     process reproduces it, r 0.95 to 1.00).
+   - **Tuning:** on one ring of 8 separate allocations, placement moves a comparison between
+     configurations by at most 0.33% at the real strides; treat smaller differences as ties.
+   - Next: the same harness with the GEMMs (AITER, v9, v31) instead of `tile_read`.
+4. **Done: see item 3.**
 5. **Make the L2-read spikes match the GEMM's.** Change the L2 walk's load shape to the GEMM's
    (BLOCK_K, rows per instruction, A and B interleaved with a relative offset; ideally
    `buffer_load ... lds` via Gluon) until its spike set becomes +512 B, +1 KiB, +2,304 B and
@@ -186,4 +203,5 @@ python strided_read.py --time --map --counts --fit --l2 --out results/mi350x/str
 python set_stride.py --out results/mi350x/set_stride --layouts separate,offsets
 python set_stride.py --out results/mi350x/set_stride_wshift --layouts wshift --pads 0,128,512
 python stride_sweep.py --k 4096                                          # TODO 1
+HIP_VISIBLE_DEVICES=0 python alloc_read.py --out results/mi355x/alloc_read   # allocation rules (~5 min)
 ```

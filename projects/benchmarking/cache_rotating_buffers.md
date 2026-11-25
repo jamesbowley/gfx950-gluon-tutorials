@@ -262,7 +262,10 @@ profiler, one process per run after 2 s idle, 3 to 5 runs per point (`mre/result
   against A by 256 B steps (`--layout wshift`) moves +128 B from 327.9 to 316.5 us (3.7%) and
   +512 B from 317.3 (no shift, the worst) to 311 to 315 us; pad 0 stays within 0.7%. A rotating
   ring of padded tensors can therefore vary by a few percent from set to set, and a padded
-  benchmark can depend on where the allocator puts B relative to A.
+  benchmark can depend on where the allocator puts B relative to A. A controlled-placement read
+  (`alloc_read.py`) confirms this for the 16 KiB and +128 B strides (1.2 to 2.6%, reproduced in a
+  second process) but finds it under 0.5% at the tuned strides K 7168, 4224 and 35840 (1.2%
+  between allocations at K 1536); see "The rule".
 - **It's a load-path effect, not just low MFMA efficiency.** The 256 x 256 tile, which issues half
   the loads per FLOP and spends 9% of wave cycles issuing them, hides everything but +64 B; the
   128 x 128 tile (29%) exposes the spikes. That matches "padding hurts when the loads can't be
@@ -433,6 +436,14 @@ The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; sof
     total, not 1.5 GiB. The 2L rule's 512 MB total is too little there and more than needed for
     small D.
   - D counts every tensor the kernel touches, outputs included.
+- **Allocate as production does:** one torch allocation per tensor and set, of the production
+  shape (what `bench.py` does). Do not carve the ring from one big buffer: a tensor whose storage
+  is over 2 GiB makes Triton compile global instead of buffer loads, which moved a GEMM-like read
+  by -7.9% to +22.3% depending on the tile at the same addresses. At the tuned strides (K 7168,
+  1536, 4224, 35840) the placement of separate allocations, reuse of freed blocks and random
+  offsets all stay within 0.5%, and fresh rings agree within 0.41%; on one ring of 8 sets,
+  differences between configurations below 0.33% are ties (`mre/alloc_read.py`,
+  `mre/results/mi355x/alloc_read/summary.md`; a read kernel, the GEMM rerun is still to do).
 - **Rotate every tensor,** including biases, scales and split-K workspaces. A fixed tensor stays
   hot across dispatches, which a kernel inside a model would not see, and it takes cache space
   that the rule above would then have to subtract from L. A small tensor costs little to copy N
@@ -482,6 +493,7 @@ python pad_counters.py --out results/mi350x/pad_counters_fine_a --tiles 128x128 
 python strided_read.py --l2 --out results/mi350x/strided_read   # L2-resident walk, 33 strides (~1 min)
 python set_stride.py --out results/mi350x/set_stride --layouts separate,offsets   # time per set, 8-set ring
 python set_stride.py --out results/mi350x/set_stride_wshift --layouts wshift --pads 0,128,512
+python alloc_read.py --out results/mi355x/alloc_read   # allocation rules, controlled placements (~5 min)
 python cg_probe.py                             # .cg hit-evict (~2 min)
 python write_dirty.py                          # dirty fraction after a write loop (~3 min)
 python rot_init.py --out results/mi350x/flush_size_dirty --configs drain16 --inits h2d --orders normal --flushes write512,w512r128,w512r192,w512r256,w512r320,w512r384,w512r512,write512_read512 --modes trace --trials 3
