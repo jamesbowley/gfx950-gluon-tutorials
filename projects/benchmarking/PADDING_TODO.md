@@ -181,12 +181,37 @@ write-up is `cache_rotating_buffers.md`, section "Tiles and row-stride padding",
      configurations by at most 0.33% at the real strides; treat smaller differences as ties.
    - Next: the same harness with the GEMMs (AITER, v9, v31) instead of `tile_read`.
 4. **Done: see item 3.**
-5. **Make the L2-read spikes match the GEMM's.** Change the L2 walk's load shape to the GEMM's
-   (BLOCK_K, rows per instruction, A and B interleaved with a relative offset; ideally
-   `buffer_load ... lds` via Gluon) until its spike set becomes +512 B, +1 KiB, +2,304 B and
-   +4 KiB. This identifies the TCP-side mechanism.
-6. **Floor vs translation.** Correlate UTCL1 misses per stride with the floor only (spikes
-   excluded). Optionally rerun with larger page fragments or a pinned 1 GiB buffer if possible.
+5. **Done in part: where the padding cost is** (MI355X; `tagram_model.py`, `pad_any_k.py`,
+   `gather_probe.py`, results under `mre/results/mi355x/`).
+   - **Load pattern:** one warp instruction of AITER's Gluon kernel loads 8 rows x one 128 B line,
+     the rows 4 apart (128x128) or 16 apart (256x256); BLOCK_K = 64.
+   - **Tag RAMs:** with an external tag-RAM model (kept outside this repo), only the
+     16 KiB unpadded stride spreads those 8 lines evenly over the 4 tag RAMs; every other stride,
+     unpadded K 7168, 4224 and 1536 included, does not. That matches the one uniquely fast stride and
+     the 2-3% floor of every padded K 8192 stride. It does not rank the other strides (best
+     two-feature fit with the L2 channel hash: r = 0.73).
+   - **The cost is extra cycles in the CU's load path.** The clock rises with padding while the cycles
+     rise more (K 8192 +128 B: time 1.119, cycles 1.264). Over all K, time follows "TCP stalls TA
+     address" (r = 0.97), TA busy (0.96) and TCP pending stall (0.95); without K 8192, r = 0.65-0.73.
+     Per-bank tag-RAM traffic is even and tag-conflict stalls are 0 everywhere.
+   - **Chosen address sets** (gather probe, GEMM load shape, L2-resident):
+     - 8 lines of an instruction on 4, 2 or 1 L2 channels: +12%, +26%, +32%;
+     - all 8 on one tag RAM: +14%; 3 or 4 on one: nothing;
+     - pages, and A against B tag RAMs: nothing.
+     - The probe ranks 16 KiB and +128 B like the GEMM, but not the other strides (+128 B on K 7168
+       is +23% in the probe, -1% in the GEMM). So channel concentration costs a load-bound read, but
+       the GEMM's per-stride ranking is not explained by addresses alone.
+   - **A against B:** at K 8192, padding B costs more than padding A (+128 B: B 9.4%, A 5.9%, both
+     12.3%). At K 1536, padding B alone gives most of the gain (2.4% of 3.0%), so pre-padded weights
+     would capture it. Tiles 128x256 and 256x128 are sensitive at K 8192 +128 B (11%, 7%).
+   - Open: the per-stride ranking away from 16 KiB. Next candidates: the LDS side of
+     `buffer_load ... lds` (the probe loads to registers), and ATT of the load issue per stride.
+6. **Translation: open.** UTCL1 misses track time at r = 0.73 without K 8192 but move the wrong way at
+   K 1536 (0.11-0.55x with padding). Counters absent on this stack: TA multicycled coalescing,
+   TCP bank conflicts, TCP unaligned, TCC_EVICT.
+
+Note: `tagram_model.py` and `gather_probe.py` need a tag-RAM hash definition that is not part of this
+repo (see `tagram_model.py`).
 7. **Update `cache_rotating_buffers.md`** with the results of 1 to 4. Revise the "Which set it
    lands on" bullet and the rotating-buffer rule: if tensors are padded, randomize or record the
    A-to-B placement.
@@ -204,4 +229,11 @@ python set_stride.py --out results/mi350x/set_stride --layouts separate,offsets
 python set_stride.py --out results/mi350x/set_stride_wshift --layouts wshift --pads 0,128,512
 python stride_sweep.py --k 4096                                          # TODO 1
 HIP_VISIBLE_DEVICES=0 python alloc_read.py --out results/mi355x/alloc_read   # allocation rules (~5 min)
+python tagram_model.py --out results/mi355x/tagram_model                    # address-hash model (no GPU)
+HIP_VISIBLE_DEVICES=0 python pad_any_k.py --pmc --time --ab --out results/mi355x/pad_any_k   # ~15 min
+HIP_VISIBLE_DEVICES=0 python gather_probe.py --out results/mi355x/gather_probe   # chosen address sets (~1 min)
+HIP_VISIBLE_DEVICES=0 python onebuf.py --out results/mi355x/onebuf               # 8 sets in one buffer (~2 min)
+HIP_VISIBLE_DEVICES=0 python warm_c.py --out results/mi355x/warm_c               # warm C + victims (~10 min)
+HIP_VISIBLE_DEVICES=0 python warm_c.py --pmc --out results/mi355x/warm_c         # cycles under --pmc
+HIP_VISIBLE_DEVICES=0 python warm_c.py --limits --out results/mi355x/warm_c      # firmware limiters
 ```

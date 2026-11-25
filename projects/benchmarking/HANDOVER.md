@@ -206,7 +206,13 @@ From `mre/`:
 - Why about half the written bytes reach HBM promptly and half stay dirty (the Infinity Cache's
   write policy?).
 - Confirm directly that the `.cg` residue is L2 (an L2-clearing read between dispatches).
-- Why the 128 x 128 tile depends on the row stride by 2 to 21% (ATT trace, UTCL counters).
+- Why the 128 x 128 tile depends on the row stride by 2 to 21%. Partly answered
+  (`PADDING_TODO.md`, item 5): the cost is extra cycles of TCP back-pressure on TA. Only the 16 KiB
+  stride spreads each load instruction evenly over the TCP tag RAMs (an external tag-RAM model), but
+  the gather probe finds 3-4 of 8 lines on one tag RAM costs nothing, so this is not the cause. L2 channel concentration inside an instruction costs a load-bound read up to 32%. The
+  ranking of the other strides is still open.
+- Which limiter lowers the clock about 25 MHz for "slow" warm-C allocations (equal cycles, less PPT
+  residency; the firmware's limiter-residency fields read 0). Rotation removes the effect.
 - Why the MI350X hit curve is a sawtooth at large D with a fractional number of sets.
 - Why the slowest compute die settles 1.4% differently from one process to the next.
 - Why the first dispatch after a host copy is slow (1.2 to 1.6x): a memory read removes most of

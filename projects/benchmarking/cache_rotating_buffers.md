@@ -444,10 +444,35 @@ The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; sof
   offsets all stay within 0.5%, and fresh rings agree within 0.41%; on one ring of 8 sets,
   differences between configurations below 0.33% are ties (`mre/alloc_read.py`,
   `mre/results/mi355x/alloc_read/summary.md`; a read kernel, the GEMM rerun is still to do).
+- **More sets than the minimum (recommended, not obligatory):** each separately allocated set runs
+  at its own speed, by an amount larger than its own measurement noise, so a ring's average depends
+  a little on which sets it got. Worst case measured: the AITER 128x128 GEMM at 8192 x 8192 x 7168,
+  each set over 256 MiB, where the rule asks for only 2 sets. Its 32 sets spread by 1.7 to 2.8%; a
+  2-set ring is within 0.8% (95th percentile), 8 sets within 0.4%. Elsewhere it is smaller (8 sets:
+  0.1 to 0.3% at the tuned strides; 0.2 to 0.5% at the 16 KiB + 128 B stride). So use 8 sets when
+  memory allows (`mre/per_set.py`, `mre/results/mi355x/per_set{,_large}/`).
 - **Rotate every tensor,** including biases, scales and split-K workspaces. A fixed tensor stays
   hot across dispatches, which a kernel inside a model would not see, and it takes cache space
   that the rule above would then have to subtract from L. A small tensor costs little to copy N
   times.
+  - **Outputs too.** A write that misses the MALL has to allocate the line, and evict a victim
+    first (written back if dirty). Warm, a fixed C overwrites its own lines in place. v9 at
+    4096x4096x1024, in kernel cycles (`warm_c.py`, W8, MALL state kept), against a warm C:
+    - C rotated over 16 copies: +4.8%;
+    - C rotated with the MALL full of clean lines: +3.6%;
+    - C rotated with the MALL full of other dirty lines: +7.8%;
+    - everything rotated: +2.7%.
+
+    So allocating C costs about 3.6% at this small K even when the victims are clean, and dirty
+    victims add 1 to 4%. The L2's traffic to memory is identical in every state: the cost is behind
+    the L2. It shrinks as K grows, because C becomes a smaller share of the traffic.
+  - **A fixed warm C is also allocation-dependent.** Each C allocation is consistently fast or slow
+    by about 1%, and a new process reshuffles which. The slow ones take the same cycles at a clock
+    about 25 MHz lower (r = -0.99 between time and clock over 16 allocations), with less PPT
+    residency and 100% busy. It survives an L2 flush between launches and serialized launches,
+    halves with streaming (`.cs`) C stores, and fades at K 2048 and 4096. The limiter behind the
+    lower clock is not identified: the firmware's limiter-residency fields read 0. Rotation removes
+    it, as do all the rotating benchmarks above (`mre/results/mi355x/warm_c/summary.md`).
 - **Warm-up:** at least one full period before timing, or a single 256 MiB read after
   initializing or after anything that wrote. Use a read, not a write: a write leaves dirty lines
   that the timed kernel then writes back (about half of what was written, for as long as the GPU
@@ -494,6 +519,8 @@ python strided_read.py --l2 --out results/mi350x/strided_read   # L2-resident wa
 python set_stride.py --out results/mi350x/set_stride --layouts separate,offsets   # time per set, 8-set ring
 python set_stride.py --out results/mi350x/set_stride_wshift --layouts wshift --pads 0,128,512
 python alloc_read.py --out results/mi355x/alloc_read   # allocation rules, controlled placements (~5 min)
+python onebuf.py --out results/mi355x/onebuf           # 8 sets carved from one buffer, per-set times (~2 min)
+python warm_c.py --out results/mi355x/warm_c           # warm C by allocation, MALL victims (~10 min; --pmc, --limits)
 python cg_probe.py                             # .cg hit-evict (~2 min)
 python write_dirty.py                          # dirty fraction after a write loop (~3 min)
 python rot_init.py --out results/mi350x/flush_size_dirty --configs drain16 --inits h2d --orders normal --flushes write512,w512r128,w512r192,w512r256,w512r320,w512r384,w512r512,write512_read512 --modes trace --trials 3
