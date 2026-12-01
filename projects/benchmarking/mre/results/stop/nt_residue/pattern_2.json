@@ -1,0 +1,9 @@
+{
+ "pattern": "S A A",
+ "bdf": "0000:85:00.0",
+ "path": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/nt_residue/pattern_2.json",
+ "sequences": 92964,
+ "hbm_mib_per_seq": 127.14836793544673,
+ "expected_mib": 128,
+ "us_per_seq": 32.4682172514948
+}

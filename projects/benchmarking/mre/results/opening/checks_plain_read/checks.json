@@ -1,0 +1,33 @@
+{
+ "kernel_bytes": 1073741824,
+ "power": {
+  "windows": 327,
+  "busy_windows": 327,
+  "socket_w": 1085.9226240062308,
+  "clk_mean_mhz": 2363.1093182578365,
+  "clk_slowest_xcd_mhz": 2336.3076679568044,
+  "ppt_frac": 0.0,
+  "dram_gbps": 6194.630614487767,
+  "fclk_mhz": 1499.9951171875,
+  "uclk_mhz": 1999.99609375,
+  "temp_c": 40.49790651280581,
+  "bdf": "0000:f5:00.0",
+  "loop_ms": 346.979913,
+  "kernel_gbps_wall": 6189.071953568678,
+  "power_limit_w": 1400.0,
+  "dram_over_kernel": 1.0008981412658944
+ },
+ "counters": {
+  "TCC_EA0_RDREQ_sum": 8388816.0,
+  "TCC_EA0_WRREQ_sum": 652.0,
+  "TCC_HIT_sum": 4393.5,
+  "TCC_MISS_sum": 8388985.0,
+  "TCC_EA0_RDREQ_32B_sum": 0.0,
+  "TCC_EA0_RDREQ_DRAM_sum": 8388816.0,
+  "TCC_EA0_RDREQ_64B_sum": 208.0,
+  "TCC_EA0_RDREQ_128B_sum": 8388608.0
+ },
+ "l2_hit_rate": 0.0005234483348987538,
+ "l2_read_bytes_from_memory": 1073755136.0,
+ "l2_read_bytes_over_kernel_bytes": 1.0000123977661133
+}

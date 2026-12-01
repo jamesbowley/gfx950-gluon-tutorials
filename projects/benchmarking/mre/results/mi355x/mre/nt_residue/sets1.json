@@ -1,0 +1,14 @@
+{
+ "variant": "sets1",
+ "bdf": "0000:85:00.0",
+ "scale": 1.0,
+ "path": "results/mi355x/mre/nt_residue/sets1.json",
+ "sets": 1,
+ "set_bytes": 67108864,
+ "dispatches": 726648,
+ "us": 8.280843804415472,
+ "hbm_over_d": 0.6388814042749719,
+ "graph_n": 442,
+ "missing_mib_per_dispatch": 23.1115901264018,
+ "missing_mib_per_lap": 23.1115901264018
+}

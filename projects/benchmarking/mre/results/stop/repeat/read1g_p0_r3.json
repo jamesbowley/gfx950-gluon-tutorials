@@ -1,0 +1,79 @@
+{
+ "tag": "read1g_p0_r3",
+ "kernel": "read1g",
+ "proc": 0,
+ "reps": 5,
+ "seconds": 900.0,
+ "scale": 1.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/repeat",
+ "bdf": "0000:05:00.0",
+ "rep": 3,
+ "mode": "cold",
+ "cooling": {
+  "cool_s": 67.0,
+  "start_c": 43.8671875,
+  "end_c": 41.51953125
+ },
+ "info": {
+  "kernel": "read",
+  "name": "read_kernel",
+  "bytes": 1073741824,
+  "flops": 0,
+  "size": "1024MiB",
+  "kernel_name": "read1g",
+  "label": "1 GiB read",
+  "sets": 8,
+  "set_bytes": 1073741824,
+  "sets_rule": "max(8, ceil(512 MiB / D) + 1)",
+  "flush_bytes": 536870912,
+  "seed": 0,
+  "data_ptrs": [
+   [
+    139415754113024,
+    139415322099712
+   ],
+   [
+    139413076049920,
+    139415322103808
+   ],
+   [
+    139414149791744,
+    139415322107904
+   ],
+   [
+    139411987628032,
+    139415322112000
+   ],
+   [
+    139410911789056,
+    139415322116096
+   ],
+   [
+    139409835950080,
+    139415322120192
+   ],
+   [
+    139408760111104,
+    139415322124288
+   ],
+   [
+    139407684272128,
+    139415322128384
+   ]
+  ]
+ },
+ "n": 24,
+ "replays": 215763,
+ "us_estimate": 176.09121402104697,
+ "us": 173.80562301999885,
+ "wall_proc": 1795877444.6476254,
+ "wall_start": 1795880447.6141465,
+ "wall_end": 1795881347.6472533,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:05:00.0"
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "tag": "gemm_lp_bf5_p0",
+ "kernel": "gemm_lp",
+ "proc": 0,
+ "scale": 1.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/consistency",
+ "bdf": "0000:f5:00.0",
+ "info": {
+  "kernel": "skinny",
+  "name": "_gemm_a16w16_compute_bound_kernel",
+  "bytes": 75497472,
+  "flops": 68719476736,
+  "size": "K8192",
+  "grid": 64,
+  "kernel_name": "gemm_lp",
+  "label": "GEMM 2048x2048x8192, 256x256 tile (64 tiles)",
+  "sets": 9,
+  "set_bytes": 75497472,
+  "sets_rule": "max(8, ceil(512 MiB / D) + 1)",
+  "flush_bytes": 536870912
+ },
+ "n": [
+  24,
+  36
+ ],
+ "replays": 17890,
+ "us": 139.7468411687753,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:f5:00.0"
+ }
+}

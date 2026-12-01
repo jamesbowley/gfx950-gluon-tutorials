@@ -1,0 +1,1 @@
+{"kernel": "empty", "n": 1, "variant": "blocked", "rep": 2, "R": 6000, "total": 6000, "n_warm": 13355, "us_per_kernel": 4.868233998616536, "enqueue_us_per_replay": 2.700265496969223, "host_ms": 45.446908101439476}

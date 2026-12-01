@@ -1,0 +1,110 @@
+[
+ {
+  "name": "64 MiB, one pass",
+  "launch": 1,
+  "r_mib": 64,
+  "lines": 524288.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 524912.0,
+  "TCC_REQ_sum": 530224.0
+ },
+ {
+  "name": "64 MiB, two passes in one launch, re-read on another XCD",
+  "launch": 1,
+  "r_mib": 64,
+  "lines": 524288.0,
+  "TCC_HIT_sum": 5304.0,
+  "TCC_MISS_sum": 1049208.0,
+  "TCC_REQ_sum": 1054512.0
+ },
+ {
+  "name": "64 MiB, two launches, second one chunk over",
+  "launch": 1,
+  "r_mib": 64,
+  "lines": 524288.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 524912.0,
+  "TCC_REQ_sum": 530224.0
+ },
+ {
+  "name": "64 MiB, two launches, second one chunk over",
+  "launch": 2,
+  "r_mib": 64,
+  "lines": 524288.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 524912.0,
+  "TCC_REQ_sum": 530224.0
+ },
+ {
+  "name": "8 MiB, two passes in one launch, re-read on another XCD",
+  "launch": 1,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 131696.0,
+  "TCC_REQ_sum": 137008.0
+ },
+ {
+  "name": "8 MiB, two passes in one launch, re-read on the same XCD",
+  "launch": 1,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 70848.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 137008.0
+ },
+ {
+  "name": "8 MiB, two launches, second one chunk over",
+  "launch": 1,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 71472.0
+ },
+ {
+  "name": "8 MiB, two launches, second one chunk over",
+  "launch": 2,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 71472.0
+ },
+ {
+  "name": "8 MiB, two launches, second eight chunks over",
+  "launch": 1,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 71472.0
+ },
+ {
+  "name": "8 MiB, two launches, second eight chunks over",
+  "launch": 2,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 71472.0
+ },
+ {
+  "name": "8 MiB, two launches, second not shifted",
+  "launch": 1,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 71472.0
+ },
+ {
+  "name": "8 MiB, two launches, second not shifted",
+  "launch": 2,
+  "r_mib": 8,
+  "lines": 65536.0,
+  "TCC_HIT_sum": 5312.0,
+  "TCC_MISS_sum": 66160.0,
+  "TCC_REQ_sum": 71472.0
+ }
+]

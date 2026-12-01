@@ -1,0 +1,25 @@
+GPU: 0
+    PROCESS_INFO: No running processes detected
+
+GPU: 1
+    PROCESS_INFO: No running processes detected
+
+GPU: 2
+    PROCESS_INFO: No running processes detected
+
+GPU: 3
+    PROCESS_INFO: No running processes detected
+
+GPU: 4
+    PROCESS_INFO: No running processes detected
+
+GPU: 5
+    PROCESS_INFO: No running processes detected
+
+GPU: 6
+    PROCESS_INFO: No running processes detected
+
+GPU: 7
+    PROCESS_INFO: No running processes detected
+
+

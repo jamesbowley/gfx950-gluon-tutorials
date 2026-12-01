@@ -1,0 +1,148 @@
+{
+ "tag": "gemm_pb_bf5_p0",
+ "kernel": "gemm_pb",
+ "proc": 0,
+ "scale": 1.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/ringsize",
+ "bdf": "0000:f5:00.0",
+ "rings": [
+  {
+   "size": 8,
+   "ring": 0,
+   "n": 24,
+   "first_ptr": 139511323426816
+  },
+  {
+   "size": 8,
+   "ring": 1,
+   "n": 24,
+   "first_ptr": 139508590837760
+  },
+  {
+   "size": 8,
+   "ring": 2,
+   "n": 24,
+   "first_ptr": 139507204620288
+  },
+  {
+   "size": 8,
+   "ring": 3,
+   "n": 24,
+   "first_ptr": 139505818402816
+  },
+  {
+   "size": 16,
+   "ring": 0,
+   "n": 32,
+   "first_ptr": 139504432185344
+  },
+  {
+   "size": 16,
+   "ring": 1,
+   "n": 32,
+   "first_ptr": 139501653458944
+  },
+  {
+   "size": 16,
+   "ring": 2,
+   "n": 32,
+   "first_ptr": 139498874732544
+  },
+  {
+   "size": 16,
+   "ring": 3,
+   "n": 32,
+   "first_ptr": 139496096006144
+  },
+  {
+   "size": 32,
+   "ring": 0,
+   "n": 32,
+   "first_ptr": 139493317279744
+  },
+  {
+   "size": 32,
+   "ring": 1,
+   "n": 32,
+   "first_ptr": 139487753535488
+  },
+  {
+   "size": 32,
+   "ring": 2,
+   "n": 32,
+   "first_ptr": 139482189791232
+  },
+  {
+   "size": 32,
+   "ring": 3,
+   "n": 32,
+   "first_ptr": 139476626046976
+  },
+  {
+   "size": 64,
+   "ring": 0,
+   "n": 64,
+   "first_ptr": 139471062302720
+  },
+  {
+   "size": 64,
+   "ring": 1,
+   "n": 64,
+   "first_ptr": 139459928522752
+  },
+  {
+   "size": 64,
+   "ring": 2,
+   "n": 64,
+   "first_ptr": 139448794742784
+  },
+  {
+   "size": 64,
+   "ring": 3,
+   "n": 64,
+   "first_ptr": 139437660962816
+  }
+ ],
+ "order": [
+  14,
+  7,
+  6,
+  10,
+  9,
+  1,
+  4,
+  0,
+  15,
+  3,
+  13,
+  2,
+  8,
+  11,
+  12,
+  5,
+  3,
+  12,
+  9,
+  6,
+  15,
+  7,
+  1,
+  4,
+  0,
+  2,
+  10,
+  8,
+  14,
+  13,
+  11,
+  5
+ ],
+ "replays": 63923,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:f5:00.0"
+ }
+}

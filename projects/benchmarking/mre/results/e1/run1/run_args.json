@@ -1,0 +1,14 @@
+{
+ "out": "results/e1/run1",
+ "kernels": "read,skinny,square",
+ "sizes_read": "1,16,256,1024",
+ "sizes_skinny": "256,1024,4096,16384",
+ "sizes_square": "512,2048,8192",
+ "sizes_empty": "1",
+ "configs": "D",
+ "blocks": "off,on",
+ "reps": 3,
+ "n": 1000,
+ "idle_before": 2.0,
+ "seed": 0
+}

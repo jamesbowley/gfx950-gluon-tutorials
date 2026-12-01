@@ -5,6 +5,8 @@ mre/results/**/*.jsonl
 mre/results/**/*.pftrace
 mre/results/**/*.log
 mre/results/**/traces/
+mres/results/**/*.npz
+mres/results/**/cache/
 llm_power/results/**/*.npz
 llm_power/results/**/*.csv
 llm_power/results/**/*.log

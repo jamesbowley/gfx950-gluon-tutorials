@@ -1,0 +1,8 @@
+{
+ "out": "results/s1/run1",
+ "points": "empty:1,null:read,null:skinny,null:square,nullw:skinny,read_st:1,read_st:16,read_st:1024,read:1,read:16,read:256,read:1024,skinny:256,skinny:1024,skinny:4096,skinny:16384",
+ "n": 1000,
+ "replays": 10,
+ "reps": 3,
+ "seed": 0
+}

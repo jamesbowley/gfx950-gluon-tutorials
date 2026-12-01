@@ -154,6 +154,7 @@ def trace_stats(durs, period):
     pos = [float(np.median(durs[i::period])) for i in range(period)] if len(durs) >= period else []
     return dict(trace_us=float(np.median(durs)), trace_us_p10=float(np.percentile(durs, 10)),
                 trace_us_p90=float(np.percentile(durs, 90)), trace_pos_us=pos,
+                trace_stalls=int((durs > np.median(durs) + 300.0).sum()),
                 trace_pos_spread=(max(pos) - min(pos)) / float(np.median(durs)) if pos else None)
 
 

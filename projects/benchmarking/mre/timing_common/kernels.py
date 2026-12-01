@@ -40,11 +40,13 @@ def read_kernel(x_ptr, out_ptr, n_elem, BLOCK: tl.constexpr, NPROG: tl.constexpr
     tl.store(out_ptr + pid, tl.sum(acc, axis=0))
 
 
-def make_read(nbytes, programs_per_cu=4, block=4096, device="cuda"):
+def make_read(nbytes, programs_per_cu=4, block=4096, device="cuda", x=None):
+    """x: a float32 tensor of the right size to read instead of a fresh allocation."""
     n_elem = nbytes // 4
     n_elem -= n_elem % block
     nprog = NUM_CUS * programs_per_cu
-    x = torch.randn(n_elem, device=device, dtype=torch.float32)
+    if x is None:
+        x = torch.randn(n_elem, device=device, dtype=torch.float32)
     out = torch.empty(nprog, device=device, dtype=torch.float32)
 
     def launch():
@@ -223,11 +225,12 @@ def make_null(twin, write=False, device="cuda"):
 # ---------------------------------------------------------------------------------------
 # skinny GEMM: AITER's gfx950 Gluon compute-bound a16w16 kernel (a port of tutorial v9)
 # ---------------------------------------------------------------------------------------
-def _load_aiter_gemm(hinted=False):
+def _load_aiter_gemm(hinted=False, split_b=False):
     """Load the AITER kernel file by path. aiter is not installed as a package here, and the
     only aiter import the file needs (the tile config lookup) is unused when a tile is given.
-    hinted: the copy with LOAD_CACHE / STORE_CACHE parameters (timing_common.hinted)."""
-    name = "e1_aiter_gemm_a16w16" + ("_hinted" if hinted else "")
+    hinted: the copy with LOAD_CACHE / STORE_CACHE parameters (timing_common.hinted); split_b:
+    with LOAD_CACHE_B for the loads of B as well."""
+    name = "e1_aiter_gemm_a16w16" + ("_hinted" if hinted else "") + ("_b" if split_b else "")
     if name in sys.modules:
         return sys.modules[name]
     stub_names = ["aiter", "aiter.ops", "aiter.ops.triton", "aiter.ops.triton.utils",
@@ -244,7 +247,8 @@ def _load_aiter_gemm(hinted=False):
     path = AITER_GEMM
     if hinted:
         from timing_common import hinted as h
-        path = h.generate(AITER_GEMM, "_gemm_a16w16_compute_bound_kernel", "gemm_a16w16_hinted.py")
+        path = h.generate(AITER_GEMM, "_gemm_a16w16_compute_bound_kernel",
+                          "gemm_a16w16_hinted_b.py" if split_b else "gemm_a16w16_hinted.py", split_b=split_b)
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
@@ -253,31 +257,38 @@ def _load_aiter_gemm(hinted=False):
 
 
 def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.float16, hints=None, pad=0,
-                x=None, w=None):
-    """hints: (load, store) cache modifiers; None runs the original kernel. pad: extra elements per
+                x=None, w=None, group_size_m=None, schedule=None, y=None):
+    """hints: (load, store) cache modifiers, or (load A, load B, store); None runs the original
+    kernel. pad: extra elements per
     row of x and w (leading dimension K + pad), e.g. 128 so the row stride is not a multiple of
     512 bytes (the L2 channel hotspotting of the MI300/MI350 workload optimization guide).
-    x, w: (M, K) and (N, K) views to use instead of fresh allocations (pad is then ignored)."""
-    g = _load_aiter_gemm(hinted=hints is not None)
+    x, w: (M, K) and (N, K) views to use instead of fresh allocations (pad is then ignored);
+    y: an (M, N) output to write instead of a fresh allocation.
+    group_size_m, schedule: GROUP_SIZE_M and schedule_hint ("" for none) instead of AITER's."""
+    g = _load_aiter_gemm(hinted=hints is not None, split_b=hints is not None and len(hints) == 3)
     bm, bn = tile
     if x is None:
         x = torch.randn((M, K + pad), device=device, dtype=dtype)[:, :K]
     if w is None:
         w = torch.randn((N, K + pad), device=device, dtype=dtype)[:, :K]
-    y = torch.empty((M, N), device=device, dtype=dtype)
+    if y is None:
+        y = torch.empty((M, N), device=device, dtype=dtype)
     reason = g.unsupported_reason(M, N, K, x, w, tile=tile)
     assert reason is None, reason
     b = w.T
     grid_mn = triton.cdiv(M, bm) * triton.cdiv(N, bn)
     kern = g._gemm_a16w16_compute_bound_kernel
-    hint = g.schedule_hint()
+    hint = g.schedule_hint() if schedule is None else schedule
+    gsm = g.GROUP_SIZE_M if group_size_m is None else group_size_m
     args = (x, b, y, None, M, N, K, x.stride(0), x.stride(1), b.stride(0), b.stride(1),
             y.stride(0), y.stride(1))
     kw = dict(BLOCK_M=bm, BLOCK_N=bn, BLOCK_K=g.BLOCK_K, GRID_MN=grid_mn, NUM_XCDS=g.NUM_XCDS,
-              GROUP_SIZE_M=g.GROUP_SIZE_M, ADD_BIAS=False, EVEN_M=M % bm == 0,
+              GROUP_SIZE_M=gsm, ADD_BIAS=False, EVEN_M=M % bm == 0,
               EVEN_N=N % bn == 0, EVEN_K=K % (2 * g.BLOCK_K) == 0, num_warps=g.NUM_WARPS,
               schedule_hint=hint)
-    if hints is not None:
+    if hints is not None and len(hints) == 3:
+        kw.update(LOAD_CACHE=hints[0], LOAD_CACHE_B=hints[1], STORE_CACHE=hints[2])
+    elif hints is not None:
         kw.update(LOAD_CACHE=hints[0], STORE_CACHE=hints[1])
 
     def launch():

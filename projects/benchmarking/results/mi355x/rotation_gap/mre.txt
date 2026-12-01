@@ -1,0 +1,16 @@
+Fraction of the reused data read from HBM, against the gap (MiB) between two uses of A
+                             256     288     360     464     504     512     576
+A x1, streaming filler     0.002   0.978   1.002   1.002   1.002   1.001   1.002
+A x2, streaming filler     0.003   0.003   0.186   0.315   0.972   1.003   1.003
+A x1, filler x1            0.002   0.997   1.002   1.002   1.002   1.002   1.002
+A x2, filler x1            0.002   0.780   0.847   0.907   0.986   1.002   1.002
+A x1, .cg load filler      0.002   0.002   0.002   0.002   0.002   0.002   0.002
+A x1, .cs store filler     0.004   0.004   0.005   0.007   0.008   0.008   0.010
+
+With default loads and stores, data was still cached at a gap of 504 MiB, and gone in every case from 512 MiB.
+Non-temporal filler (.cg, .cs) doesn't push A out: count only bytes that install in the cache.
+Rotation: N sets of D cache-installing bytes give a shortest gap of (N - 1) x D, so use the smallest N >= 2 with (N - 1) x D >= 512 MiB.
+
+real	1m0.576s
+user	5m29.381s
+sys	0m32.920s

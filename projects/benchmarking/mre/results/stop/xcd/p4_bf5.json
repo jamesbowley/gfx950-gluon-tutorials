@@ -1,0 +1,192 @@
+{
+ "tag": "p4_bf5",
+ "with_gemm": false,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/xcd",
+ "bdf": "0000:f5:00.0",
+ "probes": [
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 1,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 7,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 1024,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, stream",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, graph",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, graph",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ ]
+}

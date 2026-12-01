@@ -1,0 +1,268 @@
+{
+ "tag": "read1g",
+ "kernel": "read1g",
+ "windows": [
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4184.636636942375,
+   "us": 174.35985987259895
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4181.607030019039,
+   "us": 174.2336262507933
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4181.151061498818,
+   "us": 174.21462756245077
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4182.707592218864,
+   "us": 174.27948300911933
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4185.374596539666,
+   "us": 174.39060818915274
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4179.892660189075,
+   "us": 174.16219417454482
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4180.007549894958,
+   "us": 174.16698124562325
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4182.682069409795,
+   "us": 174.27841955874146
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4183.608808437315,
+   "us": 174.31703368488814
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4179.308210100447,
+   "us": 174.1378420875186
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4178.53065298385,
+   "us": 174.10544387432708
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4185.0253153247995,
+   "us": 174.37605480519997
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4187.0123979424225,
+   "us": 174.45884991426763
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4180.75099913012,
+   "us": 174.19795829708838
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4179.920869715073,
+   "us": 174.1633695714614
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4184.153077983055,
+   "us": 174.33971158262727
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4184.140644153627,
+   "us": 174.33919350640113
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4178.803772485557,
+   "us": 174.11682385356485
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4179.715196625525,
+   "us": 174.1547998593969
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4181.64500669271,
+   "us": 174.23520861219626
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4182.874447157403,
+   "us": 174.28643529822511
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4177.55126953125,
+   "us": 174.06463623046875
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4178.82531430541,
+   "us": 174.11772142939208
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4183.436449836282,
+   "us": 174.30985207651176
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4184.6063898391085,
+   "us": 174.3585995766295
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4180.540197035845,
+   "us": 174.18917487649355
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4179.722890132615,
+   "us": 174.1551204221923
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4183.803694588797,
+   "us": 174.3251539411999
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4183.640696421391,
+   "us": 174.31836235089128
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4180.756128134848,
+   "us": 174.19817200561866
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4181.015912224265,
+   "us": 174.2089963426777
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4186.92644503938,
+   "us": 174.4552685433075
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4185.141387105989,
+   "us": 174.38089112941626
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4178.376526391807,
+   "us": 174.09902193299195
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4183.16445230436,
+   "us": 174.29851884601496
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4185.369445496247,
+   "us": 174.3903935623436
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4186.207106133469,
+   "us": 174.42529608889456
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4177.696420365021,
+   "us": 174.07068418187586
+  },
+  {
+   "on": false,
+   "replays": 238,
+   "us_per_replay": 4178.999444015888,
+   "us": 174.1249768339953
+  },
+  {
+   "on": true,
+   "replays": 238,
+   "us_per_replay": 4181.84758034073,
+   "us": 174.24364918086374
+  }
+ ],
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/event_ab",
+ "bdf": "0000:f5:00.0",
+ "info": {
+  "kernel": "read",
+  "name": "read_kernel",
+  "bytes": 1073741824,
+  "flops": 0,
+  "size": "1024MiB",
+  "kernel_name": "read1g",
+  "label": "1 GiB read",
+  "sets": 8,
+  "set_bytes": 1073741824
+ },
+ "n": 24,
+ "replays": 9520,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:f5:00.0"
+ }
+}

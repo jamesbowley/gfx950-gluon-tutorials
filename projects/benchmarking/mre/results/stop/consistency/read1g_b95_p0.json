@@ -1,0 +1,34 @@
+{
+ "tag": "read1g_b95_p0",
+ "kernel": "read1g",
+ "proc": 0,
+ "scale": 1.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/consistency",
+ "bdf": "0000:95:00.0",
+ "info": {
+  "kernel": "read",
+  "name": "read_kernel",
+  "bytes": 1073741824,
+  "flops": 0,
+  "size": "1024MiB",
+  "kernel_name": "read1g",
+  "label": "1 GiB read",
+  "sets": 8,
+  "set_bytes": 1073741824,
+  "sets_rule": "max(8, ceil(512 MiB / D) + 1)",
+  "flush_bytes": 536870912
+ },
+ "n": [
+  24,
+  24
+ ],
+ "replays": 21593,
+ "us": 173.66717381465503,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:95:00.0"
+ }
+}

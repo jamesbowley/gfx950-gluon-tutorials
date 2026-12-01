@@ -9,16 +9,425 @@ timing method is the one from
 
 Let D be the bytes of one set (inputs and outputs) and L = 256 MiB, the Infinity Cache, which is
 the last cache level. The published rule is a total footprint of at least 2L (CUTLASS; AMD's
-`hipblaslt-bench --rotating 512` uses the same 512 MB). How the data is reused gives two bounds:
+`hipblaslt-bench --rotating 512` uses the same 512 MB). If the Infinity Cache were a 256 MiB LRU
+cache, the way the data is reused would give two bounds:
 
 - **Any access order:** the last line touched in one visit to a set can be the first touched in
   the next. Only the other N-1 sets pass through the cache in between, so N = ceil(L/D) + 1.
 - **An order that repeats exactly:** every line's reuse distance is the whole footprint, so
   N = floor(L/D) + 1 is enough, and one set once D > L.
 
-For D < L the 2L rule asks for more sets than either bound.
+For D < L the 2L rule asks for more sets than either bound. Real kernels mostly followed the
+any-order bound, but a few needed one set more. This page first tests the LRU model behind both
+bounds directly with a probe experiment, which gives the gap the cache needs. It then checks that
+gap against the read and GEMM sweeps.
 
-## The experiment
+**In short:**
+- **Nothing survives 512 MiB of cached traffic between two uses of a line.** Only default loads
+  and stores count; `.cg` and `.cs` loads and `.cs` stores put nothing in the cache. How to turn
+  this into a rotating buffer for timing (copies per tensor, how many to average allocation) waits
+  for a settled way to measure steady state ([stopping_method.md](stopping_method.md)): until then,
+  a timing difference between two rings can come from when and where they were timed.
+- **The Infinity Cache is not a 256 MiB LRU cache.** In the probe experiment, data
+  survives up to 256 MiB of other traffic between two uses, as LRU predicts. Between 256 and
+  384 MiB part of it still survives. Data that has been re-read survives longer: up to about
+  512 MiB, and that also happens inside a plain rotation when a set mixes a small re-read tensor
+  with tensors used once. Nothing survived a 512 MiB gap.
+- **We don't know how the cache does it.** The measurements fit a replacement policy that
+  protects data which has hit (static RRIP is the closest of nine policies simulated), but that
+  is a hypothesis. The 512 MiB rests only on the longest gap measured.
+- **A GEMM needs the full 512 MiB too.** Skinny K = 256 (40 MiB per set) reads 0.93 to 0.999 of
+  its bytes from HBM at 8 to 10 sets (gaps of 280 to 360 MiB), depending on what ran before. Only
+  from 14 sets (a 520 MiB gap) does it read 1.000 in every repeat.
+- **Non-temporal accesses don't count.** A `.cg` load doesn't install the line, so it pushes
+  nothing out of the cache. Counted as if they did, they leave the rest cached:
+  - `skinny64_nt`'s 8 whole sets of 1,033 MiB leave its small tensors partly cached (0.998);
+  - a ring of 64 MiB `.cg` reads keeps about 3% of its data in L2 at 9 sets (0.969).
+- **Each allocation runs at its own speed.** Separately allocated sets of a cold ring (HBM/D 1.000)
+  differ by up to 1.7% in one process, the same in two passes (correlation +0.96), and in a
+  different order in a new process.
+- **GEMMs are the better test.** If the cache protects re-read data, a GEMM exercises it: it
+  re-reads the same tiles from workgroups on other XCDs, by an amount that depends on its sizes,
+  tiles and order, and writes its output once. A plain read touches every line alike.
+- **The cache remembers.** Between 256 and 384 MiB, how much survives depends on what ran just
+  before.
+- **Written data takes cache space like read data. `.cs` stores take none.**
+
+## Four small experiments
+
+Each experiment is one process on one idle GPU and takes 8 to 30 s. Run them from `mre/`
+with `HIP_VISIBLE_DEVICES=<gpu>`; results go to `mre/results/mi355x/mre/`. They were run on
+30 Nov 2026 with the node's 10 s monitoring poll switched off. Over 25 s, an L2 probe (`l2probe.hip`)
+saw no clear while the GPUs were idle.
+
+Any process that opens the GPU still empties L2 on every busy GPU when it starts and when it
+exits, even on GPUs it never uses. So run one experiment at a time on the node. `timing_common/mre.py`
+flags any replay that ran a stall longer than the rest.
+
+**1. The gap needed** (`python cache_survival.py --r-mib 64 --sets 2 --reuse 1,2 --gaps 256,320,448,512`,
+26 s). The probe is 64 MiB in two sets, against filler that is never reused. It is read once, or
+twice with the second read from another XCD.
+
+| gap (MiB) | 256 | 320 | 448 | 512 |
+|---|---|---|---|---|
+| read once: fraction missed | 0.002 | 0.004 | 1.002 | 1.002 |
+| read twice: fraction missed | 0.002 | 0.002 | 0.948 | 1.002 |
+
+An LRU cache would have lost everything at 320 MiB. Data read once is still there, and data read
+twice is still 5% cached at 448 MiB. Nothing is left at 512.
+
+**2. The gap on a GEMM** (`python rot_gemm.py --kernel skinny --k 256 --sets 6,7,8,9,10,14,24 --repeats 2`,
+30 s). This is AITER's skinny GEMM at M = 64, N = 65536, K = 256, with D = 40 MiB. The shortest gap
+is (N - 1) x 40 MiB, so 14 sets is the first count past 512 MiB. Each repeat visits the set counts
+in a different order.
+
+| sets | 1 | 6 | 7 | 8 | 9 | 10 | 14 | 18 | 24 |
+|---|---|---|---|---|---|---|---|---|---|
+| HBM / D, repeats | 0.117 | 0.125 | 0.65, 0.80 | 0.93 to 0.999 | 0.98, 0.999 | 0.994 to 1.000 | 1.000 | 1.000 | 1.000 |
+| us | 7.0 | 8.3 | 8.9 to 9.3 | 10.15 to 10.40 | 10.25 | 10.27 to 10.30 | 10.27 to 10.41 | 10.37 | 10.32 to 10.37 |
+
+(Two processes, two repeats each.)
+
+- **14 sets, the first past a 512 MiB gap, is the first count cold in every repeat.** Between 8
+  and 10 sets the result depends on what ran just before: 8 sets read 0.999 in one repeat and
+  0.934 in the next.
+- **Hot, it is 32% faster** (7.0 against 10.3 us). The smaller time differences between cold rings
+  are not interpreted here.
+
+**3. Allocation** (`python mre_alloc.py`, 8 s). The GEMM is AITER 128x128 at 4096 x 4096 x 7168,
+with 144 MiB per set. There are 16 sets, each tensor its own allocation, and the ring is cold
+(HBM/D 1.000). Each set's median time is taken over 64 laps, in two passes, under the kernel trace.
+
+| | process 1 | process 2 |
+|---|---|---|
+| spread between sets (slowest - fastest) | 1.65% | 1.34% |
+| SD between sets | 0.41% | 0.38% |
+| pass-to-pass difference of one set (SD) | 0.08% | 0.09% |
+| correlation of the two passes | +0.96 | +0.95 |
+| error of an 8-set ring's mean (95th percentile) | 0.21% | 0.19% |
+
+- **Each set keeps its speed within a process, and the order changes in a new one.** The set-by-set
+  correlation between the two processes is -0.15. Their 16-set means agree within 0.03%.
+- **It is not cache state.** The ring is cold, and sets larger than the 256 MiB cache show the
+  same spread (`per_set_large`).
+
+**4. Non-temporal loads don't push data out** (`python mre_nt.py`, 27 s). A 16 MiB tensor S with
+default loads rotates over N copies. After each read of S comes a read of one 512 MiB tensor B,
+with default or `.cg` loads. The table gives the fraction of S read from HBM.
+
+| B's loads | N = 2 | 8 | 17 | 33 |
+|---|---|---|---|---|
+| default | 1.008 | 1.008 | 1.008 | 1.007 |
+| `.cg` | 0.003 | 0.003 | 0.993 | 1.003 |
+| no B | 0.004 | 0.004 | 0.873 | 1.004 |
+
+With default loads, B flushes S even at N = 2. With `.cg`, S behaves as if B weren't there: it is
+cached until (N - 1) x 16 MiB reaches 512 MiB. A set of S and B is 528 MiB, so counting B as if it
+flushed the cache gives 2 sets and leaves S fully cached.
+
+## The Infinity Cache is not a 256 MiB LRU
+
+### The experiment: set the gap directly
+
+Call the **gap** the distinct data that passes through the cache between two uses of a line. LRU
+predicts a step: below 256 MiB the line is still cached, above it the line is gone. Rotation
+relies on that step. `mre/cache_survival.py` measures what fraction survives at a chosen gap.
+
+![The experiment](mre/results/mi355x/survival/fig1_method.png)
+
+- **Two kernels alternate.** A probe kernel reads one of N probe sets of R MiB in turn, first
+  chunk to last. A filler kernel after each streams W MiB that is never reused: window j mod 32
+  of a ring of 32 W, so a filler line comes back only after more than 2 GiB.
+- **The gap is the same for every probe line.** Between two uses of a line the cache sees the
+  rest of its set, one filler, the other N - 1 sets with their fillers, and the start of its set
+  again. That is N x (R + W), whatever the line's position. The kernels of a stream run in order,
+  so the sequence is exact. W is the dial.
+- **Measurement.** HBM bytes per probe and filler pair in steady state, from the firmware counter:
+  a graph of 384 dispatches for every point, 0.5 s warm-up, 1 s measured.
+- **What's subtracted.** Filler lines always miss, so the filler costs a known amount. Each process
+  measures it with filler-only points: 1.000 HBM bytes per filler byte, plus 0.06 MiB. It also
+  measures a floor of 0.063 MiB per dispatch with a probe that fits. Then
+  probe miss fraction = (HBM per pair - filler - floor) / R. It runs from 0 (all cached) to 1.
+- **Variants.**
+  - Filler as reads, default stores or `.cs` stores.
+  - The probe read 1, 2 or 3 times per dispatch. Later passes are shifted by one chunk, so each
+    line is re-read by the next workgroup, on another XCD. The re-read misses L2 and goes to the
+    Infinity Cache (checked below).
+  - R = 16 to 128 MiB and N = 2 to 4.
+- **Placement.** Each process allocates afresh and runs its points in its own shuffled order.
+  The headline curve uses 7 processes on two GPUs, the others 3 processes each
+  (`mre/survival_jobs.py`, `mre/results/mi355x/survival/`).
+
+### The survival curve
+
+![Survival curve](mre/results/mi355x/survival/fig2_survival.png)
+
+| gap (MiB) | 256 | 272 | 288 | 320 | 336 | 352 | 384 | 400 | 448 | 512 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| read once (7 processes) | 0.000 | 0.07-0.32 | 0.00-0.97 | 0.15-1.00 | 0.83-1.00 | 0.79-1.00 | 1.000 | 1.000 | 1.000 | 1.00 |
+| read twice | 0.000 | 0.01 | 0.000 | 0.000 | 0.739 | 0.860 | 1.000 | 0.818 | 0.946 | 1.00 |
+| read three times | 0.000 | 0.001 | 0.000 | 0.002 | 0.647 | 0.813 | 1.000 | 0.782 | 0.872 | 1.00 |
+| `.cs` store filler, read once | 0.000 | 0.000 | 0.000 | 0.001 | - | 0.000 | 0.000 | - | 0.000 | 0.00 |
+
+(Miss fraction of a 64 MiB probe, N = 2. Read filler unless stated; ranges are over processes.)
+
+- **Up to a 256 MiB gap nothing is lost,** in every configuration, as LRU predicts. That rules
+  out random replacement. Every filler miss would then evict a random line, and the simulation
+  of it loses half the probe at 240 MiB.
+- **Data read once is fully gone only from 384 MiB, whatever the history.** Between 256 and
+  384 MiB it partly survives, and processes disagree: from 0.00 to 0.97 at 288 MiB. The next
+  section shows why.
+- **Data read twice survives a longer gap.** It is fully cached up to 320 MiB. Then it follows a
+  sawtooth: cold at 384 and 512 MiB, but partly cached again at 392 to 448 MiB. It is cold for
+  good only from 512 MiB. Unlike data read once, it is reproducible: 7 processes on two GPUs
+  agree to the third decimal (0.859 to 0.861 at 352 MiB).
+- **A third read adds little.** It is slightly more cached than two reads (0.81 against 0.86 at
+  352 MiB), with the same edges. The protection saturates after one hit.
+- **Writes count like reads.** Write filler with default stores goes cold at the same gaps as
+  read filler, so a GEMM's output C takes its full size in the cache.
+- **`.cs` stores take no Infinity Cache space.** With `.cs` write filler the probe stays cached
+  (0.001 or less) at every gap up to 640 MiB.
+
+### It remembers: hysteresis
+
+The once-read scatter comes from history. `cache_survival.py --prime 128,640` measures each gap
+right after 0.5 s at a gap that fits (128 MiB) or one that doesn't (640 MiB), in the same
+process. The target point then gets its own 0.5 s warm-up and 1 s measurement.
+
+![Hysteresis](mre/results/mi355x/survival/fig2b_hysteresis.png)
+
+| gap (MiB) | 272 | 280 | 288 | 304 | 320 | 336 | 352 |
+|---|---|---|---|---|---|---|---|
+| read once, after a hot state | 0.07 | 0.36 | 0.35 | 0.54 | 0.73 | 0.87 | 0.91 |
+| read once, after a cold state | 0.30 | 0.54 | 0.97 | 1.00 | 1.00 | 1.00 | 1.00 |
+| read twice, after either | - | - | - | - | 0.00 | 0.74 | 0.86 |
+
+(3 processes each; the cold-primed and twice-read values agree within 0.01.)
+
+- **The state persists through 1.5 s and thousands of visits.** After a hot state, data read
+  once keeps getting hit, so it stays protected and partly survives gaps up to 350 MiB and more.
+  After a cold state it keeps missing, gets no protection, and is gone from about 300 MiB.
+- **Data read twice has no memory.** Its second read hits in every visit, so every line is
+  re-protected whatever happened before.
+- **For benchmarking this means a rotation in the zone gives a result that depends on what ran
+  before it.** That is the process-to-process and run-to-run scatter seen in the GEMM sweeps
+  below. A rotation sized past the zone doesn't have the problem.
+
+### What replacement policy could do this (a hypothesis)
+
+The 512 MiB doesn't depend on this section: it is only the longest gap measured. But a policy that
+fits says which kernels are likely to need the margin. Replacement policies that keep data which
+has been hit ahead of data streamed through once are usually called scan-resistant; RRIP is the
+best-known family. `mre/policy_sim.py` simulates nine policies on a scaled-down 256 MiB set-associative cache. For
+each policy it sweeps the associativity, the set index (linear or hashed) and the policy's own
+parameters. Each one is fed the exact access sequence of every measured point (245 points: all
+probe sizes, set counts, read counts and the hysteresis pairs). It is scored by the distance from
+each measurement to the band between a cold-start and a hot-start simulation.
+
+| policy (best configuration) | RMS error | worst error |
+|---|---|---|
+| static RRIP, hit promotes to 0: 8-way, hashed, 2-bit, insert at RRPV 1 | 0.153 | 0.56 |
+| static RRIP, hit decrements by 1 (frequency): 4-way, 2-bit, insert at RRPV 1 | 0.194 | 0.54 |
+| LRU or tree pseudo-LRU (4-way) | 0.230 | 1.00 |
+| random replacement | 0.324 | 0.66 |
+| dynamic RRIP (set dueling SRRIP/BRRIP) | 0.399 | 0.77 |
+| dynamic insertion (set dueling LRU/BIP) | 0.483 | 0.93 |
+| bimodal RRIP | 0.515 | 0.89 |
+| bimodal insertion (BIP) | 0.600 | 0.99 |
+
+![Model](mre/results/mi355x/survival/fig2c_model.png)
+
+**How static RRIP produces each observation.** Every line carries a 2-bit re-reference
+prediction value (RRPV, 0 to 3). New lines go in at 1, and a hit sets the line to 0. The victim is
+a line at 3; if there is none, every line in the set ages by one first.
+- **Up to 256 MiB:** nothing has to be evicted.
+- **Re-read data is protected:** a line that hit needs three agings to be evicted, a line
+  inserted fresh only two. So re-read probe data outlasts filler that never hits.
+- **The protection is bounded:** the 3-to-2 ratio of agings is why twice-read data goes cold
+  near 384 MiB rather than never.
+- **A third read adds nothing:** a single hit already sets RRPV to 0.
+- **Hysteresis:** once-read data is protected only if its previous visit hit, so it is bistable.
+- **The sawtooth:** with a linear set index it comes from how the filler windows land on sets.
+
+**What the model misses.** No single set-index function gets every edge. The hashed index
+(best overall) has twice-read data going cold too early and gradually. The linear index (RMS
+0.167) gets the sharp onset at 320 MiB and the sawtooth, but makes data read once fall off too
+sharply. The real index function presumably lies between the two. The measured third read is
+slightly better protected than the model's.
+
+**The model predicts the read rings.** The plain rings below reuse every line alike, so no data is
+protected relative to other data. Against all ring points, the fitted policy's mean error in HBM/D
+is 0.021, LRU's 0.016, random's 0.10 and dynamic RRIP's 0.22. Only the probe experiments separate
+RRIP from LRU, and there LRU fails.
+
+The oracle (AMD's internal design-docs wiki) has no description of the Infinity Cache's policy;
+it lists only "128 slices x 2 MB". So "static RRIP" is the policy these measurements are
+consistent with, not a documented fact. The model also underestimates how long a small re-read
+part survives (section "Inside a rotation"), which is one more reason the 512 MiB doesn't rest on it.
+
+### Checks
+
+- **The re-read misses L2.** Under `rocprofv3 --pmc` (`cache_survival.py --pmc-check`), each line
+  re-read by the next workgroup (another XCD) costs 2.00 L2 misses per line, for both the 64 and
+  the 8 MiB probe. A positive control, re-read by workgroup + 8 (the same XCD, 8 MiB), costs 1.01
+  misses: the second pass hits L2. So workgroups do go round-robin over the XCDs, and the counters
+  do see L2 hits.
+
+| case | lines | TCC_HIT | TCC_MISS | misses per line |
+|---|---|---|---|---|
+| 64 MiB, read once | 524,288 | 5,312 | 524,912 | 1.00 |
+| 64 MiB, read twice, re-read on another XCD | 524,288 | 5,304 | 1,049,208 | 2.00 |
+| 8 MiB, read twice, re-read on another XCD | 65,536 | 5,312 | 131,696 | 2.01 |
+| 8 MiB, read twice, re-read on the same XCD | 65,536 | 70,848 | 66,160 | 1.01 |
+
+- **Probe size and set count change the path through the zone, not its edges.** Every once-read
+  configuration (R = 16, 32, 64, 128 MiB at N = 2; R = 64 MiB at N = 3, 4) is cached to 256 to
+  264 MiB and cold by 384 MiB.
+- **One kernel or two.** The pilot put probe and filler in one kernel (`mre/rot_wpressure.py`). It
+  gives the same edges: cached to 256 MiB, cold by 352 MiB. In between the values differ (0.35
+  against 0.59 at 288 MiB), as two orderings of the same traffic can under hysteresis.
+
+![Probe size and set count](mre/results/mi355x/survival/fig3_collapse.png)
+
+- **It costs time.** The 64 MiB probe kernel takes 10.5 us cached and 11.4 us cold (+9%). The
+  twice- and three-times-read probes take the same time either way: their second pass, from the
+  Infinity Cache, sets their speed.
+
+![Probe kernel time](mre/results/mi355x/survival/fig6_probe_time.png)
+
+### Inside a rotation: sets whose parts are used differently
+
+The probe's filler is never reused, but a rotating buffer reuses all its data. Its shortest gap
+is (N - 1) x D, for the lines touched last on one visit and first on the next; most lines have a
+longer one, up to N x D. Two synthetic rotations show when the protection matters there.
+
+**If every set is used the same way, the protection does nothing.** A rotation of 64 MiB sets,
+each read twice, has nothing but other twice-read sets between two visits to set A. It is fully
+cached at a 256 MiB gap (4 sets: 0.001 missed) and fully cold at 320 MiB (5 sets: 1.00 missed).
+The same twice-read data against never-reused filler is still fully cached at 320 MiB (0.000
+missed). Every line in the plain rotation is protected alike, so the cache evicts the oldest,
+which is LRU's order (`mre/results/mi355x/survival/rotation_only/`).
+
+**But one set can mix tensors that are re-read with ones that aren't,** and then the re-read part
+can outlast the rest within the rotation itself. `mre/mixed_rotation.py` tests this. It rotates
+sets of D = 64 MiB made of three parts:
+- A, read 3 times (each re-read from another XCD),
+- B, read once,
+- C, written once with default stores.
+
+It runs in two kernel orders (A first, or A last), at 3 to 10 sets, in 3 processes each. Every
+line's gap is the footprint N x D.
+
+![Mixed sets](mre/results/mi355x/survival/fig7_mixed.png)
+
+| mix per set (MiB) | gap 256 (4 sets) | 320 (5) | 384 (6) | 448 (7) |
+|---|---|---|---|---|
+| A 32 + B 16 + C 16 | 0.86 | 0.000 | 0.000 | 0.000 |
+| A 16 + C 48 | 0.57 | 0.25 | 0.001 | 0.001 |
+| A 48 + B 16 | 1.00 | 0.31 | 0.003 | 0.000 |
+| B 64 only | 1.00 | 0.000 | 0.000 | 0.000 |
+| A 64 only | 1.00 | 0.000 | 0.000 | 0.000 |
+
+(Fraction of D still served from cache, mean of 3 processes, A-first order; A-last agrees within
+0.01. Below 256 MiB, mixes with C read less than 1 because writes reach HBM even when cached.)
+
+- **Mixing does keep data longer.** At a 320 MiB gap two mixes still have 25 and 31% cached, where
+  the uniform rotations are fully cold.
+- **With A at a quarter of D or more, everything is cold by 384 MiB** (within 0.3%), and within
+  0.1% by 448 MiB. Every set has its own A part, and those parts are as protected as each other.
+  So a protected line outlasts B and C, but among the other sets' A parts it still goes in order
+  of age.
+
+**When A is a small part of the set, A can stay cached until the gap is nearly 2 L.** The other
+sets' A parts then take almost no cache, so nearly everything passing through is unprotected,
+which is the probe experiment's situation. Working the policy by hand gives the bound:
+- a line that has hit needs three agings to be evicted, a fresh line two;
+- with U MiB of the cache holding unprotected lines, about U/2 MiB of new data arrives per aging;
+- so a protected line lasts 3 to 4 agings, 1.5 U to 2 U MiB, which is up to 2 L = 512 MiB when U
+  is close to L.
+
+It is measured both ways, with 2 processes each (`results/mi355x/survival/mixed_small_a/`,
+`runs_small_a/`):
+
+| gap (MiB) | 320 | 384 | 448 | 480 | 512 |
+|---|---|---|---|---|---|
+| rotation, A 4 (read 3x) + B 30 + C 30: fraction of A missed | 0.01 | 0.79 | 0.98 | - | 0.99 |
+| rotation, A 4 (read 3x) + B 60: fraction of A missed | 0.01 | 0.94 | 1.00 | - | 1.00 |
+| probe against filler, 2 sets of 8 MiB read twice: missed | 0.26 | 0.53 | 0.79 | 0.92 | 1.00 |
+| probe against filler, 2 sets of 16 MiB read twice: missed | 0.14 | 0.58 | 0.86 | 1.00 | 1.00 |
+
+(A's fraction is (HBM per visit - B - C) / A, valid where B and C are certainly cold, from 320 MiB.)
+
+- **At 320 MiB B and C are gone but A is still fully cached; at 384 MiB 6 to 21% of A is.** As a
+  share of D that is small, 1.3% at 384 MiB. But a small tensor that the kernel re-reads (scales,
+  a skinny GEMM's A, a bias) can matter more to its time than its share of the bytes.
+- **The model underestimates this.** The fitted policy puts the end at about 416 MiB for a small
+  protected part; the hardware holds on to 480 to 512 MiB. So the 512 MiB below rests on the
+  measurements and the hand bound, not on the model.
+
+### The result: a 512 MiB gap
+
+**Nothing survived 512 MiB of cached traffic between two uses.** For whole sets of D bytes that
+all go into the cache, the shortest gap is (N - 1) x D, so the first set count past 512 MiB is
+N = max(2, ceil(512 MiB / D) + 1). The table is that arithmetic, used below to read the sweeps. It
+is not yet a recipe for building a rotating buffer: that waits for the steady-state method. D here
+is only the bytes that go into the cache: with non-temporal accesses it is less than the set.
+
+| D (MiB) | 32 | 40 | 48 | 64 | 72 | 100 | 128 | 160 | 192 | 256 | 384 | >= 512 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| sets for a 512 MiB gap | 17 | 14 | 12 | 9 | 9 | 7 | 5 | 5 | 4 | 3 | 3 | 2 |
+
+- **512 MiB is the longest gap at which any data survived.** Re-read probe data against filler
+  that is never reused was cold for good from 512 MiB with 64 and 8 MiB sets (the 8 MiB probe to
+  within its 2 to 3% noise), and from 480 MiB with 16 MiB sets. A small re-read part inside a rotation was gone at 448 to 512 MiB. Data read
+  once was cold from 384 MiB whatever the history.
+- **It needs no model of the cache.** The protection of re-read data is inferred from these
+  measurements; the 512 MiB is only the longest gap measured.
+
+## Backing it up: read kernels and GEMMs
+
+The read-ring and GEMM sweeps below were made with the any-order rule in mind, before the probe
+experiment. All of them are cold at the 512 MiB rule's set count. Several are not at
+ceil(L/D) + 1, which puts the shortest gap at 256 MiB or just over, the bottom of the zone.
+
+![Real kernels at their shortest gap](mre/results/mi355x/survival/fig4_kernels.png)
+
+- **Each GEMM that needed one set more had its shortest gap inside the zone at the old rule's
+  count.** Reruns in 5 fresh processes each (`mre/results/mi355x/survival/bridge/`):
+
+| case | D (MiB) | sets: HBM/D relative to cold (range over 5 processes) | cold from | old rule | 512 MiB rule |
+|---|---|---|---|---|---|
+| AITER 256 x 128 tile, 4096 x 4096 x 8192 | 160 | 3: 0.960-0.975; 4: 1.000 | 4 | 3 | 5 |
+| square 2048 x 2048, K = 15360 | 128 | 3: 0.987-0.998; 4: 1.000 | 4 | 3 | 5 |
+| skinny K = 256 | 40 | 8: 0.981-0.988; 9: 0.980-0.987; 10: 1.000 | 10 | 8 | 14 |
+| skinny K = 512 | 72 | 4: 0.70; 5: 0.999-1.000 | 5 | 5 | 9 |
+| square 4096, K = 1024 | 48 | 6: 0.667; 7: 0.999-1.000 | 7 | 7 | 12 |
+
+  ("Old rule": ceil(L/D) + 1.) Skinny K = 512 and square K = 1024 were cold at the old rule's
+  count this time, unlike in the first sweep (5 sets of skinny K = 512 read 0.986 there). That is
+  the zone's history and placement dependence. Skinny K = 256 needs 10 sets, two more than the
+  old rule: one safety set is not enough.
+
+- **GEMMs are the better test of a rule.** If the Infinity Cache protects data that has hit, a
+  read kernel that touches every line once per visit can't show it: every line is treated alike.
+  A GEMM re-reads the same A and B tiles from different workgroups, often on other XCDs. Those
+  re-reads miss L2 and hit the Infinity Cache within the dispatch. How much they do depends on
+  the matrix sizes, the tile and the order the workgroups walk the tiles, while the output is
+  written once. That mix is the case where re-read data can outlast the rest (section "Inside a
+  rotation"). The two GEMMs that needed the most (AITER 256 x 128, skinny K = 256) are the cases
+  that broke the old rule. Not every GEMM re-reads much: the skinny GEMM's B is read once.
+
+- **The plain read rings go cold earlier.** In a ring every line is reused alike, so none is
+  protected relative to another, and the ring behaves almost like LRU. They are cold at the old
+  rule's count or one more, well inside a 512 MiB gap. The fitted policy predicts them; the
+  probe curve, which has protected data against unprotected filler, does not:
+
+![Read rings: measured against predicted](mre/results/mi355x/survival/fig5_rings.png)
+
+  Why skinny K = 256 needs 10 sets while a 40 MiB read ring is cold at 9 (0.998 to 1.000) is not
+  established.
+
+### The sweeps
 
 Three kernels:
 - a streaming read over a ring of r x D bytes, in the same order every lap, and reversed on
@@ -36,7 +445,7 @@ from cache). An earlier version of this page used HBM/D >= 0.95, which called po
 1% short of the plateau (D = 100 MiB at r = 3.5 read 0.989; the plateau, 1.001, starts at
 r = 3.75 to 4). Compare points within a curve: each job ran on one GPU, and GPUs differ.
 
-## The read kernel needs the any-order rule's whole sets
+### The read kernel needs the any-order rule's whole sets
 
 ![HBM traffic per dispatch, read kernel](mre/results/rotating/read/read_hbm_over_d.png)
 
@@ -50,15 +459,22 @@ r = 3.75 to 4). Compare points within a curve: each job ran on one GPU, and GPUs
 
 - **In the worst order, the any-order rule's whole number of sets, ceil(L/D) + 1, is what is
   needed.** The extra sets of the 2L rule change nothing. When D divides L at small D (32 and
-  64 MiB, where (N - 1) D = L exactly), a little more is needed: r = 10 and 5.5, consistent with
-  L2 (32 MiB) adding to the 256 MiB. (The forward-order 32 MiB point at r = 12 is the 0.5%
-  criterion catching a 0.995 at r = 10.)
-- **In a repeated order, a footprint just above L is enough.** For D > L one set is already cold.
-- **The step is sharp.** The Infinity Cache behaves like LRU: once the footprint is large
-  enough, nothing is left to hit.
+  64 MiB, where (N - 1) D = L exactly), a little more is needed: r = 10 and 5.5. The shortest gap
+  is then exactly 256 MiB, the bottom of the zone. (The forward-order 32 MiB point at r = 12 is the
+  0.5% criterion catching a 0.995 at r = 10.) Boundary checks in three repeats
+  (`mre/results/mi355x/survival/ring_check/`): D = 64 MiB at 6 sets reads 0.998 to 1.001, and
+  D = 40 MiB at 9 sets 0.998 to 1.000.
+- **In a repeated order the footprint has to be 1.25 to 1.75 L, not just above L.** Forward order
+  is cold from footprints of 320 MiB (D = 64), 375 (D = 100), 352 (D = 128), 384 (D = 192) and
+  448 MiB (D = 256). In forward order every line's gap is the footprint, so this is the zone
+  again. An earlier version of this page read the same table as "a footprint just above L is
+  enough". For D > L one set is already cold.
+- **The step is not sharp.** Between a 256 MiB footprint and full coldness, D = 64 and 128 MiB read
+  0.61 and 0.65 at 288 MiB. An earlier version of this page called the cache LRU-like; the survival
+  experiment above shows it isn't.
 - **It matters.** A hot run is 9 to 12% faster (D = 64 to 256 MiB) and draws about 300 W less.
 
-## The GEMMs mostly need no more than the read
+### The GEMMs mostly need no more than the read
 
 ![skinny GEMM](mre/results/rotating/skinny/skinny_m64_n65536.png)
 ![square GEMM](mre/results/rotating/square/square_m4096_n4096.png)
@@ -81,7 +497,8 @@ r = 3.75 to 4). Compare points within a curve: each job ran on one GPU, and GPUs
 - **A few need one set more:** skinny K = 512 (6 against 5), square K = 1024 (8 against 7),
   square 2048 x 2048 at K = 15360 (D = 128 MiB: 4 against 3; 3 sets read 0.987), and AITER's
   256 x 128 tile on the 4096 x 4096 x 8192 GEMM (4 against 3, next section). In each case the
-  rule's count leaves 1 to 4% of the data in the cache.
+  any-order count leaves 1 to 4% of the data in the cache, and the shortest gap (N - 1) D is 256 to
+  320 MiB, inside the zone. See "Backing it up" for the reruns in 5 processes.
 - **The memory-bound skinny GEMM is 23 to 34% faster hot.** That is the error from timing it
   without rotation.
 - **The power-bound square GEMM barely moves in this sweep** (within 4% either way), but that was
@@ -96,7 +513,7 @@ r = 3.75 to 4). Compare points within a curve: each job ran on one GPU, and GPUs
 
 ## Tiles and row-stride padding (4096 x 4096 x 8192)
 
-AITER's kernel with four tiles, at 1, 3, 4, 5 and 6 sets (D = 160 MiB; the rule says 3), with
+AITER's kernel with four tiles, at 1, 3, 4, 5 and 6 sets (D = 160 MiB; ceil(L/D) + 1 = 3), with
 the leading dimension K = 8192 (a 16 KiB row stride) and padded to K + 128 (the MI300/MI350
 workload optimization guide warns that a stride that is a multiple of 512 bytes hotspots L2
 channels). 3 repeats each, timed after 2 s idle and again after 1 s of replays
@@ -265,7 +682,7 @@ profiler, one process per run after 2 s idle, 3 to 5 runs per point (`mre/result
   benchmark can depend on where the allocator puts B relative to A. A controlled-placement read
   (`alloc_read.py`) confirms this for the 16 KiB and +128 B strides (1.2 to 2.6%, reproduced in a
   second process) but finds it under 0.5% at the tuned strides K 7168, 4224 and 35840 (1.2%
-  between allocations at K 1536); see "The rule".
+  between allocations at K 1536); see "What a rotating buffer has to respect".
 - **It's a load-path effect, not just low MFMA efficiency.** The 256 x 256 tile, which issues half
   the loads per FLOP and spends 9% of wave cycles issuing them, hides everything but +64 B; the
   128 x 128 tile (29%) exposes the spikes. That matches "padding hurts when the loads can't be
@@ -280,7 +697,15 @@ profiler, one process per run after 2 s idle, 3 to 5 runs per point (`mre/result
   that come through power, like the 4.6% hot-cache gain above, so it can flatter or penalize one
   variant against another. Setting a minimum clock is not supported on this GPU.
 
-## Run-to-run spread follows the slowest compute die
+## Run-to-run spread follows the slowest compute die (superseded)
+
+> **Superseded (30 Nov 2026).** The per-process spread below comes from rings of only 3 or 4 sets.
+> With rings of up to 100 separately allocated sets, a new process adds 0 to 0.02% for the square
+> GEMMs (the stopping study's chain 11). For `read64` and `skinny64_nt`, repeats in one process on
+> one allocation vary as much as separate processes do: that is their level shifts, not the
+> process. So what is described below as a per-process clock is most likely the allocation of a
+> few sets, acting through the clock. A fixed C allocation does the same (`warm_c`: slow
+> allocations take the same cycles at a lower clock). The text is kept for the record.
 
 In the 25 five-minute runs of the 256 x 256 GEMM (5 methods x 5 rounds, one GPU), steady-state
 time varies by 1.4% between runs. It correlates with the clock of the slowest of the 8 compute
@@ -302,7 +727,7 @@ processes, each allocating 4 sets once and alternating eight 60 s windows over s
 - **On the same memory, 4 sets is 0.20% +- 0.08% slower than 3** (all 6 processes agree), with
   the slowest die 0 to 7 MHz lower and HBM/D 1.000 for both. Whether that is a residue of 3 sets
   below what the HBM counter resolves, or the 4-set graph costing slightly more power, is not
-  settled; at 0.2% it does not change the rule.
+  settled; at 0.2% it does not change the gap.
 
 ## Other observations
 
@@ -318,7 +743,8 @@ processes, each allocating 4 sets once and alternating eight 60 s windows over s
 | `.cs` | `nt sc0` | `nt sc0` |
 | `.cv` / `.wt` | `sc0 sc1` | `sc0 sc1` |
 
-  - `.cv` loads and `.wt` stores behave like the defaults: the Infinity Cache keeps them (LRU).
+  - `.cv` loads and `.wt` stores behave like the defaults: the Infinity Cache keeps them, with its
+    default policy (RRIP-like; section "The Infinity Cache is not a 256 MiB LRU").
   - **`.cg` loads are hit-evict in the Infinity Cache:** a miss does not install the line, and a
     hit is served and evicts it. On MI350X (`mre/cg_probe.py`, S = 32 to 128 MiB): two default
     reads leave S in the Infinity Cache; a 48 MiB read of another buffer then clears L2; the
@@ -336,16 +762,56 @@ processes, each allocating 4 sets once and alternating eight 60 s windows over s
     its default-hint initialization, the `.cg` ring's own misses never evict it, and each lap
     hits it once. 21 MiB / (r x 100 MiB) gives 21%, 7% and 2.6%. The earlier check that ruled L2
     out (`rot_cg_check.py`) used rocprofv3 `--pmc`, which resets L2 before every dispatch, so it
-    could not see it. On MI350X the `.cg` ring sweep likewise plateaus at 0.975 to 0.997 D. The
-    residue is an artefact of a benchmark where nothing but `.cg` loads touches L2 after
-    initialization: a default-hint read of another buffer of at least L2's size (the 256 MiB
-    flush read) removes it, as other kernels would in a model.
+    could not see it. On MI350X the `.cg` ring sweep likewise plateaus at 0.975 to 0.997 D.
+  - **Correction (30 Nov 2026): a flush read before timing doesn't remove it, and it isn't only L2
+    clears.** The tuned 64 MiB `.cg` read (4,096 programs; `nt_residue.py`) runs after a 512 MiB
+    default-hint flush read. Without any clear during the timed 6 s (checked with `l2probe` on
+    another GPU), its ring still reads:
+    - 0.969 at 9 copies (2 MiB per dispatch, 18 MiB per lap, constant over 30 minutes);
+    - 0.985 at 16 copies;
+    - 1.000 at 100 copies (`nt_residue.py`, `sets100`).
+
+    An L2 clear while the kernel runs makes it worse. The `.cg` misses then fill the empty L2,
+    and with few programs up to 30 MiB stays (`nt_buildup.py`). The node's 10 s monitoring poll
+    did that until it was switched off.
+
+    **The flush works; the residue comes back within milliseconds.**
+    - The compiled flush read has no cache bits (`buffer_load_dwordx4 ... offen`), and the ring's
+      loads have `sc0 nt`.
+    - Timed in chunks straight after the flush (`mre_nt_flush.py`), the 9-copy ring already reads
+      0.983 in its first 12 ms, which is 10 MiB per lap from cache. It settles at 0.979 to 0.981,
+      or 11 to 12 MiB per lap, for the next 6 s.
+    - `l2probe` on another GPU saw no clear until the process exited.
+
+    **It is in L2, not the Infinity Cache** (`mre_nt_where.py`, 13 s). Each XCD has its own L2,
+    while the Infinity Cache is shared by all eight. In this run each lap reads every chunk from
+    the next XCD (program p reads chunk p + lap % 8). A line left in one XCD's L2 can then never
+    be hit, while one in the Infinity Cache still could.
+
+    | 9 x 64 MiB `.cg` ring | HBM / D | from cache per lap |
+    |---|---|---|
+    | each chunk read from the same XCD every lap (twice) | 0.968, 0.969 | 18 MiB |
+    | each lap reads every chunk from the next XCD | 0.998 | 0.9 MiB |
+    | default loads (reference) | 1.002 | -1.1 MiB |
+
+    So it is not left over from before the flush. The ring's own `.cg` lines end up above the
+    eviction end of some L2 sets, and since a `.cg` hit leaves a line where it is, they are hit on
+    every lap. How they get there without a clear is not established. One candidate is several
+    misses to one set in flight at once: with 4,096 programs it forms at once, and the build-up
+    probe saw 7.7 to 10.5 MiB before any clear. With 16 programs it stayed at 0.2 to 1.2 MiB until
+    a clear filled L2 (`nt_buildup.py`).
+
+    Only default-hint loads between the dispatches remove it (a 64 MiB read after every dispatch:
+    1.003). In a kernel that also makes default accesses, its own traffic does that: `skinny64_nt`
+    (`.cg` only for B) reads 1.000 at 63 sets. So the residue matters only for a kernel whose every
+    load is non-temporal. Each residue line is hit at most once per lap, so it serves at most
+    32 MiB (L2) per lap.
   - The same policy explains why `.cg` sends the GEMM's re-reads to HBM (next bullet): a tile
     that another workgroup will read again goes in at L2's eviction end, and the Infinity Cache
     did not keep it either.
   - `.cv` (`sc0 sc1`, system scope) bypasses L2 only for coherent memory. These buffers are
-    ordinary device memory, so L2 and the Infinity Cache keep them with LRU, which is why `.cv`
-    measured the same as the default.
+    ordinary device memory, so L2 and the Infinity Cache keep them with their default policies
+    (LRU in L2), which is why `.cv` measured the same as the default.
   - In the square GEMM, `.cg` loads also send the kernel's own re-reads of A and B to HBM (2.6 to
     3.3 D), with no change in time.
 - **Writes reach HBM even when the data fits.** With one set, a write-only kernel sends 56% of
@@ -388,14 +854,14 @@ processes, each allocating 4 sets once and alternating eight 60 s windows over s
   The firmware's HBM traffic per dispatch is 1.3%, 6.7% and 45% of the 32 MiB (power 600 against
   859 W, clock the same). So for a footprint between the L2 and the Infinity Cache, how often the
   graph ends changes how much the Infinity Cache serves. Why a replay boundary keeps data cached
-  is not known; a rotating buffer that is cold by the rule avoids the question.
+  is not known; a rotating buffer with a 512 MiB gap avoids the question.
 
 ## MI350X
 
 The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; software in
 [HANDOVER.md](HANDOVER.md)), results in `mre/results/mi350x/`.
 
-- **The rule holds.** The read ring at D = 64, 100 and 256 MiB is cold from r = 5, 4 and 2 in
+- **The 512 MiB gap holds.** The read ring at D = 64, 100 and 256 MiB is cold from r = 5, 4 and 2 in
   alternating order and 5, 3.25 and 1.5 in forward order: at or below the MI355X values.
 - **A single stream gets about 224 to 232 MiB of the Infinity Cache, not 256.** A forward-order
   ring, whose lines all have reuse distance F, swept in 8 MiB steps of F
@@ -420,22 +886,40 @@ The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; sof
   throttles in ways the metrics table does not report. 8 TB/s is the HBM's peak rate; the
   spec sheet does not say it can be sustained within 1,000 W.
 
-## The rule
+## What a rotating buffer has to respect
 
-- **Size:** for D < L, N = ceil(L/D) + 1 sets, plus one more to be safe (ceil(L/D) + 2). For
-  D >= L, 2 sets.
-  - Why the + 1: in the worst order the last lines a dispatch touches in one set are the first it
-    touches on the next visit. Between those two touches only the other N - 1 sets pass through
-    the cache, so they alone must fill it: (N - 1) D >= L. The alternating-order read shows it
-    directly: D = 128 MiB is cold with 3 sets (256 MiB in between) but not with 2 (128 MiB), and
-    D = 256 MiB is cold with 2. A repeated order needs less (forward order: 2.75 and 1.75).
-  - Why the safety set: every case that needed more than the rule had D <= 160 MiB and
-    (N - 1) D within a few percent of L (32 and 64 MiB reads, skinny K = 512, square K = 1024,
-    square 2048 at K = 15360, the 256 x 128 tile). For D >= L every case was cold with 2 sets or
-    fewer (reads at 256 to 1,024 MiB, GEMMs at 264 to 1,033 MiB), so a 512 MiB set needs 1 GiB in
-    total, not 1.5 GiB. The 2L rule's 512 MB total is too little there and more than needed for
-    small D.
-  - D counts every tensor the kernel touches, outputs included.
+These are the cache's constraints on a rotating buffer. How to build one for timing (copies per
+tensor, how many to average allocation, how to compare two kernels) is deferred until there is a
+settled way to measure steady state ([stopping_method.md](stopping_method.md)). Until then, a time
+difference between two rings can come from when and where they were timed, so the statements
+below rest on HBM traffic, not time.
+
+- **A 512 MiB gap of cached traffic.** Between two uses of a line, 512 MiB has to pass through the
+  Infinity Cache. Only accesses that install lines count: default (`.ca`, `.cv`) loads and
+  default (`.wb`, `.wt`) stores. `.cg` and `.cs` loads and `.cs` stores install nothing.
+  - Why (N - 1) D for whole sets: in the worst order the last lines a dispatch touches in one set
+    are the first it touches on the next visit. Between those two touches only the other N - 1
+    sets pass through the cache, so the shortest gap is (N - 1) D. The alternating-order read shows
+    it directly: D = 128 MiB is cold with 3 sets (256 MiB in between) but not with 2 (128 MiB).
+  - Why 512 MiB and not L: it is the longest gap at which any data survived in the probe
+    experiments (section "The result: a 512 MiB gap"). The cache is not LRU, and data that has
+    been re-read can outlast data that hasn't. How it does that is not known, so this uses the
+    measured limit, not a model.
+  - Checked against the read and GEMM sweeps (section "Backing it up", and `summary.md`, "Sets
+    needed"). Skinny K = 256 (experiment 2) is partly cached in some repeats at 8 to 10 sets and
+    cold in every repeat from 14, the first count past 512 MiB.
+  - Validate on a GEMM, not only a read: its re-reads are what a protecting cache keeps, and how
+    many it does depends on the shape, the tile and the walk order.
+  - For D between L and 2 L, every whole kernel measured was cold with 2 sets (reads at 256 to
+    1,024 MiB, GEMMs at 264 to 1,033 MiB), but a small re-read tensor inside such a set could
+    still be cached at a gap of D.
+  - D counts every tensor that goes into the cache, outputs included: written lines take cache
+    space like read ones. Outputs stored with `.cs` take none, and `.cg` or `.cs` loads push
+    nothing out (experiment 4). Counted as if they did, they leave the other tensors cached:
+    `skinny64_nt` reads 0.998 at 8 whole sets of 1,033 MiB, and 1.000 at 63.
+- **A kernel whose every load is non-temporal keeps an L2 residue** that only default loads push
+  out: 3% of a ring of nine 64 MiB `.cg` reads, at most L2 (32 MiB) per lap ("Other
+  observations").
 - **Allocate as production does:** one torch allocation per tensor and set, of the production
   shape (what `bench.py` does). Do not carve the ring from one big buffer: a tensor whose storage
   is over 2 GiB makes Triton compile global instead of buffer loads, which moved a GEMM-like read
@@ -444,16 +928,17 @@ The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; sof
   offsets all stay within 0.5%, and fresh rings agree within 0.41%; on one ring of 8 sets,
   differences between configurations below 0.33% are ties (`mre/alloc_read.py`,
   `mre/results/mi355x/alloc_read/summary.md`; a read kernel, the GEMM rerun is still to do).
-- **More sets than the minimum (recommended, not obligatory):** each separately allocated set runs
+- **Each separately allocated set runs
   at its own speed, by an amount larger than its own measurement noise, so a ring's average depends
   a little on which sets it got. Worst case measured: the AITER 128x128 GEMM at 8192 x 8192 x 7168,
-  each set over 256 MiB, where the rule asks for only 2 sets. Its 32 sets spread by 1.7 to 2.8%; a
+  each set over 256 MiB. Its 32 sets spread by 1.7 to 2.8%; a
   2-set ring is within 0.8% (95th percentile), 8 sets within 0.4%. Elsewhere it is smaller (8 sets:
-  0.1 to 0.3% at the tuned strides; 0.2 to 0.5% at the 16 KiB + 128 B stride). So use 8 sets when
-  memory allows (`mre/per_set.py`, `mre/results/mi355x/per_set{,_large}/`).
+  0.1 to 0.3% at the tuned strides; 0.2 to 0.5% at the 16 KiB + 128 B stride;
+  `mre/per_set.py`, `mre/results/mi355x/per_set{,_large}/`). Experiment 3 (`mre_alloc.py`) shows
+  it in 8 s. How many sets a ring needs for this is part of the deferred timing method.
 - **Rotate every tensor,** including biases, scales and split-K workspaces. A fixed tensor stays
   hot across dispatches, which a kernel inside a model would not see, and it takes cache space
-  that the rule above would then have to subtract from L. A small tensor costs little to copy N
+  that the gap above would then have to subtract from L. A small tensor costs little to copy N
   times.
   - **Outputs too.** A write that misses the MALL has to allocate the line, and evict a victim
     first (written back if dirty). Warm, a fixed C overwrites its own lines in place. v9 at
@@ -479,7 +964,11 @@ The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; sof
   idles). Discard the first replay anyway: a 1 to 9% first-dispatch cost remains after any flush.
 - **Check:** HBM bytes per dispatch / D at its plateau: about 1 for most kernels. A large-tile
   GEMM whose own re-reads do not fit can be above 1, for example 1.2 to 2.3 D for an 8192 x 8192
-  GEMM at large K; `.cg` loads stay a little below 1 (what L2 keeps).
+  GEMM at large K. Below 0.998 means data stayed cached.
+- **Keep other processes off the node while timing.** A process that opens the GPU empties L2 on
+  every busy GPU when it starts and when it exits, and pauses running kernels for about 0.75 ms
+  ([amd_smi_l2_clear_issue.md](amd_smi_l2_clear_issue.md)). That includes our own processes on
+  other GPUs.
 - **Do not lock the clock** (section "On MI350X, timed cleanly"): let the GPU run as it would in
   use, and compare times.
 
@@ -490,18 +979,55 @@ The same scripts on an MI350X (1,000 W limit, compute clock up to 2,200 MHz; sof
   hint-patched kernel copy it used, are the candidates).
 - Why about half of written bytes go to HBM promptly and the other half stay dirty until
   evicted (the Infinity Cache's write policy).
-- A direct check of the `.cg` residue mechanism: the MI355X `.cg` ring with one default-hint
-  read of another buffer after initialization, which should take it to 1.00.
+- How `.cg` lines get above the eviction end of an L2 set full of ordinary lines, without an L2
+  clear (the tuned `.cg` ring keeps 2 MiB per dispatch at 9 copies after a 512 MiB flush read).
+- Why `skinny64_nt` is slower, not faster, when its small tensors stay partly cached (1.3 to 2.0%
+  at 8 whole sets).
 - Which property of the row stride pushes the small tiles over the TCP's limit (ATT trace).
-- What makes the hit curve a sawtooth at large D (the 32 MiB pass hypothesis).
-- Why the slowest compute die's clock settles 1.4% differently from one process to the next. It is
-  fixed for the life of a process and the same for 3 and 4 sets.
+- What makes the hit curve a sawtooth at large D on MI350X. The 32 MiB pass hypothesis may be
+  wrong: on MI355X the twice-read probe has a sawtooth too, and the RRIP model with a linear set
+  index reproduces it from how the filler windows land on sets alone. The same mechanism may
+  explain the ring.
+- The Infinity Cache's set-index function. Neither a linear nor a hashed index in the model gets
+  every edge of the survival curves.
+- Why the model lets a small protected part go at about 416 MiB when the hardware keeps it to 480
+  to 512 MiB (more RRPV levels, or protection that lasts longer than three agings).
+- Why skinny K = 256 is partly cached at 8 to 10 sets in some repeats while a 40 MiB read ring is
+  cold at 9: the GEMM's mix of reused inputs and written outputs, or the history.
+- The survival curves on MI350X, whose forward ring went partly cold at a 232 MiB footprint.
 
 ## Reproducing
 
 From `mre/`:
 
 ```bash
+# The five small experiments (results/mi355x/mre/), one process each
+python cache_survival.py --r-mib 64 --sets 2 --reuse 1,2 --gaps 256,320,448,512 --out results/mi355x/mre/gap --tag gap_p0   # 26 s
+python rot_gemm.py --kernel skinny --k 256 --sets 6,7,8,9,10,14,24 --repeats 2 --out results/mi355x/mre/gap_gemm            # 30 s
+python mre_alloc.py                            # 8 s; run twice (--tag p1) for a second allocation
+python mre_nt.py                               # 27 s
+python nt_residue.py --variants base,sets1,plain --out results/mi355x/mre/nt_residue   # 25 s, the .cg residue
+python mre_nt_flush.py                         # 10 s: the residue after a default flush read, in time
+python mre_nt_where.py                         # 13 s: L2 or Infinity Cache (each lap on the next XCD)
+
+# The survival study (results/mi355x/survival/)
+python survival_jobs.py --gpus 4,5             # survival curves, collapse, filler types, GEMM reruns (~22 min)
+python cache_survival.py --r-mib 64 --sets 2 --reuse 1 --gaps 264,272,280,288,296,304,312,320,336,352 \
+    --prime 128,640 --out results/mi355x/survival/runs --tag hyst_x1_p0     # hysteresis (~2 min per process)
+python cache_survival.py --pmc-check --out results/mi355x/survival/pmc      # L2 counters of the re-read
+python rot_read.py --kind read --d-mib 64 --r 6,7,8 --orders alt --lhints none --repeats 3 \
+    --out results/mi355x/survival/ring_check                                 # ring boundary checks
+for n in 4 5 6 7 8; do python cache_survival.py --r-mib 64 --sets $n --reuse 1,2 --gaps $((n*64)) --ctrl-w "" \
+    --out results/mi355x/survival/rotation_only --tag rot_r64_n${n}_p0; done     # plain rotations, no filler
+python mixed_rotation.py --mix 32,16,16 --out results/mi355x/survival/mixed --tag a32b16c16_p0   # also 16,0,48 48,16,0 0,64,0 64,0,0
+python mixed_rotation.py --mix 4,30,30 --sets 4,5,6,7,8,9,10,11,12 --orders a_first \
+    --out results/mi355x/survival/mixed_small_a --tag a4b30c30_p0                    # small re-read part; also 4,60,0
+python cache_survival.py --r-mib 8 --sets 2 --reuse 2 --gaps $(seq -s, 256 32 768) \
+    --out results/mi355x/survival/runs_small_a --tag r8_x2_p0                        # also --r-mib 16
+python policy_sim.py --fit --rings             # fit nine replacement policies, simulate the rings (~20 s, 96 cores)
+python survival_plot.py                        # figures and summary.md
+python policy_sim.py --check                   # each policy at a few points, cold and hot start
+
 python rot_jobs.py --gpus 0,1,2,3,4,5,6,7     # every job, queued over 8 GPUs (~35 min)
 python rot_read.py --kind read --d-mib 100     # one ring sweep (also --kind copy|write)
 python rot_gemm.py --kernel skinny --k 1024 --hints none/none,.cg/.cs

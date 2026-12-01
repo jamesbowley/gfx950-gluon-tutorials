@@ -1,0 +1,148 @@
+{
+ "cold": {
+  "all": {
+   "0.1": null,
+   "0.25": null,
+   "0.5": "warm 10 s + 30 s",
+   "1": "fixed 0.25 s",
+   "2": "fixed 0.1 s"
+  },
+  "gemm_pb": {
+   "0.1": null,
+   "0.25": "slope 0.25% / 60 s",
+   "0.5": "fixed 0.25 s",
+   "1": "fixed 0.25 s",
+   "2": "fixed 0.1 s"
+  },
+  "gemm_lp": {
+   "0.1": "fixed 30 s",
+   "0.25": "fixed 0.1 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "gemm_short": {
+   "0.1": "nvbench stdrel",
+   "0.25": "warm 0.1 s + 0.05 s",
+   "0.5": "warm 0.1 s + 0.05 s",
+   "1": "warm 0.1 s + 0.05 s",
+   "2": "fixed 0.1 s"
+  },
+  "skinny64": {
+   "0.1": null,
+   "0.25": "warm 0.1 s + 0.05 s",
+   "0.5": "fixed 0.1 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "gemm_short_pb": {
+   "0.1": null,
+   "0.25": "slope 0.25% / 60 s",
+   "0.5": "warm 0.1 s + 0.05 s",
+   "1": "warm 0.1 s + 0.05 s",
+   "2": "fixed 0.1 s"
+  },
+  "skinny64_nt": {
+   "0.1": null,
+   "0.25": "warm 0.1 s + 0.05 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "read1g": {
+   "0.1": "slope 0.1% / 30 s",
+   "0.25": "fixed 0.1 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "read64": {
+   "0.1": null,
+   "0.25": null,
+   "0.5": "fixed 10 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  }
+ },
+ "hot": {
+  "all": {
+   "0.1": null,
+   "0.25": null,
+   "0.5": null,
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "gemm_pb": {
+   "0.1": "fixed 30 s",
+   "0.25": "drift 0.1% / 1 s",
+   "0.5": "fixed 0.1 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "gemm_lp": {
+   "0.1": "fixed 30 s",
+   "0.25": "warm 0.1 s + 0.25 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "gemm_short": {
+   "0.1": "fixed 0.5 s",
+   "0.25": "fixed 0.05 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "skinny64": {
+   "0.1": null,
+   "0.25": "drift 0.1% / 1 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "gemm_short_pb": {
+   "0.1": "drift 0.1%",
+   "0.25": "fixed 0.1 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "skinny64_nt": {
+   "0.1": null,
+   "0.25": null,
+   "0.5": "warm 1 s + 0.25 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "read1g": {
+   "0.1": "fixed 1 s",
+   "0.25": "fixed 0.05 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  },
+  "read64": {
+   "0.1": null,
+   "0.25": "slope 0.5% / 30 s",
+   "0.5": "fixed 0.05 s",
+   "1": "fixed 0.05 s",
+   "2": "fixed 0.05 s"
+  }
+ },
+ "reentry": {
+  "all": {
+   "0.1": "temp plateau",
+   "0.25": "warm 10 s + 30 s",
+   "0.5": "warm 10 s + 0.25 s",
+   "1": "warm 0.1 s + 0.1 s",
+   "2": "warm 0.1 s + 0.05 s"
+  },
+  "gemm_pb": {
+   "0.1": "temp plateau",
+   "0.25": "warm 10 s + 30 s",
+   "0.5": "warm 10 s + 0.25 s",
+   "1": "warm 0.1 s + 0.1 s",
+   "2": "warm 0.1 s + 0.05 s"
+  }
+ }
+}

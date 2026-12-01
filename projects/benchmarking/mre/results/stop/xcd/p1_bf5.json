@@ -1,0 +1,416 @@
+{
+ "tag": "p1_bf5",
+ "with_gemm": true,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/xcd",
+ "bdf": "0000:f5:00.0",
+ "probes": [
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 1,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 7,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 1024,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, stream",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, graph",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, direct",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "start, graph",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "after gemm_pb build, direct",
+   "grid": 256,
+   "first": 6,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "after gemm_pb build, stream",
+   "grid": 256,
+   "first": 0,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "after gemm_pb build, graph",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "after a gemm_pb graph replay, direct",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 0: first probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 0: last probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 1: first probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 1: last probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 2: first probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 2: last probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 3: first probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 3: last probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 4: first probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "when": "graph [probe, 24 gemm_pb, probe] replay 4: last probe",
+   "grid": 256,
+   "first": 5,
+   "round_robin": true,
+   "xcds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ ]
+}

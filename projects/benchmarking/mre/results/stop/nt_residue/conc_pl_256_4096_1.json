@@ -1,0 +1,13 @@
+{
+ "nprog": 256,
+ "block": 4096,
+ "sets": 1,
+ "cache": "",
+ "bdf": "0000:85:00.0",
+ "path": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/nt_residue/conc_pl_256_4096_1.json",
+ "us": 10.454073736039497,
+ "tbs": 6.419398379470781,
+ "hbm_over_d": 0.0001221247600037039,
+ "missing_mib_per_dispatch": 63.99218401535976,
+ "missing_mib_per_lap": 63.99218401535976
+}

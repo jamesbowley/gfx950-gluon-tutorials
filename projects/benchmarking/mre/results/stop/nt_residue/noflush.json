@@ -1,0 +1,14 @@
+{
+ "variant": "noflush",
+ "bdf": "0000:85:00.0",
+ "scale": 1.0,
+ "path": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/nt_residue/noflush.json",
+ "sets": 9,
+ "set_bytes": 67108864,
+ "dispatches": 558297,
+ "us": 10.775964102098516,
+ "hbm_over_d": 0.9688435980906033,
+ "graph_n": 369,
+ "missing_mib_per_dispatch": 1.9940097222013904,
+ "missing_mib_per_lap": 17.946087499812513
+}

@@ -1,0 +1,148 @@
+{
+ "tag": "gemm_short_bf5_p1",
+ "kernel": "gemm_short",
+ "proc": 1,
+ "scale": 1.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/ringsize",
+ "bdf": "0000:f5:00.0",
+ "rings": [
+  {
+   "size": 33,
+   "ring": 0,
+   "n": 330,
+   "first_ptr": 140338486312960
+  },
+  {
+   "size": 33,
+   "ring": 1,
+   "n": 330,
+   "first_ptr": 140336689053696
+  },
+  {
+   "size": 33,
+   "ring": 2,
+   "n": 330,
+   "first_ptr": 140335839707136
+  },
+  {
+   "size": 33,
+   "ring": 3,
+   "n": 330,
+   "first_ptr": 140335221047296
+  },
+  {
+   "size": 66,
+   "ring": 0,
+   "n": 330,
+   "first_ptr": 140334638039040
+  },
+  {
+   "size": 66,
+   "ring": 1,
+   "n": 330,
+   "first_ptr": 140333392330752
+  },
+  {
+   "size": 66,
+   "ring": 2,
+   "n": 330,
+   "first_ptr": 140332182274048
+  },
+  {
+   "size": 66,
+   "ring": 3,
+   "n": 330,
+   "first_ptr": 140330972217344
+  },
+  {
+   "size": 132,
+   "ring": 0,
+   "n": 396,
+   "first_ptr": 140329718120448
+  },
+  {
+   "size": 132,
+   "ring": 1,
+   "n": 396,
+   "first_ptr": 140327281229824
+  },
+  {
+   "size": 132,
+   "ring": 2,
+   "n": 396,
+   "first_ptr": 140324844339200
+  },
+  {
+   "size": 132,
+   "ring": 3,
+   "n": 396,
+   "first_ptr": 140322407448576
+  },
+  {
+   "size": 264,
+   "ring": 0,
+   "n": 528,
+   "first_ptr": 140319970557952
+  },
+  {
+   "size": 264,
+   "ring": 1,
+   "n": 528,
+   "first_ptr": 140315124039680
+  },
+  {
+   "size": 264,
+   "ring": 2,
+   "n": 528,
+   "first_ptr": 140310269132800
+  },
+  {
+   "size": 264,
+   "ring": 3,
+   "n": 528,
+   "first_ptr": 140305386962944
+  }
+ ],
+ "order": [
+  15,
+  10,
+  9,
+  12,
+  4,
+  0,
+  6,
+  11,
+  2,
+  1,
+  13,
+  3,
+  5,
+  7,
+  8,
+  14,
+  10,
+  2,
+  4,
+  7,
+  8,
+  15,
+  13,
+  14,
+  6,
+  11,
+  12,
+  3,
+  1,
+  9,
+  0,
+  5
+ ],
+ "replays": 78913,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:f5:00.0"
+ }
+}

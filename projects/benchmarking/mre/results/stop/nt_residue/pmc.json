@@ -1,0 +1,40 @@
+{
+ "TCC_EA0_RDREQ_LEVEL_sum": 1119760677.0,
+ "TCC_EA0_RDREQ_sum": 524488.0,
+ "TCC_HIT_sum": 6568.0,
+ "TCC_MISS_sum": 525416.0,
+ "_runs": [
+  {
+   "group": "TCC_HIT_sum TCC_MISS_sum TCC_EA0_RDREQ_sum TCC_EA0_RDREQ_LEVEL_sum",
+   "hbm_over_d": 1.0353852586643224,
+   "us": 87.83389445549498
+  },
+  {
+   "group": "TCC_EA0_RDREQ_32B_sum TCC_EA0_RDREQ_64B_sum TCC_EA0_RDREQ_128B_sum TCC_EA0_RDREQ_DRAM_sum",
+   "hbm_over_d": 1.0270861976469734,
+   "us": 88.16227782517672
+  },
+  {
+   "group": "TCC_STREAMING_REQ_sum TCC_NC_REQ_sum TCC_UC_REQ_sum TCC_REQ_sum",
+   "hbm_over_d": 1.0536068443950544,
+   "us": 87.9965056406541
+  },
+  {
+   "group": "TCC_READ_sum TCC_NORMAL_EVICT_sum TCC_BYPASS_REQ_sum TCC_EA0_RD_UNCACHED_32B_sum",
+   "hbm_over_d": 1.0519452450015832,
+   "us": 87.01668347283784
+  }
+ ],
+ "TCC_EA0_RDREQ_32B_sum": 0.0,
+ "TCC_EA0_RDREQ_DRAM_sum": 524488.0,
+ "TCC_EA0_RDREQ_64B_sum": 200.0,
+ "TCC_EA0_RDREQ_128B_sum": 524288.0,
+ "TCC_NC_REQ_sum": 0.0,
+ "TCC_REQ_sum": 531984.0,
+ "TCC_STREAMING_REQ_sum": 524288.0,
+ "TCC_UC_REQ_sum": 0.0,
+ "TCC_EA0_RD_UNCACHED_32B_sum": 0.0,
+ "TCC_NORMAL_EVICT_sum": 263288.0,
+ "TCC_READ_sum": 527888.0,
+ "TCC_BYPASS_REQ_sum": 0.0
+}

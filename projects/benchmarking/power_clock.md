@@ -86,7 +86,7 @@ little. Count-based warm-ups (for example 10 iterations, 2 ms of this GEMM) are 
 experiment, +0.01% (`mre/recipe_check.py`).
 
 This is the transition out of idle only. The slower approach to the long-run steady state, a
-0.75% rise in the GEMM's time over 60 to 100 s, is a separate question.
+0.75% rise in the GEMM's time over 60 to 100 s, is the GPU heating itself (below).
 
 ## Do not lock the clock
 
@@ -101,6 +101,28 @@ padding ratio happened to survive it (1.022 to 1.024 in every mode), but a compa
 through power would not. Time at the clocks the GPU chooses. Details in
 [cache_rotating_buffers.md](cache_rotating_buffers.md), "On MI350X, timed cleanly".
 
+## The 33 s cycle and the slow drift (MI355X)
+
+Long runs show two slow effects on top of the transition out of idle: a 33 s cycle in the clock
+(the "wobble") and a drift of the power-bound GEMM's time over the first minutes. A run with every
+GPU's firmware temperatures logged at 10 Hz (`mre/gpu_thermal_log.py`, the idle GPUs serving as
+thermometers of the shared coolant) and a reanalysis of the recorded runs
+(`mre/stop_thermal.py`, `mre/results/stop/thermal/`) explain both:
+
+- **The 33 s cycle is the firmware's.** At constant socket power the PPT clock limit swings by
+  about ±2 MHz and the two halves of the chip (XCDs 0 to 3 and 4 to 7) move their clocks in
+  opposite directions. Below the power limit, one half swings by about ±7 MHz. The period is
+  33.2 to 33.8 s on every GPU, kernel and load, and the phase is random from run to run. The
+  coolant has no 33 s component, and the socket temperature's 0.03 C swing is too small to drive
+  it. Its size is 0.06 to 0.21% of a power-bound GEMM's time, so a measurement should cover whole
+  cycles.
+- **The drift is the GPU heating itself, plus the coolant's wander.** `gemm_pb`'s socket rises by
+  about 6 C in the first 60 s and its time by 0.8 to 0.9%, which the temperature predicts (0.18
+  to 0.26% per degree). After that the coolant, which wanders by about ±0.5 C over minutes on all
+  GPUs together whether loaded or not, adds up to about ±0.1%.
+
+Details and figures: [stopping_method.md](stopping_method.md), stages 1 and 2.
+
 ## Still to establish
 
 The experiments for these are in [experiments_todo.md](experiments_todo.md).
@@ -110,7 +132,9 @@ The experiments for these are in [experiments_todo.md](experiments_todo.md).
 - Whether a compute-bound kernel below the power limit ramps like the 64 MiB read or like the
   GEMM, and whether a step from a lighter load to a power-bound one (not from idle) causes the
   same clock dip.
-- When to stop timing a power-bound kernel (the long-run drift).
+- What the firmware's 33 s cycle is for, and whether its amplitude (0.06 to 0.21% between
+  sessions) can be predicted. When to stop timing a power-bound kernel is answered in
+  [stopping_method.md](stopping_method.md).
 
 ## Reproducing
 

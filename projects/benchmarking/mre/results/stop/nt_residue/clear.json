@@ -1,0 +1,14 @@
+{
+ "variant": "clear",
+ "bdf": "0000:85:00.0",
+ "scale": 1.0,
+ "path": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/nt_residue/clear.json",
+ "sets": 9,
+ "set_bytes": 67108864,
+ "dispatches": 278019,
+ "us": 21.653851087273125,
+ "hbm_over_d": 1.0026649631884679,
+ "graph_n": 378,
+ "missing_mib_per_dispatch": -0.17055764406194385,
+ "missing_mib_per_lap": -1.5350187965574946
+}

@@ -90,6 +90,10 @@ code and 249 MiB of square code, so that code comes mostly from the Infinity Cac
   short low-power kernel lets the clock recover. A's cycles go up 2 to 5% while its time barely
   moves. The skinny GEMM with cold data goes the other way: 2,318 MHz against 2,380. The copies
   conditions leave the clock unchanged (1,720 to 1,726 MHz for the square GEMM).
+  These GEMM clocks are the firmware's 1 ms averages over the whole period, D or F included, not
+  the clock inside A (the GEMMs have no in-kernel stamps), so the cycle ratios derived from them
+  are uncertain. What A's own traced time does show: with the dummy kernel in between, the square
+  GEMM is 0.7% faster (183.6 against 184.8 us warm, 183.2 against 184.6 us cold).
 
 ## Flush plus a 512 MiB read: right for one wave per SIMD, but the read moves the clock
 
@@ -121,10 +125,14 @@ time against warm, and the clock inside the kernel:
   2,365 to 2,194 to 2,238 MHz, and A's cycles are unchanged (0.986 to 1.004). Copies show the real
   effect, 0 to 1%. Above 64 KB the read conditions overstate the copies by 4 to 5 points for the
   same reason.
-- **For power-bound kernels the read moves the clock a lot.** The square GEMM runs at 1,669 MHz
-  back to back, and at 1,980 MHz (+19%) with the read in between, because the read draws less
-  power. Its time is about the same (+2%), so its cycles are 21% higher. The skinny GEMM is 4 to 5%
-  faster after the read, with almost the same clock; the cause is not established.
+- **For power-bound kernels the read moves the power state a lot.** The square GEMM's period
+  averages 1,669 MHz at 1,401 W back to back, and 1,980 MHz (+19%) at 1,360 W with the read in
+  between, because the read draws less power. That clock is the firmware's 1 ms average over the
+  whole period [F, R, A], and the read is a third of it (92.5 of 286.7 us), so it is not A's own
+  clock: the "21% more cycles" that follows from A's time (+2%) does not stand. What does stand is
+  that the GPU leaves its power limit (1,360 against 1,401 W) and A is 1.8 to 2.4% slower. The
+  skinny GEMM is 4 to 5% faster after the read, with almost the same clock; the cause is not
+  established.
 - **The cost:** each A costs 92 to 100 us more in event time (5 us flush plus an 87 to 93 us read),
   against 4.4 us for the flush alone and nothing for copies.
 

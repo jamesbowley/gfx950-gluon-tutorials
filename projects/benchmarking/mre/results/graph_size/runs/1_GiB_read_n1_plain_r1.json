@@ -1,0 +1,1 @@
+{"kernel": "1 GiB read", "n": 1, "variant": "plain", "rep": 1, "R": 1000, "total": 1000, "n_warm": 2673, "us_per_kernel": 152.21487426757812, "enqueue_us_per_replay": 2.7286913245916367, "host_ms": 549.2941047996283}

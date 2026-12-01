@@ -1,0 +1,77 @@
+hostname: smci355-ccs-aus-m01-29
+date: Wed Nov 25 18:00:38 UTC 2026
+gpu: MARKET_NAME: AMD Instinct MI355X
+rocm: HIP 7.14.60850 (torch.version.hip; ROCm SDK from the /opt/venv rocm-sdk wheels)
+torch: 2.13.0+rocm7.14.0
+triton: 3.9.0 /home/jbowley/repos/triton/python/triton/__init__.py
+triton repo commit: bbe38e5742
+aiter: /home/jbowley/repos/aiter 2273f00f72
+this repo commit: 3ba4fd7 (stop_* scripts uncommitted, recreated on this machine)
+GPU A: HIP 4 = 0000:f5:00.0; GPU B: HIP 6 = 0000:e5:00.0
+HIP index -> PCI:
+  0 0000:75:00.0
+  1 0000:05:00.0
+  2 0000:65:00.0
+  3 0000:15:00.0
+  4 0000:f5:00.0
+  5 0000:85:00.0
+  6 0000:e5:00.0
+  7 0000:95:00.0
+pm_metrics version (GPU A): 0x14 pmfw 0x4560b02
+amd-smi index: GPU A = amd-smi 7, GPU B = amd-smi 6 (amd-smi orders by PCI address, HIP does not)
+--- amd-smi metric --power -g 7 6
+GPU: 7
+    POWER:
+        SOCKET_POWER: 226 W
+        GFX_VOLTAGE: N/A
+        SOC_VOLTAGE: N/A
+        MEM_VOLTAGE: N/A
+        THROTTLE_STATUS: N/A
+        POWER_MANAGEMENT: ENABLED
+        UBB_POWER: N/A
+
+GPU: 6
+    POWER:
+        SOCKET_POWER: 222 W
+        GFX_VOLTAGE: N/A
+        SOC_VOLTAGE: N/A
+        MEM_VOLTAGE: N/A
+        THROTTLE_STATUS: N/A
+        POWER_MANAGEMENT: ENABLED
+        UBB_POWER: N/A
+
+
+--- amd-smi static --limit -g 7 6 (power limits)
+GPU: 7
+            SOCKET_POWER_LIMIT: 1400 W
+            SOCKET_POWER_LIMIT: N/A
+        SLOWDOWN_HOTSPOT_TEMPERATURE: 100 °C
+        SLOWDOWN_VRAM_TEMPERATURE: 115 °C
+        SHUTDOWN_HOTSPOT_TEMPERATURE: 112 °C
+        SHUTDOWN_VRAM_TEMPERATURE: 125 °C
+GPU: 6
+            SOCKET_POWER_LIMIT: 1400 W
+            SOCKET_POWER_LIMIT: N/A
+        SLOWDOWN_HOTSPOT_TEMPERATURE: 100 °C
+        SLOWDOWN_VRAM_TEMPERATURE: 115 °C
+        SHUTDOWN_HOTSPOT_TEMPERATURE: 112 °C
+        SHUTDOWN_VRAM_TEMPERATURE: 125 °C
+--- amd-smi process (before runs)
+GPU: 0
+    PROCESS_INFO: No running processes detected
+GPU: 1
+    PROCESS_INFO: No running processes detected
+GPU: 2
+    PROCESS_INFO: No running processes detected
+GPU: 3
+    PROCESS_INFO: No running processes detected
+GPU: 4
+    PROCESS_INFO: No running processes detected
+GPU: 5
+    PROCESS_INFO: No running processes detected
+GPU: 6
+    PROCESS_INFO: No running processes detected
+GPU: 7
+    PROCESS_INFO: No running processes detected
+--- df
+/dev/nvme0n1p2  3.5T  3.0T  292G  92% /home/jbowley/repos

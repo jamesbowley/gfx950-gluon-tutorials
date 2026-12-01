@@ -1,0 +1,2 @@
+chain11 start 2026-11-28T21:02:48Z
+{'gemm_pb': 10.0, 'gemm_short': 10.0, 'read64': 10.0, 'skinny64_nt': 10.0}

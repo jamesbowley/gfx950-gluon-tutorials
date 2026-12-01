@@ -1,0 +1,3 @@
+chain_thermal start 2026-12-01T12:12:26Z, ipmi.csv age at start: none s
+ipmi.csv age after the idle baseline: none s
+end 2026-12-01T14:15:31Z, ipmi.csv age at the end: none s

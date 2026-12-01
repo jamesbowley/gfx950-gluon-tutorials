@@ -1,0 +1,271 @@
+{
+ "tag": "gemm_short_pb",
+ "kernel": "gemm_short_pb",
+ "windows": [
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4283.3840468219505,
+   "us": 32.44987914259054
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4284.811715099299,
+   "us": 32.46069481135832
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4278.534505968896,
+   "us": 32.41314019673406
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4285.234754330644,
+   "us": 32.46389965402003
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4286.718742869724,
+   "us": 32.47514199143731
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4286.373245381863,
+   "us": 32.472524586226235
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4283.9098778840535,
+   "us": 32.453862711242834
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4292.968738858945,
+   "us": 32.5224904459011
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4288.402374659743,
+   "us": 32.487896777725325
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4280.242634710865,
+   "us": 32.4260805659914
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4279.667078891647,
+   "us": 32.421720294633694
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4286.380108271804,
+   "us": 32.472576577816696
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4287.418485801911,
+   "us": 32.4804430742569
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4288.143835335134,
+   "us": 32.48593814647829
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4287.272800909024,
+   "us": 32.47933940082594
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4286.566150522678,
+   "us": 32.47398598880817
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4285.3233413161515,
+   "us": 32.464570767546604
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4287.224315037237,
+   "us": 32.47897208361543
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4290.728702723423,
+   "us": 32.50552047517745
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4289.248831918307,
+   "us": 32.494309332714444
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4289.930686772426,
+   "us": 32.49947489979111
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4284.527074510806,
+   "us": 32.458538443263684
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4286.756568979994,
+   "us": 32.475428552878746
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4295.863820013599,
+   "us": 32.5444228788909
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4291.75501894728,
+   "us": 32.513295598085456
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4287.521219699182,
+   "us": 32.48122136135744
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4288.841746677862,
+   "us": 32.491225353620166
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4291.871113197826,
+   "us": 32.514175099983525
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4291.39166903273,
+   "us": 32.51054294721765
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4290.082984995619,
+   "us": 32.50062867420924
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4283.589015497226,
+   "us": 32.45143193558504
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4290.413355158868,
+   "us": 32.50313147847628
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4292.2916635174615,
+   "us": 32.5173610872535
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4289.529675635222,
+   "us": 32.49643693663047
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4289.342862423336,
+   "us": 32.495021685025264
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4290.422706960518,
+   "us": 32.50320232545847
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4292.706638853127,
+   "us": 32.520504839796416
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4288.7658805490655,
+   "us": 32.49065061022019
+  },
+  {
+   "on": false,
+   "replays": 214,
+   "us_per_replay": 4290.301171418662,
+   "us": 32.502281601656534
+  },
+  {
+   "on": true,
+   "replays": 214,
+   "us_per_replay": 4293.191127687971,
+   "us": 32.52417520975736
+  }
+ ],
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/stop/event_ab",
+ "bdf": "0000:f5:00.0",
+ "info": {
+  "kernel": "skinny",
+  "name": "_gemm_a16w16_compute_bound_kernel",
+  "bytes": 50331648,
+  "flops": 34359738368,
+  "size": "K1024",
+  "grid": 256,
+  "kernel_name": "gemm_short_pb",
+  "label": "GEMM 4096x4096x1024, 256x256 tile (gemm_pb at K/8)",
+  "sets": 12,
+  "set_bytes": 50331648,
+  "sets_rule": "max(8, ceil(512 MiB / D) + 1)",
+  "flush_bytes": 536870912
+ },
+ "n": 132,
+ "replays": 8560,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:f5:00.0"
+ }
+}
