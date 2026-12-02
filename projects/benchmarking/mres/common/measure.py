@@ -69,7 +69,7 @@ def size_graph(launchers, min_graph_ms=4.0):
     return g, n
 
 
-def measure(launchers, bdf, flush=None, warmup=0.5, seconds=1.0, min_graph_ms=4.0):
+def measure(launchers, bdf, flush=None, warmup=0.5, seconds=1.0, min_graph_ms=4.0, min_busy=95.0):
     g, n = size_graph(list(launchers), min_graph_ms)
     t = time.monotonic()
     g.replay()
@@ -102,7 +102,7 @@ def measure(launchers, bdf, flush=None, warmup=0.5, seconds=1.0, min_graph_ms=4.
     r = dict(us=float(rep.sum() / (len(rep) * n)), dispatches_per_replay=n, replays=len(rep), replay_us=med,
              stalls=int((rep > med + thr).sum()))
     for key, (a, b, reps) in dict(all=(t0, t1, rep), h1=(t0, t_mid, rep[:half]), h2=(t_mid, t1, rep[half:])).items():
-        s = pm.summarize(w, a, b)
+        s = pm.summarize(w, a, b, min_busy=min_busy)
         us = float(reps.sum() / (len(reps) * n))
         hbm = s["dram_gbps"] * 1e3 * us if "dram_gbps" in s else float("nan")  # GB/s x us = 1e3 bytes
         if key == "all":

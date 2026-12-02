@@ -1,0 +1,36 @@
+
+gemm_pb  (A 64 MiB, B 64 MiB, C 32 MiB; installing 160 MiB per launch)
+rule           copies (A/B/C)        memory  gap, installing   gap, all   HBM/D  range  served from cache
+cold           14/14/14             2.2 GiB         2080 MiB   2080 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)  (reference)
+hot            1/1/1                160 MiB            0 MiB      0 MiB   0.166  0.001   83.4%  (133.4 MiB/launch)
+footprint512   4/4/4                640 MiB          480 MiB    480 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+lru256         3/3/3                480 MiB          320 MiB    320 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+ours           5/5/5                800 MiB          640 MiB    640 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+sweep 0        1/1/1                160 MiB            0 MiB      0 MiB   0.166  0.002   83.4%  (133.5 MiB/launch)
+sweep 128      2/2/2                320 MiB          160 MiB    160 MiB   0.995  0.003    0.5%  (0.8 MiB/launch)
+sweep 256      3/3/3                480 MiB          320 MiB    320 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+sweep 448      4/4/4                640 MiB          480 MiB    480 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+sweep 640      5/5/5                800 MiB          640 MiB    640 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+sweep 1024     7/7/7                1.1 GiB          960 MiB    960 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+
+skinny64_nt  (A 1 MiB, B 1.0 GiB .cg, C 8 MiB; installing 9 MiB per launch)
+rule           copies (A/B/C)        memory  gap, installing   gap, all   HBM/D  range  served from cache
+cold           229/3/229            5.0 GiB         2052 MiB   2066 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)  (reference)
+hot            1/1/1                1.0 GiB            0 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+footprint512   1/1/1                1.0 GiB            0 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+lru256         2/2/2                2.0 GiB            9 MiB   1033 MiB   0.998  0.000    0.2%  (1.7 MiB/launch)
+ours           58/1/58              1.5 GiB          513 MiB      0 MiB   1.000  0.000    0.0%  (0.3 MiB/launch)
+ours, NT x2    58/2/58              2.5 GiB          513 MiB   1033 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+sweep 0        1/1/1                1.0 GiB            0 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+sweep 64       8/1/8                1.1 GiB           63 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+sweep 128      15/1/15              1.1 GiB          126 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+sweep 192      22/1/22              1.2 GiB          189 MiB      0 MiB   0.998  0.000    0.2%  (2.0 MiB/launch)
+sweep 256      29/1/29              1.3 GiB          252 MiB      0 MiB   0.998  0.000    0.2%  (2.0 MiB/launch)
+sweep 320      37/1/37              1.3 GiB          324 MiB      0 MiB   0.999  0.000    0.1%  (1.2 MiB/launch)
+sweep 384      44/1/44              1.4 GiB          387 MiB      0 MiB   1.000  0.000    0.0%  (0.4 MiB/launch)
+sweep 448      51/1/51              1.4 GiB          450 MiB      0 MiB   1.000  0.000    0.0%  (0.3 MiB/launch)
+sweep 512      58/1/58              1.5 GiB          513 MiB      0 MiB   1.000  0.000    0.0%  (0.3 MiB/launch)
+sweep 640      72/1/72              1.6 GiB          639 MiB      0 MiB   1.000  0.000    0.0%  (0.3 MiB/launch)
+sweep 1024     115/1/115            2.0 GiB         1026 MiB      0 MiB   1.000  0.000    0.0%  (0.3 MiB/launch)
+
+HBM/D: the lowest of 3 repeats (traffic from other processes on the GPU can only add to it); range: highest minus lowest, * above 0.02.

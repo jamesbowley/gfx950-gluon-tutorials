@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from rotation_gap import CASES, OUT
+from rotation_gap import CASES, OUT, R_MIB
 
 MIB = 2**20
 L = 256
@@ -30,19 +30,21 @@ TOL = 0.01
 LABEL = {
     "p1fs": "probe read once", "p2fs": "probe read twice",
     "p1f1": "probe 1, filler 1 (equal use)", "p2f2": "probe 2, filler 2 (equal use)",
-    "p2f1": "probe 2, filler 1", "p3f2": "probe 3, filler 2",
+    "p2f1": "probe 2, filler 1", "p3f2": "probe 3, filler 2", "p3f1": "probe 3, filler 1",
+    "p1f2": "probe 1, filler 2",
     "p1fs-load": "default loads", "p1fs-cg": ".cg loads", "p1fs-store": "default stores", "p1fs-cs": ".cs stores",
 }
 PANELS = [
     ("A. Probe against streaming filler (read once per visit, never reused)", ["p1fs", "p2fs"],
      "fraction of the probe read from HBM", (110, 660)),
-    ("B. Probe against reused filler: reads per visit of each", ["p1f1", "p2f2", "p2f1", "p3f2"],
+    ("B. Probe against reused filler: reads per visit of each", ["p1f1", "p2f2", "p3f2", "p2f1", "p3f1", "p1f2"],
      "fraction of probe + filler read from HBM", (110, 660)),
     ("C. Probe read once against streaming filler of each access kind", ["p1fs-load", "p1fs-cg", "p1fs-store", "p1fs-cs"],
      "fraction of the probe read from HBM", (110, 1060)),
 ]
 STYLE = {"p1fs": ("C0", "o", "-"), "p2fs": ("C3", "s", "-"), "p1f1": ("C0", "o", "--"), "p2f2": ("C3", "s", "--"),
-         "p2f1": ("C1", "D", "-"), "p3f2": ("C2", "^", "-"), "p1fs-load": ("C0", "o", "-"),
+         "p2f1": ("C1", "D", "-"), "p3f2": ("C2", "^", "-"), "p3f1": ("C5", "P", "-."),
+         "p1f2": ("C4", "v", "-"), "p1fs-load": ("C0", "o", "-"),
          "p1fs-cg": ("C4", "v", "--"), "p1fs-store": ("C1", "D", "-"), "p1fs-cs": ("C2", "^", "--")}
 
 
@@ -114,6 +116,10 @@ def fig(cs, path):
     fig, axes = plt.subplots(3, 1, figsize=(10, 13))
     for ax, (title, keys, ylabel, xlim) in zip(axes, PANELS):
         ax.plot([xlim[0], L, L, xlim[1]], [0, 0, 1, 1], color="0.3", ls=":", lw=1.2, label="LRU cache of 256 MiB")
+        if "p2f1" in keys:
+            g = np.linspace(L, xlim[1], 200)
+            ax.plot(g, (g - R_MIB) / g, color="C1", ls=":", lw=1, label="W / (64 + W): probe cached, filler from HBM")
+            ax.plot(g, R_MIB / g, color="C4", ls=":", lw=1, label="64 / (64 + W): filler cached, probe from HBM")
         for k in keys:
             if k not in cs:
                 continue
@@ -173,12 +179,14 @@ def summary(d):
             "longest gap with data cached |", "|---|---|---|---|"]
     out += [f"| {k} ({LABEL[k]}) | " + " | ".join(num(g) for g in edges(cs[k])) + " |" for k in LABEL if k in cs]
     hv = halves(rs, cal)
-    out += ["", "### Checks", "", "| process | GPU | " + " | ".join(f"fill {k}: a, b (MiB)" for k in sorted(cal[tags[0]]["fill"]))
-            + " |", "|---" * (2 + len(cal[tags[0]]["fill"])) + "|"]
+    kinds = sorted({k for t in tags for k in cal[t]["fill"]})
+    out += ["", "### Checks", "", "| process | GPU | " + " | ".join(f"fill {k}: a, b (MiB)" for k in kinds)
+            + " |", "|---" * (2 + len(kinds)) + "|"]
     for t in tags:
         bdf = next(r["bdf"] for r in rs if r["tag"] == t)
-        out.append(f"| {t} | {bdf} | " + " | ".join(f"{a:.4f}, {b / MIB:.3f}" for _, (a, b) in sorted(cal[t]["fill"].items()))
-                   + " |")
+        fit = cal[t]["fill"]
+        out.append(f"| {t} | {bdf} | " + " | ".join(f"{fit[k][0]:.4f}, {fit[k][1] / MIB:.3f}" if k in fit else "-"
+                                                     for k in kinds) + " |")
     out += ["", "Largest difference between the two halves of the measured second, per case: "
             + ", ".join(f"{k} {v:.4f}" for k, v in sorted(hv.items())) + ".",
             f"Points: {len(rs)}. Replays flagged as stalls: {sum(r.get('stalls', 0) for r in rs)}."]

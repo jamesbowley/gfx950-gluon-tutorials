@@ -1,10 +1,13 @@
-# What the recorded runs already show (for review before any new GPU runs)
+# What the recorded runs show: warm-up, kinds of noise, and when to stop
 
 All figures here come from runs already recorded in `mre/results/stop/` (MI355X, `smci355-ccs-aus-m01-29`), made on
-the CPU by `mres/existing_results.py` in about 15 s. Every number in this page is in `numbers.md`. Percentages are
-against each run's late level (the mean of its last 60 s) unless stated. GPUs differ by up to 2.5%, so absolute
+the CPU by `mres/existing_results.py` in about 15 s. Every number in the figures is in `numbers.md`. Percentages
+are against each run's late level (the mean of its last 60 s) unless stated. GPUs differ by up to 2.5%, so absolute
 times are only compared within one GPU. `repeat/`, `nested/`, `recipe/` and `sets/` ran on GPU `05`; `long/`,
 `long900/`, `long1800/`, `start/alone/`, `thermal/` and `ringsize/` on GPU `f5`.
+
+Four GPU experiments of 1 Dec 2026 (`chain_span.sh`, GPU `05`) fill the gaps the recorded data left. Their results
+are in the tables here and in the section "The GPU runs of 1 Dec", but are not yet in the figures.
 
 The four default kernels:
 - `gemm_pb`: 4096 x 4096 x 8192, at the power limit all the time;
@@ -25,11 +28,27 @@ The four default kernels:
 - **For the memory-bound kernels, level shifts set everything.**
   - `read64` shifts by 0.3 to 0.6% about 12 times an hour, `skinny64_nt` by 0.2 to 0.3% about 8 times an hour.
   - Against the run's own late level, no stopping rule and no run length gets these kernels within 0.25%.
-  - What the nested analysis calls a "process" effect for these two kernels is as large as what the same
-    allocation does over the same time. It is most likely drift, not the process.
-- **The recipe's run-to-run sigma is probably too small for the kernels with level shifts.** Its 12 calibration runs
-  per kernel were about 5 s apart, so all of them fall within about a minute, inside one level. It gives 0.14%
-  (`read64`) and 0.085% (`skinny64_nt`). Two 33 s means 10 minutes apart differ by 0.20% and 0.26%.
+- **A new process adds nothing beyond its allocation.** Measured at the same spacing over 30 minutes (1 Dec), a
+  fresh process each time scatters no more than one long-lived allocation for `gemm_pb` and `read64`. For `gemm_lp`
+  and `skinny64_nt`, the extra 0.05% and 0.10% are about what a new allocation adds. So the nested analysis's
+  "process" effect of 0.15 to 0.20% for `read64` and `skinny64_nt` was drift.
+- **The run-to-run sigma has to be measured over more than a few minutes.** Over 30 minutes, the recipe's
+  0.5 s + 2 s result in a fresh process has these SDs:
+
+  | kernel | over 30 min (1 Dec) | chain 12 (runs 5 s apart) |
+  |---|---|---|
+  | gemm_pb | 0.083% | 0.12% |
+  | gemm_lp | 0.079% | - |
+  | read64 | 0.220% | 0.14% |
+  | skinny64_nt | 0.111% | 0.085% |
+
+  So chain 12's `read64` value was too small. It ran its 12 calibration runs within about a minute, inside one
+  level. `skinny64_nt`'s half hour on 1 Dec happened to be quiet (one allocation moved by only 0.038%), so its value
+  is probably a lower bound.
+- **A 2 s measurement carries the wobble's phase.** In the 1 Dec runs, slots of about 150 s (4.5 wobble cycles)
+  made successive 2 s results of `gemm_pb` on one allocation alternate. Even and odd slots differed by 0.16%
+  (correlation of neighbours -0.72), while the 140 s means between them did not alternate (-0.02%). Part of a 2 s
+  result's sigma is where in the 33 s cycle it fell.
 
 ## Part 1: warm-up
 
@@ -101,12 +120,16 @@ the process.
 *Left: within one run, the SD of the 1 s means split by time scale (after the fitted warm-up is removed). Right: the
 SD of one result from each source.*
 
-| SD of one result (%) | one 2 s mean | one 33 s mean | two 33 s means 300 s apart | allocation (nested) | process (nested) | run to run (recipe) |
-|---|---|---|---|---|---|---|
-| gemm_pb | 0.136 | 0.029 | 0.034 | 0.177 | 0.017 | 0.118 |
-| gemm_lp | 0.087 | 0.018 | 0.017 | n/a | n/a | n/a |
-| read64 | 0.241 | 0.180 | 0.185 | 0.000 | 0.197 | 0.144 |
-| skinny64_nt | 0.241 | 0.229 | 0.257 | 0.260 | 0.149 | 0.085 |
+| SD of one result (%) | one 2 s mean | one 33 s mean | two 33 s means 300 s apart | allocation (nested) | process (nested) | run to run (chain 12) | run to run over 30 min (1 Dec) |
+|---|---|---|---|---|---|---|---|
+| gemm_pb | 0.136 | 0.029 | 0.034 | 0.177 | 0.017 | 0.118 | 0.083 |
+| gemm_lp | 0.087 | 0.018 | 0.017 | 0.140 (1 Dec) | 0.037 (1 Dec) | n/a | 0.079 |
+| read64 | 0.241 | 0.180 | 0.185 | 0.000 | 0.197 | 0.144 | 0.220 |
+| skinny64_nt | 0.241 | 0.229 | 0.257 | 0.260 | 0.149 | 0.085 | 0.111 |
+
+The nested allocation SD is for one ring of the cache rule's sets (8 or 9). The two run-to-run columns are a fresh
+process with up to 100 sets, which averages most of the allocation out. The figure does not include the 1 Dec
+columns.
 
 - **For `gemm_pb`, a 33 s mean is 6 times more precise than the allocation** (0.029% against 0.177%; `gemm_short`
   0.016% against 0.615%). Measuring one allocation for longer doesn't help, but more sets per ring do.
@@ -149,8 +172,12 @@ is.*
 | read64 | 0.125% | 0.187% | 0.179% | 0.199% | 0.196% | 0.209% |
 | skinny64_nt | 0.059% | 0.113% | 0.186% | 0.259% | 0.220% | 0.222% |
 
-- **The GEMMs barely drift after the warm-up.** For `gemm_pb`, the steady part follows the socket temperature by
-  only +0.033% per C (r = +0.27), over a range of 0.6 C per run. Between repeats it is 0.064%.
+- **The GEMMs barely drift after the warm-up.**
+  - For `gemm_pb`, the steady part follows the socket temperature by only +0.033% per C (r = +0.27), over a range
+    of 0.6 C per run. Between repeats it is 0.064%.
+  - `gemm_lp` (3 cold repeats of 900 s on one allocation, 1 Dec, GPU 05, `repeat_lp/`): two 33 s means differ by
+    0.010 to 0.013% when adjacent, and 0.015 to 0.021% when 300 s apart. The three repeats' steady means agree
+    within an SD of 0.010% (138.16, 138.18 and 138.19 us), over 49 minutes.
 - **`read64` reaches its full drift within 100 s and stays there,** as level shifts would. It shifts by 0.34 to
   0.64% about 12 times an hour.
 - **`skinny64_nt` keeps rising to 600 s:** its shifts are smaller (0.21 to 0.26%) and rarer (8 an hour).
@@ -178,6 +205,19 @@ per ring. (c) Cold runs from the start: repeats on one allocation against new al
   - `gemm_short`: 0.26% at 33 sets, 0.12% at 264.
   
   Part of the allocation effect is shared between the sets of one ring.
+- **`skinny64_nt` doesn't fit this test well** (1 Dec, GPU 05, `ringsize_nt/`: 8 rings each of 2, 4, 8 and 16 sets
+  in 2 processes, not yet in the figure):
+
+  | sets per ring | 2 | 4 | 8 | 16 |
+  |---|---|---|---|---|
+  | ring SD % (95% interval) | 0.18 (0.12 to 0.40) | 0.35 (0.23 to 0.78) | 0.28 (0.18 to 0.61) | 0.13 (0.08 to 0.28) |
+
+  - The SD doesn't fall steadily with more sets, and its intervals overlap.
+  - Small rings run 1.5 to 2% slower than the 63-set ring (about 180 against 176.3 to 176.7 us). In `sets/`, rings
+    of 8 to 32 sets read 0.998 to 0.999 of D from HBM against 1.000 for 63, so part of the data stays cached. With only
+    `.cg` loads of its 1 GiB B, its few default-hint tensors are what the cache keeps.
+  - So for `skinny64_nt` the ring size changes more than the allocation. Its allocation effect is best read from
+    `sets/` (0.73% per set) and from the 1 Dec fresh processes (0.10%, at 63 sets).
 - **(c) Repeating from cold can't separate allocation from drift.**
   - Repeats on one allocation (GPU 05) spread by 0.04 to 0.14%.
   - New allocations (GPU f5) spread by 0.15 to 0.40%, and 1.3% for `gemm_short`.
@@ -195,16 +235,39 @@ per ring. (c) Cold runs from the start: repeats on one allocation against new al
 | read64 | 0.000 (0 to 0.130) | 0.197 (0.108 to 0.503) | 0.127 (0.076 to 0.366) | 0.144 (0.110 to 0.208) |
 | skinny64_nt | 0.260 (0.187 to 0.358) | 0.149 (0.041 to 0.430) | 0.136 (0.082 to 0.392) | 0.085 (0.060 to 0.144) |
 | gemm_short | 0.615 (0.458 to 0.830) | 0.000 (0 to 0.417) | 0.105 (0.063 to 0.302) | 0.367 (0.260 to 0.623) |
+| gemm_lp (1 Dec) | 0.140 (0.102 to 0.191) | 0.037 (0 to 0.148) | 0.010 (3 repeats) | 0.079 (over 30 min) |
 
 - **You can't run a new process on the same allocation, but the comparison you suggested works.** The nested design
   varies the allocation inside each process, so the process part is what is left between process means. Comparing
-  it with repeats of the same allocation over the same time separates a process effect from drift.
-- **No kernel shows a process effect larger than its drift.**
-  - For `gemm_pb` and `gemm_short` the process part is near 0.
+  it with the same allocation over the same time separates a process effect from drift.
+- **In the recorded data, no kernel shows a process effect larger than its drift.**
+  - For `gemm_pb`, `gemm_short` and `gemm_lp` the process part is near 0.
   - For `read64` and `skinny64_nt` it is 0.15 to 0.20%, the same as the same allocation does over 16 minutes
     (0.13 to 0.14%).
   
   The nested processes were 11 minutes apart, so their "process" part includes the level shifts.
+
+**Measured at the same spacing (1 Dec, `stop_span.py`, GPU 05, `span/`).** For each kernel, 12 slots of about 150 s
+over 28 minutes. Each slot holds one recipe result (0.5 s + 2 s) from a long-lived process on one allocation of up
+to 100 sets ("same allocation"), then one from a fresh process with a new allocation ("new process"). Both started
+after the same idle gap. In between, the long-lived process ran the kernel for 140 s.
+
+| SD over 28 min (%, 95% interval) | same allocation, 0.5 s + 2 s | same allocation, 140 s means | new process, 0.5 s + 2 s | what a new process adds: sqrt(new^2 - same^2) | new - same, mean |
+|---|---|---|---|---|---|
+| gemm_pb | 0.094 (0.067 to 0.160) | 0.037 (0.026 to 0.062) | 0.083 (0.059 to 0.142) | 0 | +0.11% |
+| gemm_lp | 0.065 (0.046 to 0.110) | 0.034 (0.024 to 0.058) | 0.079 (0.056 to 0.134) | 0.045 | +0.01% |
+| read64 | 0.266 (0.188 to 0.451) | 0.136 (0.096 to 0.231) | 0.220 (0.156 to 0.373) | 0 | +0.03% |
+| skinny64_nt | 0.038 (0.027 to 0.065) | 0.027 (0.019 to 0.046) | 0.111 (0.079 to 0.189) | 0.104 | -0.27% |
+
+- **For `gemm_pb` and `read64`, a new process adds nothing:** fresh processes scatter no more than one allocation
+  does. The spread is the 2 s measurement's own noise, plus the level shifts for `read64`.
+- **For `gemm_lp` and `skinny64_nt`, a new process adds 0.05 and 0.10%,** about what a new 100- or 63-set allocation
+  is expected to add (`sets/`: 0.73% per set / sqrt(63) = 0.09% for `skinny64_nt`). The long-lived `skinny64_nt`
+  allocation happened to be 0.27% slower than the fresh ones on average.
+- **`skinny64_nt` had a quiet half hour:** the same allocation moved by only 0.038%, so it saw few level shifts this
+  time. Its sigma over a session with shifts is likely nearer `read64`'s.
+- **So the process is not a source of its own.** A result's error between runs is the allocation, averaged by the
+  number of sets, plus the drift and level shifts over the time between the runs.
 
 ## Part 3: regions and stopping points
 
@@ -259,32 +322,25 @@ per ring. (c) Cold runs from the start: repeats on one allocation against new al
 | read64 | none | 1.15% | 0.89% | 0.82% | 0.82% |
 | skinny64_nt | none | 0.93% | 0.90% | 0.58% | 0.56% |
 
-## The GPU runs that complete this page (running since 1 Dec 2026, 15:58 UTC)
+## The GPU runs of 1 Dec
 
-The recorded data can't answer four questions. `mre/results/stop/logs/chain_span.sh` runs them on HIP 1
-(`0000:05`, the GPU of `nested/`, `recipe/` and `repeat/`), one after the other, with nothing else on the node. It
-takes about 3.7 h.
+`mre/results/stop/logs/chain_span.sh` ran four experiments on HIP 1 (`0000:05`, the GPU of `nested/`, `recipe/` and
+`repeat/`), one after the other, from 15:58 to 19:27 UTC, with nothing else on the node. Their results are in the
+sections above.
 
-1. **The run-to-run sigma over a span longer than the level shifts, and a process effect at the same spacing as the
-   drift** (`stop_span.py` -> `span/`, about 2.2 h). For each of the four default kernels, 12 slots of about 150 s
-   alternate two kinds of measurement:
-   - one long-lived process on one allocation of up to 100 sets: the recipe's 0.5 s + 2 s, then 140 s of the
-     kernel, which keeps the GPU at the kernel's own temperature and records the drift continuously;
-   - a fresh process with a new allocation: the recipe's 0.5 s + 2 s, as in chain 12.
+| experiment | script, results | what it settled | section |
+|---|---|---|---|
+| a recipe result over 28 min, one long-lived allocation against a fresh process per slot, 4 kernels | `stop_span.py`, `span/` | the run-to-run sigma over a span with level shifts; the process adds nothing beyond its allocation | In short; Process |
+| `gemm_lp`: 6 processes x 8 rings x 2 blocks | `stop_nested.py`, `nested_lp/` | allocation SD 0.14%, process 0.04% (up to 0.15%) | Budget; Process |
+| `skinny64_nt`: 8 rings each of 2, 4, 8 and 16 sets | `stop_ringsize.py` (a `skinny64_nt` entry added), `ringsize_nt/` | the ring size changes this kernel's caching, not only its allocation | Allocation |
+| `gemm_lp`: 3 cold repeats of 900 s on one allocation | `stop_repeat.py`, `repeat_lp/` | no drift: steady means within 0.010% over 49 min | Drift |
 
-   Before the long-lived process resumes, the GPU idles for as long as the fresh process took to build its sets, so
-   both measurements start after about the same idle gap. Over 30 minutes, the SD of the long-lived process's values
-   is drift alone. The fresh processes' SD is the sigma a comparison should use. The difference of their squares is
-   what a new allocation and process add, at identical spacing.
-2. **`gemm_lp`'s allocation and process** (`stop_nested.py` -> `nested_lp/`: 6 processes x 8 rings x 2 blocks,
-   about 25 min). Its recipe sigma comes from item 1.
-3. **Ring size for `skinny64_nt`** (`stop_ringsize.py` -> `ringsize_nt/`: rings of 2, 4, 8 and 16 sets, 4 rings each,
-   2 processes, about 15 min). At 1,033 MiB per set, 2 sets already give the 512 MiB cache gap.
-4. **`gemm_lp`'s drift over 900 s on one allocation** (`stop_repeat.py` -> `repeat_lp/`: 3 cold repeats, about
-   55 min). So far it has one 900 s run.
-
-After the chain, `existing_results.py` will add these to the figures and tables above. Then comes Phase B: the
-quick script and its validation runs.
+**Still open:**
+- **`skinny64_nt`'s sigma over a session with level shifts.** Its half hour on 1 Dec was quiet (one allocation moved
+  by 0.038%). A longer span, or several sessions, would show whether it reaches `read64`'s 0.22%.
+- **Folding the 1 Dec runs into the figures.** `common/data.py` doesn't read `span/`, `nested_lp/`, `ringsize_nt/`
+  or `repeat_lp/` yet, so `p2_budget`, `p2_allocation`, `p2_process` and `p3_stop_at_t` still use chain 12's sigma
+  and lack `gemm_lp`'s nested numbers.
 
 ## Reproducing
 

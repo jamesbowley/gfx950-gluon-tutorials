@@ -2,3 +2,5 @@ chain_span start 2026-12-01T15:58:48Z
 span done 2026-12-01T18:03:08Z
 nested_lp done 2026-12-01T18:25:50Z
 ringsize_nt done 2026-12-01T18:38:48Z
+repeat_lp done 2026-12-01T19:27:28Z
+end 2026-12-01T19:27:28Z

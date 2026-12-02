@@ -14,6 +14,7 @@ Cases (P = probe reads per visit, F = filler reads per visit, "s" = streaming fi
   p1fs, p2fs         probe against streaming filler (default loads)
   p1f1, p2f2         probe and reused filler used equally
   p2f1, p3f2         probe used once more than the reused filler
+  p3f1, p1f2         a third probe read in the unequal case; the mirror case (filler re-read)
   p1fs-cg, p1fs-store, p1fs-cs   streaming filler with .cg loads, default stores, .cs stores
   fill-<kind>        filler alone (its HBM cost per byte and per launch)
 
@@ -23,6 +24,7 @@ results/mi355x/rotation_gap/rows_<tag>.jsonl; rotation_gap_plot.py turns them in
 
     HIP_VISIBLE_DEVICES=0 python rotation_gap.py --tag p0                 # ~10 min
     HIP_VISIBLE_DEVICES=0 python rotation_gap.py --plan warmup --tag w0   # ~1 min: warm-up 0 against 0.5 s
+    HIP_VISIBLE_DEVICES=0 python rotation_gap.py --plan extra --tag e0    # ~5 min: p3f1, p1f2, more store gaps
 """
 
 import argparse
@@ -51,6 +53,7 @@ KINDS = {"load": ("load", ""), "cg": ("load", ".cg"), "store": ("store", ""), "c
 CASES = {  # name: (P, F or "s", filler kind)
     "p1fs": (1, "s", "load"), "p2fs": (2, "s", "load"),
     "p1f1": (1, 1, "load"), "p2f2": (2, 2, "load"), "p2f1": (2, 1, "load"), "p3f2": (3, 2, "load"),
+    "p3f1": (3, 1, "load"), "p1f2": (1, 2, "load"),
     "p1fs-cg": (1, "s", "cg"), "p1fs-store": (1, "s", "store"), "p1fs-cs": (1, "s", "cs"),
 }
 GAPS_AB = [64, 128, 192, 224, 240, 248, 256] + list(range(264, 521, 8)) + [544, 576, 640]
@@ -63,6 +66,8 @@ PLANS = {
             + [("p1fs", sorted(set(GAPS_AB) | set(GAPS_C)))]
             + [(c, GAPS_C) for c in ("p1fs-cg", "p1fs-store", "p1fs-cs")],
     "warmup": [(c, WARMUP_GAPS) for c in ("p1fs", "p2fs", "p3f2")],
+    "extra": [(c, GAPS_AB) for c in ("p3f1", "p1f2")]
+             + [("p1fs-store", [64] + [g for g in GAPS_AB if g not in GAPS_C])],
 }
 
 

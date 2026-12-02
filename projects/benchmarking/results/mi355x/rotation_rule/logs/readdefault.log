@@ -1,0 +1,10 @@
+
+read64  (x 64 MiB, out 0 MiB; installing 64 MiB per launch)
+rule           copies (x/out)        memory  shortest gap   HBM/D  range  served from cache
+cold           33/1                 2.1 GiB      2048 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)  (reference)
+hot            1/1                   64 MiB         0 MiB   0.000  0.000  100.0%  (64.0 MiB/launch)
+footprint512   8/8                  512 MiB       448 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+lru256         5/5                  320 MiB       256 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)
+ours           9/1                  576 MiB       512 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+
+HBM/D: the lowest of 3 repeats (traffic from other processes on the GPU can only add to it); range: highest minus lowest, * above 0.02.

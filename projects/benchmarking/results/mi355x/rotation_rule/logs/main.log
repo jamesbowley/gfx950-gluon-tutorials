@@ -1,0 +1,28 @@
+
+gemm_pb  (A 64 MiB, B 64 MiB, C 32 MiB; installing 160 MiB per launch)
+rule           copies (A/B/C)        memory  gap, installing   gap, all   HBM/D  range  served from cache
+cold           14/14/14             2.2 GiB         2080 MiB   2080 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)  (reference)
+hot            1/1/1                160 MiB            0 MiB      0 MiB   0.166  0.001   83.4%  (133.4 MiB/launch)
+footprint512   4/4/4                640 MiB          480 MiB    480 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+lru256         3/3/3                480 MiB          320 MiB    320 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+ours           5/5/5                800 MiB          640 MiB    640 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+
+read64  (x 64 MiB .cg, out 0 MiB; installing 0 MiB per launch)
+rule           copies (x/out)        memory  gap, installing   gap, all   HBM/D  range  served from cache
+cold           33/1                 2.1 GiB            0 MiB   2048 MiB   0.998  0.000    0.0%  (0.0 MiB/launch)  (reference)
+hot            1/1                   64 MiB            0 MiB      0 MiB   0.836  0.000   16.2%  (10.3 MiB/launch)
+footprint512   8/8                  512 MiB            0 MiB    448 MiB   0.983  0.000    1.4%  (0.9 MiB/launch)
+lru256         5/5                  320 MiB            0 MiB    256 MiB   0.973  0.000    2.4%  (1.6 MiB/launch)
+ours           1/1                   64 MiB            0 MiB      0 MiB   0.836  0.001   16.2%  (10.4 MiB/launch)
+ours, NT x2    2/1                  128 MiB            0 MiB     64 MiB   0.928  0.000    6.9%  (4.4 MiB/launch)
+
+skinny64_nt  (A 1 MiB, B 1.0 GiB .cg, C 8 MiB; installing 9 MiB per launch)
+rule           copies (A/B/C)        memory  gap, installing   gap, all   HBM/D  range  served from cache
+cold           229/3/229            5.0 GiB         2052 MiB   2066 MiB   1.000  0.000    0.0%  (0.0 MiB/launch)  (reference)
+hot            1/1/1                1.0 GiB            0 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+footprint512   1/1/1                1.0 GiB            0 MiB      0 MiB   0.998  0.000    0.2%  (2.1 MiB/launch)
+lru256         2/2/2                2.0 GiB            9 MiB   1033 MiB   0.998  0.000    0.2%  (1.7 MiB/launch)
+ours           58/1/58              1.5 GiB          513 MiB      0 MiB   1.000  0.000    0.0%  (0.3 MiB/launch)
+ours, NT x2    58/2/58              2.5 GiB          513 MiB   1033 MiB   1.000  0.000   -0.0%  (-0.0 MiB/launch)
+
+HBM/D: the lowest of 3 repeats (traffic from other processes on the GPU can only add to it); range: highest minus lowest, * above 0.02.
