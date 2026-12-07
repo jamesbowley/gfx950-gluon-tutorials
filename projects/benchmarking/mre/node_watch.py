@@ -68,11 +68,25 @@ def _proc_detail(pid):
     return vram, ev, q
 
 
+CHECKPOINT_S = 300.0
+
+
+def _save(out, fast, slow, events, cards):
+    tmp = out + ".tmp.npz"
+    np.savez_compressed(tmp, fast=np.array(fast, dtype=np.float64), slow=np.array(slow, dtype=np.float64),
+                        fast_cols=np.array(["t", "kfd_processes"] + STAT + ["cpu_busy", "cpu_idle", "cpu_iowait"]),
+                        slow_cols=np.array(["t", "load1"] + VMSTAT + ["vram_used_" + c.split("/")[-2][5:7] for c in cards]))
+    os.replace(tmp, out + ".npz")
+    json.dump(events, open(out + "_events.json.tmp", "w"))
+    os.replace(out + "_events.json.tmp", out + "_events.json")
+
+
 def watch(out):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     stop = []
-    signal.signal(signal.SIGINT, lambda *a: stop.append(1))
-    signal.signal(signal.SIGTERM, lambda *a: stop.append(1))
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, lambda *a: stop.append(1))
+    last_ck = time.time()
     cards = sorted(glob.glob("/sys/bus/pci/devices/*/mem_info_vram_used"))
     fast, slow, events = [], [], []
     known, detail = set(), {}
@@ -106,12 +120,12 @@ def watch(out):
             la = _read("/proc/loadavg").split()
             slow.append([t, float(la[0]) if la else 0.0] + [vm.get(k, 0) for k in VMSTAT]
                         + [int(_read(c).strip() or 0) for c in cards])
+        if t - last_ck >= CHECKPOINT_S:
+            _save(out, fast, slow, events, cards)
+            last_ck = t
         nxt += TICK_S
         time.sleep(max(0.0, nxt - time.time()))
-    np.savez_compressed(out + ".npz", fast=np.array(fast, dtype=np.float64), slow=np.array(slow, dtype=np.float64),
-                        fast_cols=np.array(["t", "kfd_processes"] + STAT + ["cpu_busy", "cpu_idle", "cpu_iowait"]),
-                        slow_cols=np.array(["t", "load1"] + VMSTAT + ["vram_used_" + c.split("/")[-2][5:7] for c in cards]))
-    json.dump(events, open(out + "_events.json", "w"))
+    _save(out, fast, slow, events, cards)
 
 
 def analyse(run_dir):

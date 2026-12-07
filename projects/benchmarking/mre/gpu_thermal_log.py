@@ -46,8 +46,8 @@ def main():
     paths = sorted(glob.glob("/sys/bus/pci/devices/*/pm_metrics"))
     bdfs = [p.split("/")[-2] for p in paths]
     stop = []
-    signal.signal(signal.SIGINT, lambda *_: stop.append(1))
-    signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, lambda *_: stop.append(1))
     wall, mono, rows = [], [], []
     nxt = time.time()
     last_ck = time.time()

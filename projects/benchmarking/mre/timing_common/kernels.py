@@ -40,14 +40,16 @@ def read_kernel(x_ptr, out_ptr, n_elem, BLOCK: tl.constexpr, NPROG: tl.constexpr
     tl.store(out_ptr + pid, tl.sum(acc, axis=0))
 
 
-def make_read(nbytes, programs_per_cu=4, block=4096, device="cuda", x=None):
-    """x: a float32 tensor of the right size to read instead of a fresh allocation."""
+def make_read(nbytes, programs_per_cu=4, block=4096, device="cuda", x=None, out=None):
+    """x: a float32 tensor of the right size to read instead of a fresh allocation; out: the
+    partial sums (NUM_CUS * programs_per_cu float32) to write instead of a fresh allocation."""
     n_elem = nbytes // 4
     n_elem -= n_elem % block
     nprog = NUM_CUS * programs_per_cu
     if x is None:
         x = torch.randn(n_elem, device=device, dtype=torch.float32)
-    out = torch.empty(nprog, device=device, dtype=torch.float32)
+    if out is None:
+        out = torch.empty(nprog, device=device, dtype=torch.float32)
 
     def launch():
         read_kernel[(nprog,)](x, out, n_elem, BLOCK=block, NPROG=nprog, num_warps=4)
@@ -328,11 +330,18 @@ def _load_v9(hinted=False):
     return mod
 
 
-def make_square(K, M=4096, N=4096, device="cuda", dtype=torch.float16, hints=None):
+def make_square(K, M=4096, N=4096, device="cuda", dtype=torch.float16, hints=None, a=None, b=None, c=None,
+                variants=()):
+    """a (M, K), b (K, N) with K contiguous, c (M, N): tensors to use instead of fresh allocations.
+    variants: names of timing_common.ablate variants; info["variants"][name] launches that variant
+    on the same tensors."""
     v9 = _load_v9(hinted=hints is not None)
-    a = torch.randn((M, K), device=device, dtype=dtype)
-    b = torch.randn((N, K), device=device, dtype=dtype).T  # (K, N), K contiguous, as bench.py
-    c = torch.empty((M, N), device=device, dtype=dtype)
+    if a is None:
+        a = torch.randn((M, K), device=device, dtype=dtype)
+    if b is None:
+        b = torch.randn((N, K), device=device, dtype=dtype).T  # (K, N), K contiguous, as bench.py
+    if c is None:
+        c = torch.empty((M, N), device=device, dtype=dtype)
     BM = BN = 256
     grid_mn = triton.cdiv(M, BM) * triton.cdiv(N, BN)
     kern = v9.v9_beyond_hotloop
@@ -355,6 +364,9 @@ def make_square(K, M=4096, N=4096, device="cuda", dtype=torch.float16, hints=Non
 
     info = dict(kernel="square", name="v9_beyond_hotloop", bytes=(M * K + K * N + M * N) * 2,
                 flops=2 * M * N * K, size=f"K{K}", grid=grid_mn, tensors=(a, b, c))
+    if variants:
+        from timing_common import ablate
+        info["variants"] = {v: ablate.launcher(kern, args, kw, (grid_mn, 1), v) for v in variants}
     return launch, check, info
 
 

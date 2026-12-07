@@ -213,11 +213,16 @@ per ring. (c) Cold runs from the start: repeats on one allocation against new al
   | ring SD % (95% interval) | 0.18 (0.12 to 0.40) | 0.35 (0.23 to 0.78) | 0.28 (0.18 to 0.61) | 0.13 (0.08 to 0.28) |
 
   - The SD doesn't fall steadily with more sets, and its intervals overlap.
-  - Small rings run 1.5 to 2% slower than the 63-set ring (about 180 against 176.3 to 176.7 us). In `sets/`, rings
-    of 8 to 32 sets read 0.998 to 0.999 of D from HBM against 1.000 for 63, so part of the data stays cached. With only
-    `.cg` loads of its 1 GiB B, its few default-hint tensors are what the cache keeps.
-  - So for `skinny64_nt` the ring size changes more than the allocation. Its allocation effect is best read from
-    `sets/` (0.73% per set) and from the 1 Dec fresh processes (0.10%, at 63 sets).
+  - Every ring short of the full 63 sets runs about 2% slower: about 180 us at 2 to 16 sets against 176.3 to
+    176.7 us. In `sets/`, rings of 8, 16 and 32 sets were 1.8 to 2.2% slower than all 63 sets of the same
+    allocation, in the same process.
+  - The cause is not known. Caching doesn't explain it: those rings read 0.998 to 0.999 of D from HBM, so about
+    2 MiB of 1,033 MiB per dispatch came from cache. That is too little to matter, and data from cache should make a
+    kernel faster, not slower. `skinny64`, the same GEMM with default loads, stays within 0.3% of its full ring at
+    every size, so the effect comes with the `.cg` loads. `cache_rotating_buffers.md` lists it as open ("Why
+    `skinny64_nt` is slower, not faster, when its small tensors stay partly cached").
+  - So for `skinny64_nt` the ring size changes the time by more than the allocation does. Its allocation effect is
+    best read from `sets/` (0.73% per set) and from the 1 Dec fresh processes (0.10%, at 63 sets).
 - **(c) Repeating from cold can't separate allocation from drift.**
   - Repeats on one allocation (GPU 05) spread by 0.04 to 0.14%.
   - New allocations (GPU f5) spread by 0.15 to 0.40%, and 1.3% for `gemm_short`.

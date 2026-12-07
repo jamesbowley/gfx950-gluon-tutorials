@@ -1,9 +1,10 @@
 """Shared pieces of the "when to stop timing" study (stop_event_ab, stop_long, stop_cooldown,
 stop_sim, stop_tune; runbook: ../stop_runbook.md).
 
-Kernels: KERNELS below. Each kernel's inputs rotate over max(8, ceil(512 MiB / D) + 1) sets (D: bytes
-one dispatch moves), and a 512 MiB read runs once after allocation, so the first timed dispatch
-does not find the inputs' initialisation writes in the caches.
+Kernels: KERNELS below. Each tensor of a kernel rotates over its own copies (timing_common.rotation;
+build(rule="sets") gives the earlier whole sets, max(8, ceil(512 MiB / D) + 1) of them, D: bytes one
+dispatch moves), and a 512 MiB read runs once after allocation, so the first timed dispatch does not
+find the inputs' initialisation writes in the caches.
 
 Timing: a graph of at least 4 ms of dispatches (graph_time.size_graph), replayed back to back with
 an event after every replay (timing_common.boundary). Power, clocks and temperatures: the 1 ms
@@ -81,11 +82,21 @@ def _strip(info):
     return {k: v for k, v in info.items() if k != "tensors"}
 
 
-def build(name, seed=0):
-    """Rotating input sets of kernel `name`: (launchers, info). The first set is checked."""
+def build(name, seed=0, rule="per_tensor"):
+    """Rotating inputs of kernel `name`: (launchers, info). The first dispatch is checked.
+    rule: "per_tensor" (timing_common.rotation: each tensor its own copies) or "sets" (whole sets,
+    n_sets of the bytes of a set, as in the runs before 2026-12-07)."""
     import torch
     from timing_common import kernels
     spec = KERNELS[name]
+    if rule == "per_tensor":
+        from timing_common import rotation
+        launchers, info = rotation.build(spec, seed=seed)
+        flush_read()
+        info.update(kernel_name=name, label=spec["label"], sets=info["period"], set_bytes=info["bytes"],
+                    sets_rule=rotation.RULE, flush_bytes=FLUSH_BYTES, seed=seed)
+        return launchers, info
+    assert rule == "sets", rule
     launchers, info, sets, ptrs = [], None, None, []
     s = 0
     while sets is None or s < sets:

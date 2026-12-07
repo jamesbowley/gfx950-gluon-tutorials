@@ -17,9 +17,17 @@ new machine. Never commit it, and cite only public sources in anything committed
 |---|---|---|
 | 1 No rotating buffer | Done: the sizing rule, measured and checked | [`cache_rotating_buffers.md`](cache_rotating_buffers.md) |
 | 2 Eager launches instead of graph replay, 3 Profiling while timing | Done: the method, graph overhead, launcher overhead, the recipe as a helper | [`kernel_timing.md`](kernel_timing.md), [`timing_notes.md`](timing_notes.md), [`experiments_todo.md`](experiments_todo.md) |
-| 4 Kernel taken out of a model without its clock | Measured on Qwen3 inference and training | [`llm_power/README.md`](llm_power/README.md) |
-| 6 Timing before steady state | The transition out of idle measured (warm-up 50 ms); 25 five-minute runs: settling and run-to-run spread measured; when to stop timing open | [`power_clock.md`](power_clock.md), [`timing_notes.md`](timing_notes.md) |
-| 5, 7 to 11 | Not started | |
+| 4 Kernel taken out of a model without its clock | Measured on Qwen3 inference and training; the same kernel next to low-power, memory and power-bound neighbours and after host gaps (blog sweep, first pass) | [`llm_power/README.md`](llm_power/README.md), [`mre/results/blog/neighbours/`](mre/results/blog/neighbours/summary.md) |
+| 6 Timing before steady state | The transition out of idle measured (warm-up 50 ms); when to stop timing answered (the window test); quick against repeatable recipes compared; the start-state experiment (cold, hot0, hot60) running | [`power_clock.md`](power_clock.md), [`stopping_method.md`](stopping_method.md), [`mres/results/quick_vs_repeatable/`](mres/results/quick_vs_repeatable/summary.md) |
+| 3 Profiling while timing | Blog sweep, first pass: trace, `--pmc` with 1 and 8 counters, ATT over 10 dispatches, against the recipe | [`mre/results/blog/profiler/`](mre/results/blog/profiler/summary.md) |
+| 5 Roofline at the boost clock | Percent of peak at the boost, mean and slowest-XCD clock, from the recorded 300 s runs | [`mres/results/roofline_clock/`](mres/results/roofline_clock/summary.md) |
+| 7 Input data | Blog sweep, first pass: six fills and bf16 on four kernels | [`mre/results/blog/fills/`](mre/results/blog/fills/summary.md) |
+| 8 Flushing caches the wrong way | do_bench as shipped (write flush), with a read flush, with none, and do_bench_cudagraph, against the recipe | [`mre/results/blog/dobench/`](mre/results/blog/dobench/summary.md) |
+| 9 Locking the clock | MI350X: `pad_lock.py`. MI355X: free-running mode done; capped modes set by hand (`blog_lock.py --label`) | [`mre/results/blog/lock/`](mre/results/blog/lock/summary.md) |
+| 10 Part-to-part spread | 4 of 8 GPUs (`stop_consistency.py`); `blog_parts.py` ready for all 8 when the node is free | [`mre/results/stop/consistency/`](mre/results/stop/consistency/summary.md) |
+| 11 Deleting instructions | Blog sweep, first pass: v9 with the global loads, the LDS reads or both deleted from its AMDGCN; time, clock and cycles | [`mre/results/blog/ablation/`](mre/results/blog/ablation/summary.md) |
+
+The blog sweep's index, with what each first-pass number needs before it is quoted: [`mre/results/blog/README.md`](mre/results/blog/README.md).
 
 The investigation is split into three parts, one document each:
 1. **How to time:** [`kernel_timing.md`](kernel_timing.md) (methods, launch overhead, graphs and
@@ -169,6 +177,14 @@ From `mre/`:
 | Does `--pmc` reset the caches | `python pmc_reset_check.py` | about 1 min | `results/pmc_reset/` |
 | TLB: 1 to 128 GiB of rotation | `python tlb.py`, then `python tlb.py --pmc --only 0,5`; see `tlb.md` | about 20 min, 136 GiB free | `results/tlb/` |
 | LLM power by phase | see [`llm_power/README.md`](llm_power/README.md) | 1 to 7 min each | `llm_power/results/` |
+| Blog sweep: input fills | `python3 blog_fills.py` (`--groups`, `--full`, `--summary`) | about 18 min | `results/blog/fills/` |
+| Blog sweep: deleting instructions | `python3 blog_ablation.py` | about 5 min | `results/blog/ablation/` |
+| Blog sweep: do_bench and flushes | `python3 blog_dobench.py` | about 15 min | `results/blog/dobench/` |
+| Blog sweep: neighbours and host gaps | `python3 blog_neighbours.py` (under rocprofv3 itself) | about 30 min | `results/blog/neighbours/` |
+| Blog sweep: profiler while timing | `python3 blog_profiler.py` (one process per method) | about 40 min | `results/blog/profiler/` |
+| Blog sweep: clock caps, set by hand | `python3 blog_lock.py --label <mode>` | about 6 min per mode | `results/blog/lock/` |
+| Blog sweep: all 8 GPUs | `python3 blog_parts.py --gpus 0,1,2,3,4,5,6,7` | about 20 min, whole node | `results/blog/parts/` |
+| Blog sweep: roofline, quick against repeatable (CPU) | `python3 mres/roofline_clock.py`, `python3 mres/quick_vs_repeatable.py` | seconds | `mres/results/` |
 
 ## Gotchas met so far
 

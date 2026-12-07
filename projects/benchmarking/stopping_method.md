@@ -23,6 +23,13 @@ this stops after 20 s for kernels that aren't power-bound, with the result withi
 run's late level. Power-bound kernels stop after 66 to 85 s, within 0.34%. That wait is the chip
 heating up, not statistics; the firmware check makes only those kernels pay it.
 
+**If 1% is enough and the starting state isn't known, a fixed setting does it in at most 30 s**
+(stage 2b). Discard 25 s and measure 5 s when the firmware shows the kernel at the power limit
+over 2 to 10 s. Otherwise discard 3 s and measure 2 s. Both hold from cold, from hot, and after a
+60 s gap (which is a cold start). For power-bound kernels the time is all warm-up bias. For the
+others the remaining error is the spread between processes. 0.5% isn't reachable within 30 s;
+it needs longer discards for power-bound kernels and repeats for the others.
+
 **What the test can't see:** where the buffers landed in memory, which process ran the kernel,
 level shifts that come later, and the coolant's slow wander (about ±0.5 C, worth up to about
 0.1% for a power-bound kernel; stage 2). Two results of the same kernel still differ by about 0.1 to
@@ -33,7 +40,10 @@ is: the SD of one result between processes, sigma, measured once per kind of ker
 The recipe (`mre/stop_recipe.py`):
 1. **One measurement is one process.** Build at least 32 separately allocated input sets, then
    replay the kernel until the stopping test passes, or 300 s ("not settled"). The result is the
-   mean of the last window.
+   mean of the last window. Better: rotate each tensor over its own copies, at least 32 of each
+   (`mre/timing_common/rotation.py`, the default of `stop_common.build` since 7 Dec). Whole sets
+   count `.cg` tensors that install nothing in the cache, and leave the others partly cached
+   (stage 2b). `stop_recipe.py` itself still builds whole sets.
 2. **Measure each version on its own**, one after the other. No interleaving, so kernels with
    different power draw don't affect each other.
 3. **Compare.** With d, the smallest change that matters (0.5% by default):
@@ -294,6 +304,115 @@ variation is a property of the session, not something that averages away within 
 measurement should spend its time on more runs, each long enough to average over the wobble,
 not on one long run.
 
+## Stage 2b: a fixed discard and measure time when the starting state is not known
+
+**Question:** a benchmark rarely knows whether the GPU is cold, hot, or was hot a minute ago. Which
+fixed setting "discard D s, then average T s" stays within a tolerance from any of those starts, and
+what does each tolerance cost? 1% is the main target, since the drift is of that order anyway. Long
+measurements aren't usable, so recommendations are capped at D + T = 30 s.
+
+**The runs** (`mre/stop_startstate.py`, `mres/start_state.py`, `mres/results/start_state/summary.md`):
+HIP 4 (`0000:f5:00.0`), 7 Dec 2026, 11:05 to 14:46 UTC, 33 runs, each a new process. Every kernel
+was run from three starts:
+- **cold:** idle until the socket stopped cooling;
+- **hot0:** 180 s of `gemm_pb`, with the kernel queued straight behind it;
+- **hot60:** the same, then 60 s idle.
+
+`gemm_pb` ran for 300 s with 3 runs per start. `gemm_short` (near the power limit), `gemm_lp`,
+`read1g` and `read64` had 2 runs per start, of 180 s (300 s for `read64`). Inputs rotate with the
+per-tensor ring (`mre/timing_common/rotation.py`, below).
+
+**How a setting is scored.** Each run's window mean is compared with that run's own late level (its
+last 60 s). The error splits into two parts:
+- **Bias** is the mean error of a starting state, the part that repeats; only a longer discard
+  reduces it. The worst starting state counts.
+- **Noise** is the spread around that mean, plus Phi, the SD of one result between processes
+  (allocation), which no run can see against its own level. Phi is the spread of these runs' late
+  levels within each starting state.
+
+The worst case is |bias| + 2 SD, and the cheapest setting is the least D + T with the worst case
+within the tolerance. Where a starting state's late level itself differs significantly from hot0's
+(t test), the shift is added to its bias. Discards under 0.5 s are scored but not chosen: after idle
+the first ~50 ms run 5 to 25% slow, which in a window from 0 s can cancel a cold start's fast phase
+by chance.
+
+![Every run](mres/results/start_state/ss_traces.png)
+
+*Each run's 1 s means against its own late level, and its first 40 s. Blue: cold, red: hot0,
+orange: hot60.*
+
+What the runs show:
+- **A 60 s gap is a cold start.** After 60 s idle the socket is back at 44 C, against 45 C after a
+  full cool-down, and `gemm_pb` starts 0.9 to 1.2% fast, like a cold start. Straight after the
+  heater it starts within 0.06 to 0.43% and stays flat.
+- **"Steady" depends on how long the GPU has been loaded.** The last minute of a 300 s cold
+  `gemm_pb` run is 0.19 ± 0.07% faster than the last minute of a hot0 run, which had 480 s of load.
+  This is the slow tail of stage 2. It is added to the cold starts' bias. For the other kernels the
+  differences are within the allocation noise.
+- **The kernels that aren't power-bound have no warm-up worth a discard.** Their bias is at most
+  0.36% at any setting. The largest is `read1g` from a hot start, about 0.3% slow for the first
+  minute. That is a die temperature effect (+0.12% per C of socket temperature), not the HBM: its
+  hottest stack starts at 63 C, against 65 C late.
+- **The firmware check classifies every start correctly.** `gemm_pb` is at the power limit for
+  100% of the ticks from 2 to 10 s in every run, `gemm_short` for 19 to 25% (hot starts included,
+  never near 50%), and the others for 0%.
+
+**The cheapest setting for each kind of kernel** (worst case over the kernels of the kind and
+over the three starts):
+
+| tolerance | power-bound (`gemm_pb`) | not power-bound (`gemm_short`, `gemm_lp`, `read1g`, `read64`) |
+|---|---|---|
+| 0.5% | none within 30 s (best: 25 s + 5 s, 0.87%) | none within 30 s (best: 3 s + 2 s, 0.91%) |
+| 1% | 7.5 s + 15 s = 22.5 s (0.99%); with margin 25 s + 5 s = 30 s (0.87%) | 3 s + 0.5 s = 3.5 s (0.96%) |
+| 2% | 0.5 s + 0.5 s = 1 s (1.52%) | 0.5 s + 0.5 s = 1 s (1.20%) |
+
+![Worst case, per kernel](mres/results/start_state/ss_grids.png)
+
+*Per kernel: bias, 2 SD (noise and Phi), the worst case with contours at 0.25, 0.5, 1 and 2% and
+the cheapest setting on each (x: cells whose bootstrap interval over runs crosses 1%), and the
+largest error seen.*
+
+![What each tolerance costs](mres/results/start_state/ss_cost.png)
+
+- **Power-bound: the time goes on the discard.** At the cheapest 1% setting the bias is 0.80% and
+  2 SD only 0.20%. Fixing the split at bias <= tol / 3 would cost 60 s + 0.5 s. The bias sits at
+  0.6 to 0.8% for discards of 5 to 20 s and only falls from 20 to 30 s, so the 1% region is solid
+  from 25 s on. The bootstrap puts the cheapest D + T anywhere from 8.5 to 27 s, so 25 s + 5 s is
+  the setting to use. It is close to the other machine's 20 s + 5 s.
+- **Not power-bound: the floor is the allocation, not the timing.** Any discard of 2 s or more
+  gives about 0.9 to 1.0%, and 3 s + 2 s gives 0.91%. Almost all of it is `gemm_short`'s spread between processes (Phi 0.43%,
+  2 SD 0.86%), which only more runs reduce. Without `gemm_short` the worst case is 0.78% at 2 s + 2 s.
+- **0.5% isn't reachable within 30 s for either kind.** Power-bound kernels are limited by the
+  warm-up. The others are limited by the between-process spread, which needs repeats: 3 to 13 runs
+  of the cheap setting (`summary.md`, "repeats").
+
+**The original rule, least MSE x T, chooses badly.** It picks 60 s + 0.5 s for `gemm_pb` and 10 to
+90 s + 0.5 s for the others. MSE x T always rewards the shortest window, because MSE stops falling
+once the bias or the floor dominates. Minimising (noise var + Phi) x (D + T), the cost of a run that
+will be repeated, gives 3 s per repeat at D = 7.5 s for `gemm_pb`. The formula T = s sqrt(D / Phi)
+gives 6 s.
+
+**The per-tensor ring** (`mre/stop_ringcheck.py`, `mre/results/stop/ringcheck/summary.md`). Each tensor
+of 1 MiB or more rotates over its own copies: the smallest power of two with (n - 1) x s >= 512 MiB,
+at least 32 copies and at most 2048. Smaller tensors keep one copy. This needs no knowledge of the
+cache hints.
+- With it, every kernel reads 1.000 of D from HBM, including `skinny64_nt`, whose `.cg` B made
+  whole sets leave A and C partly cached.
+- Against `stop_recipe`'s 100 whole sets in the same process, the GEMMs run 0.24 to 0.99% faster
+  with it (`gemm_short` 0.99%), `read64` 0.13%, and `read1g` and `skinny64_nt` the same within 0.03%.
+- Each ring is one allocation, so this can't separate the rule from the allocation; `gemm_short`'s
+  allocations alone spread by up to 1.3% (stage 3).
+
+**Caveats.**
+- One GPU in one session, with 2 or 3 runs per start, so Phi rests on 3 to 6 degrees of freedom.
+- Other GPUs on the node ran at up to 1,400 W for about 20% of the session (`logs/node_startstate.log`).
+  Through the shared coolant that can move a power-bound result by about 0.1% (stage 2).
+
+The method is the same as Welch's warm-up procedure (stage 2), applied per starting state and taken
+as a worst case. The score adds the between-run variance as a separate component (stage 3). The
+choice of run length to repeat is the variance x cost criterion of simulation output analysis
+(Law, ch. 9).
+
 ## Stage 3: what a new allocation adds
 
 **Question:** a new allocation (and a new process) moves the result by some amount. How large is
@@ -414,3 +533,7 @@ From `projects/benchmarking/mre/`:
   `params.json` (what the procedure uses). CPU only.
 - `stop_repeat.py` (stage 1), `stop_nested.py` (stage 3), `stop_recipe.py` (the recipe, stage 4): GPU
   runs, chained by `results/stop/logs/chain10.sh` to `chain12.sh`.
+- Stage 2b: `stop_ringcheck.py` (the per-tensor ring against whole sets, ~20 min) and
+  `stop_startstate.py` (33 runs, ~3.7 h, chained by `results/stop/logs/chain_startstate.sh`) on the
+  GPU; then, from `projects/benchmarking/mres/`, `python3 start_state.py` (CPU only, writes
+  `mres/results/start_state/`).

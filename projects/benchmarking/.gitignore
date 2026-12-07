@@ -5,6 +5,9 @@ mre/results/**/*.jsonl
 mre/results/**/*.pftrace
 mre/results/**/*.log
 mre/results/**/traces/
+# The blog sweep's process logs are committed (raw .npz and traces stay local; MANIFEST.md lists them)
+!mre/results/blog/**/*.log
+mre/results/blog/**/*.hsaco
 mres/results/**/*.npz
 mres/results/**/cache/
 llm_power/results/**/*.npz
@@ -17,3 +20,5 @@ mre/timing_common/perfetto_proto/
 .rocprofv3/
 # Internal starting material (the issue text and its HTML attachments): local only, never committed
 private/
+mre/results/launcher/launch_loop
+mres/common/_gen/

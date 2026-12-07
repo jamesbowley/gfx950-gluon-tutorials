@@ -1,0 +1,62 @@
+{
+ "variant": "reassembled",
+ "kernel": "v9_beyond_hotloop",
+ "hash": "2ba0910ef4679cb3c1e42fed0638803a05f4f815bb1f4a1af63590e9f8d1c9a8",
+ "arch": "gfx950",
+ "deleted_lines": 0,
+ "deleted": [],
+ "source_counts": {
+  "total": 2302,
+  "s_waitcnt": 60,
+  "buffer_load": 64,
+  "s_barrier": 30,
+  "ds_read": 160,
+  "v_mfma": 512,
+  "s_nop": 116,
+  "ds_write": 32,
+  "buffer_store": 32
+ },
+ "source_counts_full": {
+  "total": 2302,
+  "s_waitcnt": 60,
+  "buffer_load": 64,
+  "s_barrier": 30,
+  "ds_read": 160,
+  "v_mfma": 512,
+  "s_nop": 116,
+  "ds_write": 32,
+  "buffer_store": 32
+ },
+ "code_object_counts": {
+  "total": 2626,
+  "s_waitcnt": 60,
+  "s_nop": 442,
+  "buffer_load": 64,
+  "s_barrier": 30,
+  "ds_read": 160,
+  "v_mfma": 512,
+  "ds_write": 32,
+  "buffer_store": 32
+ },
+ "code_object_counts_full": {
+  "total": 2626,
+  "s_waitcnt": 60,
+  "s_nop": 442,
+  "buffer_load": 64,
+  "s_barrier": 30,
+  "ds_read": 160,
+  "v_mfma": 512,
+  "ds_write": 32,
+  "buffer_store": 32
+ },
+ "isa_check": {
+  "identical_apart_from_deleted": true,
+  "unmatched_deletions": 0,
+  "code_object_instructions": 2626,
+  "full_instructions": 2626
+ },
+ "files": {
+  "amdgcn": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/timing_common/_gen/ablate/v9_beyond_hotloop_2ba0910ef467_reassembled.amdgcn",
+  "hsaco": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/timing_common/_gen/ablate/v9_beyond_hotloop_2ba0910ef467_reassembled.hsaco"
+ }
+}
