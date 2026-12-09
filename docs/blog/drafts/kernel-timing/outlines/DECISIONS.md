@@ -128,8 +128,10 @@ with no context.
   gfx950 a16w16 kernel), Triton `bbe38e5742` (3.9.0), PyTorch 2.13.0 on ROCm 7.14.
 - **Not in git:** the raw run data (`.npz`, traces, CSVs under `projects/benchmarking/mre/results`, about 42 GB)
   and the MI450 raw replays (still on the MI450 node). Re-running an experiment needs an MI355X node.
-- **The blog skills** (`rocm-blog-writer`, `rocm-blog-reviewer`) live in `~/.cursor/skills/`, outside this
-  repository; they read `docs/blog/STYLE_GUIDE.md`, `POST_TEMPLATE.md` and `reference_posts/` (Markdown tracked).
+- **The blog skills** (`rocm-blog-writer`, `rocm-blog-reviewer`) are copied into `docs/blog/skills/`; its
+  `README.md` says how to install them into `~/.cursor/skills/` on a new machine. They read
+  `docs/blog/STYLE_GUIDE.md`, `POST_TEMPLATE.md` and the reference posts' Markdown, all tracked; the posts'
+  images are not needed.
 
 ## Caveats found on the way
 
