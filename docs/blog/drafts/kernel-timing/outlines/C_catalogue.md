@@ -38,7 +38,8 @@ Instinct GPUs, and a rule with a check for each." (143)
 ## Opening (untitled, about 300 words)
 
 **Job 1, the problem with a number.** The same reference-free hook as outline A [H7]: `do_bench` and
-`do_bench_cudagraph` disagree on the same kernels by 4%, 30%, 33% and 37%, so which is right?
+`do_bench_cudagraph` disagree on the same kernels by 4%, 30%, 33% and 37% (a power-bound GEMM, a
+skinny GEMM, a short GEMM and a 64 MiB read), so which is right?
 
 Then the premise and the framing, stated here rather than only at the end: "There is no single true
 kernel time: the right number depends on what you want to know. But every common mistake moves the
@@ -99,16 +100,28 @@ GEMM. Blocks 3, 5, 6 and 8 to 10 refer back here.
    - **Rule:** use the workload's data statistics.
    - **Check:** K4.
    - *Parallel:* 33%.
-4. **Flushing the caches with a kernel** [F1a, F1c, F2, F3]
+4. **Flushing the caches with a kernel** [F1a, F1c, F2, F3, F7, R4]
    - **You see:**
-     - `do_bench`'s writing flush costs the skinny GEMM 21%, against 0.9% for a flush that only reads;
-     - `do_bench_cudagraph` reuses one set of inputs, so a read looks 10% fast and a short GEMM 15% fast;
+     - on MI355X, `do_bench`'s writing flush costs the skinny GEMM 21%, against 0.9% for the same flush
+       reading instead; `do_bench_proton` has the same flush, and the autotuner uses `do_bench` by default;
+     - the flush also favours loads that keep less in the cache, so it can pick the wrong cache modifier:
+       on a compute-bound 512x32768x8192 GEMM, `.cg` loads are 3.2% slower with rotation, but `do_bench`
+       reports them 6.4% faster [F7];
+     - the same effect once after filling the rotating buffers: the first 224 to 256 MiB of reads are slow
+       until one 256 MiB read [R4];
+     - `do_bench_cudagraph` doesn't flush and reuses one set of inputs, so a read looks 10% fast and a
+       short GEMM 15% fast;
      - an instruction-cache flush misses most of the real cold-code cost.
-   - **Why:** a flush that writes leaves the timed kernel data to write back.
-   - **Rule:** rotate, and don't flush.
+   - **Why:** a flush inserts a kernel of its own. On GPUs whose largest cache writes some changed data
+     back while the next kernel runs, as on MI355X and MI350X, a writing flush hands that work to the timed
+     kernel.
+   - **Rule:** rotate, don't flush before each call. On MI355X, flush once with a read after writing the
+     rotating buffers. Other hardware versions differ, so there is no single recipe: on another GPU,
+     check whether the first dispatches after filling the buffers are slow.
    - **Check:** K2.
-   - *Parallel:* MI450 +3.6% and -0.4%; the MI450 writing flush and instruction cache are placeholders
-     [F5, F6] `[MI450: NEEDS UPDATE]`.
+   - *Parallel:* MI450 +3.6% and -0.4% from a flush read before each dispatch [F2]; the MI450 instruction
+     cache is a placeholder [F6] `[MI450: NEEDS UPDATE]`. The writing flush and the flush after filling are
+     MI355X results (F5 dropped; see `DECISIONS.md`).
 5. **Timing before steady state, from an unknown start** [S1 to S6, H3, H5]
    - **You see:**
      - 0.5 s plus 2 s is up to 1.4% off from cold;
@@ -137,7 +150,8 @@ GEMM. Blocks 3, 5, 6 and 8 to 10 refer back here.
    - *Parallel:* MI450 15 to 16%.
 7. **Comparing on different GPUs or allocations** [A1, A2, A3, X1, X1b, X2]
    - **You see:** re-measured, the same memory agrees to 0.08%; a new allocation of the same data moves
-     up to 1.65% (about 0.2% with 8 sets); another GPU 2.2% (4.2% with `do_bench`).
+     a GEMM up to 1.65% (about 0.2% with 8 sets) and a read up to 1.4% [R5]; another GPU 2.2% (4.2% with
+     `do_bench`).
    - **Rule:** compare on one GPU, with many separately allocated copies, and name the GPU.
    - **Check:** K3, K8.
    - *Contrast:* on MI450, the GEMM below the limit spreads most between GPUs.
@@ -165,8 +179,8 @@ The same section as outline A's: not a rule to keep the GPU busy, but what idle 
 kernel.
 - Both GPUs boost after a short pause; MI450 for about 20 ms, MI355X for about one replay and then a dip
   [G2, G4, G5, G6].
-- An isolated burst of 4 power-bound GEMMs after a near-idle gap is 3.5 to 6% faster, timed without the
-  trace [G9]; a memory-bound read doesn't gain [G10]. A per-call timer reports the gaps and the wake-up, not the kernel [G1].
+- An isolated burst of 4 power-bound GEMMs after a near-idle gap is 3 to 8% faster, each GEMM timed by
+  its own timestamps [G11]; a memory-bound read doesn't gain [G10]. A per-call timer reports the gaps and the wake-up, not the kernel [G1].
 - The timing rule: decide whether the measurement should include idle time, and say so (K6).
 - Placement, measured on both GPUs: on MI450 a power-bound burst after 20 ms of idle or light work gets
   back about 80% of its cold-start boost [G7]; on MI355X the same placement costs [G8].

@@ -1,0 +1,33 @@
+[1/1] sq2048: warm-up settled after 61 s (PPT 0.50); us: recipe_def 54.766, recipe_cg 57.421, dobench_def 54.575, dobench_cg 56.385, readflush_def 54.485, readflush_cg 56.061 (190 s)
+# Does do_bench's writing flush favour .cg loads? (MI355X)
+
+do_bench's times are per kernel (one event pair each); the recipe's are the event span of a 4 ms graph replay divided by its dispatches. Every condition runs AITER's kernel with LOAD_CACHE set ('' for default, '.cg').
+
+Quick mode: every condition in one process, interleaved in shuffled rounds of 5 s blocks after a warm-up on the same mix, so all conditions run at the mix's temperature, not each its own. Effects well above 0.5% are safe; smaller ones need --full (one process per condition, its own warm-up).
+
+## sq2048
+
+GEMM 4096x4096x2048, 256x256 tile.
+
+Run `sq2048` on 0000:65:00.0 (amd-smi 2): warm-up settled after 61 s (2 rounds, PPT 0.50), then 4 measured rounds of 5 s blocks.
+
+| condition | rounds | us per dispatch | vs recipe_def % (95%) | cycles vs base % (95%) | clock MHz | slowest XCD MHz | FCLK MHz | UCLK MHz | socket W | XCD W | HBM W | PPT | socket C | HBM GB/s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| recipe_def | 4 | 54.766 | baseline | baseline | 1758 | 1675 | 1500 | 2000 | 1401 | 789 | 134 | 1.00 | 63.9 | 1225 |
+| recipe_cg | 4 | 57.421 | +4.85 (0.16) | +1.88 (0.33) | 1708 | 1612 | 1500 | 2000 | 1401 | 746 | 181 | 1.00 | 61.9 | 2353 |
+| dobench_def | 4 | 54.575 | -0.35 (0.07) | +11.01 (0.38) | 1959 | 1662 | 1500 | 2000 | 1119 | 575 | 150 | 0.18 | 54.7 | 2383 |
+| dobench_cg | 4 | 56.385 | +2.96 (0.07) | +14.39 (0.60) | 1953 | 1733 | 1500 | 2000 | 1190 | 573 | 198 | 0.32 | 54.4 | 3161 |
+| readflush_def | 4 | 54.485 | -0.51 (0.11) | +22.07 (0.24) | 2157 | 2109 | 1500 | 2000 | 1188 | 517 | 211 | 0.25 | 53.3 | 3611 |
+| readflush_cg | 4 | 56.061 | +2.36 (0.07) | +24.34 (0.31) | 2136 | 2090 | 1500 | 2000 | 1201 | 505 | 234 | 0.27 | 52.6 | 4097 |
+
+![sq2048](fig_sq2048.png)
+
+**.cg against default loads, by method.** HBM/D: HBM bytes per dispatch over the bytes the kernel touches (recipe only; under do_bench the flush's own traffic is in the counter).
+
+| method | default us | .cg us | .cg vs default % | HBM/D default | HBM/D .cg | clock MHz default / .cg |
+|---|---|---|---|---|---|---|
+| recipe | 54.766 | 57.421 | +4.85 | 1.00 | 2.01 | 1758 / 1708 |
+| dobench | 54.575 | 56.385 | +3.32 |  |  | 1959 / 1953 |
+| readflush | 54.485 | 56.061 | +2.89 |  |  | 2157 / 2136 |
+
+

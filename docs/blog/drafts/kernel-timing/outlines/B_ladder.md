@@ -39,14 +39,18 @@ and which rules make results repeatable." (137)
 
 ## Opening (untitled, about 300 words)
 
-**Job 1, the problem as a result.** "The benchmark many of us write first (a loop, an event pair around
-each kernel, the same buffers every time, a hundred iterations) reads a power-bound GEMM 27% fast, a
-64 MiB read 62% slow and a 1 MiB read eight times slow on an AMD Instinct MI355X GPU, against a slower
-reference measurement, and repeats only to within 2 to 31% [LD0]. Five changes later, the same kernels
-repeat to within 0.02 to 1.3% in fresh processes [LD5]. Each change moves the number for a different
-reason, and by a different amount on each kind of kernel."
-- The reference-free hook from outline A is the alternative: `do_bench` and `do_bench_cudagraph`
-  disagree by 4 to 37% depending on the kernel [H7].
+**Job 1, the problem.** The hook is outline A's, because it doesn't depend on a "correct" method the
+reader hasn't seen yet: `do_bench` and `do_bench_cudagraph` disagree on the same kernels and data by 4%,
+30%, 33% and 37% [H7]. Neither is wrong; there is no single true time.
+
+Then the ladder's promise, stated through repeatability rather than against our reference: "The
+benchmark many of us write first (a loop, an event pair around each kernel, the same buffers every time,
+a hundred iterations) doesn't even agree with itself: three runs of it on an AMD Instinct MI355X GPU
+spread 2 to 31% depending on the kernel [LD0]. Five changes later, the same kernels repeat to within 0.02
+to 1.3% in fresh processes [LD5]. Each change moves the number for a different reason, and by a
+different amount on each kind of kernel."
+- How far step 0 sits from the final step (power-bound GEMM 27% fast, 64 MiB read 62% slow, 1 MiB read
+  eight times slow) belongs in Figure 1 and step 0, after the vocabulary has defined "the reference".
 
 **Job 2, the roadmap.** The five steps as anchor links, then the boost, the detours, and "the top step
 is a choice".
@@ -85,17 +89,19 @@ The harness in full, as about 12 lines of Python:
 - started from an idle GPU.
 
 **The input data in step 0.** The ladder run uses zero-filled buffers as the stand-in for `torch.empty`,
-and checked it: fresh `torch.empty` memory was 100% zeros in every run [LD0]. So a harness that allocates
-with `torch.empty` and never fills its inputs is timing zeros. The draft still needs public examples of
-harnesses that do this. If none can be cited, the alternative is step 0 with `torch.randn`, and zeros as
-a separate "what if" (on its own, -20% [I1]).
+and checked it: in a fresh process, new `torch.empty` memory was 100% zeros in every run [LD0]. That only
+holds for memory the process hasn't used before: PyTorch's caching allocator hands back freed memory with
+whatever it held, so a harness that never fills its inputs times zeros in a fresh process and leftover
+data otherwise. The post should say "may be timing zeros", not "is". The draft still needs public
+examples of harnesses that do this. If none can be cited, the alternative is step 0 with `torch.randn`,
+and zeros as a separate "what if" (on its own, -20% [I1]).
 
 **Moved (ladder), step 0 against step 4:** power-bound GEMM -27.5% (at 2,130 MHz), 64 MiB read +62%,
 1 MiB read +699%; between three runs, a range of 2.3%, 23% and 31% [LD0].
 
 A short box places the Triton functions on the ladder:
-- `do_bench` is close to this harness, but adds a writing flush, and warms up and measures for 25 ms and
-  100 ms;
+- `do_bench` is close to this harness, but adds a writing flush before every call (on MI355X it costs
+  the skinny GEMM 21%, step 2), and warms up and measures for 25 ms and 100 ms;
 - `do_bench_cudagraph` already takes step 1, but skips step 2;
 - `do_bench_proton` removes the host from the number but keeps the flush and the gaps [H6, H7, H8].
 
@@ -123,13 +129,22 @@ A short box places the Triton functions on the ladder:
 - **Moved (on its own):** the same buffers make the read 9.9% fast, the GEMM below the limit 9.4% fast,
   and the power-bound GEMM 5.3% fast [R1].
 - **What changed:** rotate copies of every tensor, enough to pass twice the largest cache, and at least
-  8 [R3, R5]; then one large read after initializing [R4].
-- **Why not flush:**
-  - A flush that writes leaves data that the timed kernel then pays to write back. On the skinny GEMM
-    that costs 21%, against 0.9% for a flush that only reads [F1a].
-  - `do_bench_cudagraph` reuses one set of inputs [F1c].
-  - A short box on instruction-cache flushes [F3]; the MI450 flush and instruction cache are placeholders [F5, F6]
-    `[MI450: NEEDS UPDATE]`.
+  8 [R3, R5]. On MI355X, flush once with a read after writing the buffers and before timing: otherwise
+  the first 224 to 256 MiB of reads are slow [R4].
+- **Why rotate, not flush:**
+  - A flush inserts a kernel of its own. On GPUs whose largest cache writes some changed data back while
+    the next kernel runs, as on MI355X and MI350X, a writing flush hands that work to the timed kernel.
+    How other GPUs behave differs between hardware versions, so on another GPU check whether the first
+    dispatches after filling the buffers are slow.
+  - `do_bench` writes its flush before every call. On MI355X that costs the skinny GEMM 21%, against 0.9%
+    for the same flush reading instead [F1a]; `do_bench_proton` has the same flush [H8], and the autotuner
+    uses `do_bench` by default.
+  - The flush also favours loads that keep less in the cache: on a compute-bound 512x32768x8192 GEMM,
+    `.cg` loads are 3.2% slower with rotation, but `do_bench` reports them 6.4% faster [F7].
+  - `do_bench_cudagraph` doesn't flush and reuses one set of inputs [F1c].
+  - A short box on instruction-cache flushes [F3]; the MI450 instruction cache is a placeholder [F6]
+    `[MI450: NEEDS UPDATE]`. The writing flush and the flush after filling are MI355X results (F5 dropped;
+    see `DECISIONS.md`).
 - **Check:** K2 and K3.
 - *Contrast:* the same rule gives 512 MiB on MI355X and 384 MiB on MI450 [R3].
 
@@ -172,7 +187,8 @@ A short box places the Triton functions on the ladder:
   GPU, step 4 repeats to within 0.02% (power-bound GEMM), 0.34% (64 MiB read) and 1.3% (1 MiB read),
   against step 0's 2.3%, 23% and 31% [LD5].
 - **Moved (other experiments):** how far you can trust a comparison across allocations and GPUs.
-  - The same data in a new allocation moves by up to 1.65% for a single set, about 0.2% with 8 sets [A2].
+  - The same data in a new allocation moves a GEMM by up to 1.65% for a single set, about 0.2% with 8
+    sets [A2] (a read by up to 1.4%, and 0.3 to 0.5% with 8 sets [R5]).
   - The 8 GPUs of one node differ by 2.2% on the power-bound GEMM, and by 4.2% when timed with `do_bench`
     [X1, X1b].
 - **What changed:** compare versions on one GPU, with many separately allocated copies, and name the GPU.
@@ -185,8 +201,8 @@ The same section as outline A's: not a rule to keep the GPU busy, but what idle 
 kernel.
 - Both GPUs boost after a short pause; MI450 for about 20 ms, MI355X for about one replay and then a dip
   [G2, G4, G5, G6].
-- An isolated burst of 4 power-bound GEMMs after a near-idle gap is 3.5 to 6% faster, timed without the
-  trace [G9]; a memory-bound read doesn't gain [G10]. A per-call timer reports the gaps and the wake-up, not the kernel [G1].
+- An isolated burst of 4 power-bound GEMMs after a near-idle gap is 3 to 8% faster, each GEMM timed by
+  its own timestamps [G11]; a memory-bound read doesn't gain [G10]. A per-call timer reports the gaps and the wake-up, not the kernel [G1].
 - The timing rule: decide whether the measurement should include idle time, and say so (K6).
 - Placement, measured on both GPUs: on MI450 a power-bound burst after 20 ms of idle or light work gets
   back about 80% of its cold-start boost [G7]; on MI355X the same placement costs, about 12% less

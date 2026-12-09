@@ -37,7 +37,8 @@ seen yet. It compares two standard tools with each other [H7]:
 
 > "Triton ships two functions for timing a kernel, `do_bench` and `do_bench_cudagraph`. On an AMD
 > Instinct MI355X GPU, with the same kernels and the same data, they disagree by 4% on a power-bound
-> GEMM, 30% on a memory-bound GEMM, 33% on a short GEMM and 37% on a 64 MiB read. Which one is right?"
+> GEMM, 30% on a skinny, memory-bound GEMM, 33% on a short GEMM and 37% on a 64 MiB read. Which one is
+> right?"
 
 Then the overturn, which states the framing up front: "Neither is wrong. They answer different
 questions: one starts every call with cold data and times it alone, the other replays warm data back to
@@ -77,15 +78,18 @@ a rule with a check you can run.
   pair around every kernel, one event pair around a plain loop, `rocprofv3 --kernel-trace`, graph replay.
 - **Each dot:** the measured time as a percentage of the median of all methods on that kernel, so no
   method is called correct.
-- **Each panel:** labelled with its spread, for example "37% between methods" on the read and "4%" on the
-  power-bound GEMM.
+- **Each panel:** labelled with its spread between all the methods, for example "37% between methods" on
+  the read and "6%" on the power-bound GEMM. (The hook's 4% is the gap between only the two Triton
+  functions.)
 - It says three things at a glance: the methods disagree, how much depends on the kernel, and their
   order changes from kernel to kernel.
 - **Data:** the tools sweep (E1), each method alone in its own process, 3 repeats [H10]:
   - on the 1 MiB read, the methods run from 1.9 to 12.8 us (564% apart);
   - on the 64 MiB read they spread 37%, and on the skinny GEMM 29%;
-  - on the power-bound GEMM they spread 6%, with graph replay the slowest, because it is the only method
-    with cold data.
+  - on the power-bound GEMM they spread 6%, with graph replay (our reference) the slowest, because it is
+    the only method that is both cold and back to back: `do_bench` flushes, so its data is cold too, but
+    the flush and the host leave gaps between its calls that raise the clock (1,798 against 1,662 MHz in
+    the quick run); the other methods reuse one set of warm inputs.
 
   Working figure: `mre/results/blog/tools/fig_tools_full.png` (`fig_tools.png` is the superseded quick
   version).
@@ -175,31 +179,46 @@ number of copies) bring errors of their own.
 
 ### How many copies to rotate
 - **You see:** the cache keeps data longer than its size suggests. The rotation has to pass about twice
-  the largest cache between two uses of a copy [R3]. With 1 or 2 copies, where the memory lands moves the
-  result by up to 1.4% [R5].
-- **Rule:** use enough copies to pass twice the largest cache, and at least 8. After filling the
-  buffers, run one large read before timing [R4].
+  the largest cache between two uses of a copy [R3]. Where the memory lands moves the result too: copies
+  of identical data run up to 1.4% apart on a read and 1.65% on a GEMM, and 8 copies bring that to 0.3 to
+  0.5% and about 0.2% [R5, A2].
+- **Rule:** use enough copies to pass twice the largest cache, and at least 8. On MI355X, flush once
+  after filling them (next section).
 - **Check:** K2 and K3.
 - *Contrast:* "the rule transfers, the number does not: 512 MiB on MI355X, 384 MiB on MI450 [R3]".
 
-### A flush adds an error of its own
+### Rotate instead of flushing, and flush once after filling the buffers
 - **You see:**
-  - `do_bench`'s flush writes to memory, and on the skinny GEMM that costs 21%. With a flush that only
-    reads, it is 0.9% [F1a].
-  - `do_bench_cudagraph` reuses one set of inputs, so a read looks 10% fast and a short GEMM 15% fast
-    [F1c].
+  - On MI355X, whatever wrote to memory last can leave part of that work to the next kernel. Filling the
+    rotating buffers is such a write: after it, the first 224 to 256 MiB of reads are slow, and one 256 MiB
+    read before timing removes it [R4].
+  - `do_bench` makes the same mistake before every call, because its flush writes. On the skinny GEMM
+    that costs 21%; the same flush reading instead costs 0.9%, and no flush 0.5% [F1a]. `do_bench_proton`
+    has the same flush and the same 19% [H8], and Triton's autotuner uses `do_bench` by default, so on
+    MI355X the flush can decide which configuration wins. (On the other kernels `do_bench`'s error comes
+    from timing each call, not from the flush [F1b].)
+  - It can also pick the wrong cache modifier. Loads that keep less in the cache leave fewer of the
+    flush's writes for the kernel to finish, so the flush favours them. On a compute-bound
+    512x32768x8192 GEMM, `.cg` loads are 3.2% slower with rotation, but `do_bench` reports them 6.4%
+    faster, and faster in every one of three processes [F7]. A tuner that includes cache modifiers would choose `.cg` for the wrong reason.
+  - `do_bench_cudagraph` doesn't flush and reuses one set of inputs, so a read looks 10% fast and a short
+    GEMM 15% fast [F1c].
   - Flushing the instruction cache adds only 4 to 5% to long straight-line code, while code that a real
     workload has really pushed out costs 6 to 23% [F3].
-- **Why:** a flush that writes leaves data that the timed kernel then has to write back, so the kernel
-  pays for the flush. A flush also doesn't empty the caches the way the neighbouring kernels of a real
-  workload do.
-- **Rule:** rotate instead of flushing. Don't flush the instruction cache; to see the real cold-code
-  cost, time the kernel among its real neighbours.
+- **Why:** a flush inserts a kernel of its own between the kernels you time, and it changes what the
+  timed kernel finds. On GPUs whose largest cache writes some of its changed data back to memory while
+  the next kernel runs, as on MI355X and MI350X, a writing flush hands that work to the timed kernel. A
+  flush also doesn't empty the caches the way the neighbouring kernels of a real workload do.
+- **Rule:** rotate instead of flushing before each call. On MI355X, flush once, with a read, after
+  writing the rotating buffers and before timing. How other GPUs handle changed data differs between
+  hardware versions, so there is no single recipe: on another GPU, check whether the first dispatches
+  after filling the buffers are slow. Don't flush the instruction cache; to see the real cold-code cost,
+  time the kernel among its real neighbours.
 - **Check:** K2.
 - *Parallel:* on MI450, a flush read before each dispatch moves the GEMM below the limit +3.6% and the
-  power-bound GEMM -0.4% [F2].
-- `[MI450: NEEDS UPDATE]` *Parallel:* the writing flush on MI450 [F5], placeholder "no write-back cost
-  expected"; the instruction cache on MI450 [F6], placeholder "as on MI355X".
+  power-bound GEMM -0.4% [F2]: even a flush that only reads changes the result through the clock.
+- `[MI450: NEEDS UPDATE]` *Parallel:* the instruction cache on MI450 [F6], placeholder "as on MI355X".
+  The writing flush and the flush after filling are MI355X results (F5 dropped; see `DECISIONS.md`).
 
 **Key takeaways (Part 2).**
 
@@ -214,8 +233,8 @@ the kernel's own time, not just the overhead around it.
 - **The power budget.** The GPU has a power budget. A kernel that would draw more than the budget gets a
   lower clock, so anything that lowers its power raises its clock: easier input data, stripped
   instructions, lighter neighbours, idle time.
-- **Heat.** A hotter chip clocks lower, even below the power budget. That is why a flush or a heavy
-  neighbour can slow the GEMM below the limit by about 3% [F2, N2].
+- **Heat.** A hotter chip clocks lower, even below the power budget. On MI450, that is why a flush or a
+  power-bound neighbour slows the GEMM below the limit by about 3% (3.6% and 2.8%) [F2, N2].
 - **History.** How the GPU's power management reacts after idle differs between GPU generations; the
   boost section shows this.
 - **Below the budget, much less moves**, but not nothing.
@@ -305,9 +324,10 @@ changes its speed, differently on each GPU, and that is both a timing hazard and
     steady level for about 20 ms, so after a 5 ms pause the next 20 ms are about 6% slower [G6, G2].
   - Matched at the same 5 ms pause, the two GPUs move about 6% in opposite directions [G5].
   - An isolated kernel after each gap catches only the start. On MI355X, a burst of 4 power-bound GEMMs
-    after a near-idle gap of 100 us to 1 ms is 5.5 to 6% faster than back to back, and 3.5 to 4% after 5 to
-    20 ms, timed without the host or the trace [G9]; the trace's single kernels agree in direction [G1].
-    The GEMM below the limit doesn't gain; it is about 1.5% slower after long gaps [G9]. A memory-bound
+    after a near-idle gap of 100 us to 1 ms is 5.5 to 8% faster than back to back, and 3 to 4.5% after 5
+    to 20 ms, each GEMM timed by its own timestamps, without the host, the trace or a subtraction, on two
+    GPUs [G11]; the trace's single kernels agree in direction [G1].
+    The GEMM below the limit doesn't gain; it is 1.2 to 1.7% slower after long gaps [G11]. A memory-bound
     read doesn't gain either [G10]. A per-call timer on host gaps reports anything from 2% faster to 16% slower, because it
     measures the gaps and the wake-up, not the kernel [G1].
 - **Figure 6, both GPUs on one plot (both variants):** the power-bound GEMM's time per dispatch for the
@@ -346,7 +366,7 @@ This is the closing argument, in four steps, with one figure.
    | Compared | MI355X | MI450 | Rows |
    |---|---|---|---|
    | Same GPU, same memory, re-measured minutes apart | within 0.08 to 0.09% | within 0.03 to 0.05% | A1 |
-   | Same GPU, same data in a new allocation | single sets up to 1.65% apart; an 8-set rotation about 0.2% | 8-set rotations 0.15% (below the limit), none (power-bound) | A2, A3 |
+   | Same GPU, same data in a new allocation | single sets up to 1.65% apart on a GEMM (1.4% on a read); an 8-set rotation about 0.2% | 8-set rotations 0.15% (below the limit), none (power-bound) | A2, A3, R5 |
    | Another GPU in the same node, at the same time | 2.2% (power-bound, all 8 GPUs); 4.2% with `do_bench` | 1.5% (power-bound), 3.6% (below the limit) | X1, X1b, X2 |
 
    So compare two versions on the same GPU, with many separately allocated copies, and name the GPU
@@ -367,7 +387,8 @@ This is the closing argument, in four steps, with one figure.
    size or which optimizations win is an open question we will investigate in a future post.
 
 - **Figure 7, one axis:** the power-bound GEMM's time against our method's result.
-  - Our repeats in new processes and at different times are dots within ±0.1%.
+  - Our repeats in new processes and at different times are dots within a range of about 0.2% (the
+    0.19% between processes of step 1).
   - The 8 GPUs spread over ±1%.
   - The same kernel among neighbours sits 6 to 9% away.
 
@@ -381,6 +402,11 @@ This is the closing argument, in four steps, with one figure.
   | A repeatable reference number | a warm-up long enough to settle, then a stop when two windows agree | tens of seconds to minutes | 0.34% (stopping test) [S1] | 0.17% (20 s + 5 s) [H3] |
   | What the kernel does in the model | time it among its real neighbours, with the workload's own gaps | depends on the model | not comparable with the others | not comparable with the others |
 
+  The two GPU columns are different measurements with different budgets (MI355X: the worst offset of
+  several cold runs; MI450: the median shift from cold to hot), so the table's caption has to say they
+  are not to be compared with each other. If the MI450 cold runs (M450-6) give a worst offset, use the
+  same metric in both columns.
+
 - **Then a checklist** of the rules, each with its check (K1 to K8), written so that a person or a coding
   agent can apply it. It links the gfx950 tutorial benchmarks as the worked example.
 
@@ -393,8 +419,8 @@ This is the closing argument, in four steps, with one figure.
   - **Try it:** the tutorial benchmark harness, with one command per goal (needs the upgraded gfx950
     tutorial benchmarks).
   - **Limitations:** one node per GPU; three kinds of kernel; the model run on a different software
-    stack, without timing the GEMM inside it; on MI450, no thread trace over a range and no translation
-    cache yet `[MI450: NEEDS UPDATE]` (M450-4, M450-5).
+    stack, without timing the GEMM inside it; on MI450, no thread trace over a range and no direct test
+    of the cost of spreading data over many allocations yet `[MI450: NEEDS UPDATE]` (M450-4, M450-5).
 - **Then:** Additional Resources (including `jax-profiler` and `agent-kernel-arena`), the Endnotes (one
   test environment per GPU, and the method in prose), and the three-part Disclaimers.
 

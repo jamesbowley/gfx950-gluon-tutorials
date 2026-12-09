@@ -70,11 +70,12 @@ They differ in what holds the body together:
 The inventory's "Still to run" lists every open run with its priority. Whichever outline is chosen:
 - **MI355X:** nothing outstanding. Done: the tools sweep (E1, quick and full; Figure 1 from full mode),
   the cumulative ladder (E4), the read after long gaps (E6, an artifact of the subtraction, now box T10),
-  the boost timed without the trace (E2, row G9), and the public-tool checks (E3). E3
+  the boost timed without the trace (E2, row G9, re-timed by the GEMMs' own stamps as G11), and the public-tool checks (E3). E3
   changed check K2: no public rocprofv3 counter tells a cold run from a warm one on MI355X, so the
   cold-data check is a timing check.
 - **MI450, deferred:** placeholders tagged `[MI450: NEEDS UPDATE]` stand in for the raw-data figures, the
-  writing flush, the instruction cache and the other open MI450 items (M450-1 to M450-7).
+  instruction cache and the other open MI450 items (M450-1, M450-3 to M450-7). The MI450 writing flush
+  (M450-2) is dropped: the post treats the writing flush's cost as an MI355X limitation.
 - The boost-placement test exists on both GPUs (G7, G8), so it is no longer a blocker.
 - **Not runs:** the MI450 product name, the upgraded gfx950 tutorial benchmarks, and legal review.
 
