@@ -362,6 +362,32 @@ def fig_grids_eff(plt, K, out):
     save(fig, out, "ss_efficiency.png")
 
 
+def fig_focus(plt, K, out, k="gemm_pb"):
+    """One kernel's bias, 2 SD, worst case and MSE x T side by side, with each row's least MSE x T."""
+    if k not in K:
+        return
+    r, st = K[k], K[k]["st"]
+    fig, axs = plt.subplots(1, 4, figsize=(22, 5.6))
+    show_grid(axs[0], st["B"], "1. Bias: worst start |mean error + shift| (%)", 1.5)
+    show_grid(axs[1], Z * st["sd"], f"2. {Z:g} SD: noise and Phi (%)", 1.5)
+    show_grid(axs[2], st["W"], f"3. Worst case = bias + {Z:g} SD (%)", 2.0)
+    if np.isfinite(st["W"]).sum() > 3:
+        cs = axs[2].contour(np.ma.masked_invalid(st["W"]), levels=TOLS, colors="k", linewidths=0.8)
+        axs[2].clabel(cs, fmt=lambda v: f"{v:g}%", fontsize=7)
+    c = r["cheap"][TOL_MAIN]
+    if c:
+        axs[2].plot(c[1], c[0], "s", mfc="none", mec="b", ms=11, mew=1.6, label=f"cheapest within {TOL_MAIN:g}%")
+        axs[2].legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False)
+    show_grid(axs[3], st["mseT"], "4. MSE x T (%^2 s, log colour); o: each row's least", None, log=True, fmtspec=".2g")
+    for i in range(len(D_GRID)):
+        if np.isfinite(st["mseT"][i]).any():
+            axs[3].plot(int(np.nanargmin(st["mseT"][i])), i, "o", mfc="none", mec="b", ms=9, mew=1.4)
+    n = {c: sum(1 for cc in r["conds"] if cc == c) for c in CONDS}
+    fig.suptitle(f"{k}: every setting 'discard D, then measure T', runs: "
+                 + ", ".join(f"{v} {c}" for c, v in n.items()), y=1.02)
+    save(fig, out, f"ss_focus_{k}.png")
+
+
 def fig_cost(plt, K, out):
     from matplotlib.patches import Patch
     fig, ax = plt.subplots(figsize=(11, 4.2))
@@ -593,6 +619,7 @@ def main():
     fig_conditions(plt, K, a.out)
     fig_grids_main(plt, K, a.out)
     fig_grids_eff(plt, K, a.out)
+    fig_focus(plt, K, a.out)
     fig_cost(plt, K, a.out)
     fig_rms_T(plt, K, a.out)
     print(report(R, K, gates, slopes, a.out, a.src))

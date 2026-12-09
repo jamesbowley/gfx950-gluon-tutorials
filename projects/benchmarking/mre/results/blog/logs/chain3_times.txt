@@ -1,0 +1,14 @@
+chain3 start 2026-12-08T16:38:22Z
+dobench_full_a start 2026-12-08T16:38:22Z
+dobench_full_b start 2026-12-08T16:38:22Z
+dobench_full_b end 2026-12-08T16:42:58Z rc 0
+fills_full_b SKIPPED 2026-12-08T16:42:58Z: 0000:95:00.0: 252 W, 35.0 GiB VRAM in use
+only 20 GB free on /
+ablation2 SKIPPED 2026-12-08T16:42:58Z: 0000:95:00.0: 249 W, 33.2 GiB VRAM in use
+only 20 GB free on /
+warm SKIPPED 2026-12-08T16:42:58Z: 0000:95:00.0: 248 W, 31.2 GiB VRAM in use
+only 20 GB free on /
+dobench_full_a end 2026-12-08T16:44:14Z rc 0
+fills_full_a SKIPPED 2026-12-08T16:44:14Z: 0000:e5:00.0: 247 W, 5.9 GiB VRAM in use
+only 18 GB free on /
+chain3 end 2026-12-08T16:44:14Z

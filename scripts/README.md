@@ -429,3 +429,23 @@ at the top of the file — edit it when they change and re-run.
 ```bash
 python scripts/plot_fmha_summary.py
 ```
+
+---
+
+# Blog research
+
+## blog_research/fetch_rocm_perf_posts.py
+
+Downloads the performance-optimization posts of [ROCm Blogs](https://rocm.blogs.amd.com/) as their
+original MyST Markdown, with images, from [ROCm/rocm-blogs](https://github.com/ROCm/rocm-blogs) into
+[`docs/blog/reference_posts/`](../docs/blog/reference_posts/INDEX.md), and writes a manifest of
+per-post structure metrics. [`docs/blog/STYLE_GUIDE.md`](../docs/blog/STYLE_GUIDE.md) is the
+analysis built on it. Only the Markdown and the manifest are tracked; re-run to restore the images.
+
+```bash
+python scripts/blog_research/fetch_rocm_perf_posts.py            # all selected posts, with images
+python scripts/blog_research/fetch_rocm_perf_posts.py --dry-run  # print the selection only
+```
+
+Options: `--out`, `--ref` (branch, tag or commit of ROCm/rocm-blogs), `--no-images`,
+`--max-file-mb`, `--workers`. Set `GITHUB_TOKEN` to lift the API rate limit.

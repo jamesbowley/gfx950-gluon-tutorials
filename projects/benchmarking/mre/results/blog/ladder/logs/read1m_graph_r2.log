@@ -1,0 +1,1 @@
+/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_ladder.py --worker {"exp": "ladder", "group": "read1m", "step": "graph", "rep": 2, "seed": 2, "tag": "read1m_graph_r2", "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/ladder", "bdf": "0000:e5:00.0", "_wall_proc": 1796810022.719738}

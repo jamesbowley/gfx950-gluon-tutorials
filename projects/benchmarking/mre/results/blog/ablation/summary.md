@@ -78,3 +78,77 @@ Instructions in each code object (from its disassembly; the ISA check confirms e
 
 Edited sources, code objects and the deleted lines: `timing_common/_gen/ablate`.
 
+## square_pb_loop
+
+v9, 4096 x 4096 x 8192: the main loop's loads deleted, the prologue's kept.
+
+Run `square_pb_loop` on 0000:95:00.0 (amd-smi 5): warm-up settled after 50 s (2 rounds, PPT 0.34), then 4 measured rounds of 5 s blocks.
+
+| variant | rounds | us per dispatch | vs full % (95%) | cycles vs base % (95%) | clock MHz | slowest XCD MHz | FCLK MHz | UCLK MHz | socket W | XCD W | HBM W | PPT | socket C | HBM GB/s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| full | 4 | 184.598 | baseline | baseline | 1709 | 1629 | 1500 | 2000 | 1401 | 791 | 114 | 1.00 | 60.1 | 909 |
+| loop_no_global | 4 | 160.931 | -12.82 (0.56) | -2.25 (1.56) | 1916 | 1845 | 1500 | 2000 | 1352 | 897 | 61 | 0.44 | 63.5 | 222 |
+| loop_mfma_only | 4 | 147.995 | -19.83 (0.24) | -4.81 (1.43) | 2029 | 1974 | 1500 | 2000 | 1163 | 775 | 61 | 0.00 | 58.7 | 241 |
+| no_global | 4 | 159.736 | -13.47 (0.20) | -3.96 (1.73) | 1897 | 1831 | 1500 | 2000 | 1349 | 900 | 59 | 0.33 | 63.9 | 210 |
+| mfma_only | 4 | 134.051 | -27.38 (0.21) | -7.45 (1.46) | 2178 | 2137 | 1500 | 2000 | 844 | 535 | 59 | 0.00 | 50.1 | 250 |
+
+![square_pb_loop](fig_square_pb_loop.png)
+
+Time against full, split into cycles (time x mean XCD clock) and clock: t_v / t_f = (c_v / c_f) / (f_v / f_f).
+
+| variant | time % | cycles % | clock % | time change from the clock alone % | clock MHz (variant / full) | socket W (variant / full) | PPT (variant / full) |
+|---|---|---|---|---|---|---|---|
+| loop_no_global | -12.82 | -2.25 | +12.12 | -10.81 | 1916 / 1709 | 1352 / 1401 | 0.44 / 1.00 |
+| loop_mfma_only | -19.83 | -4.81 | +18.73 | -15.77 | 2029 / 1709 | 1163 / 1401 | 0.00 / 1.00 |
+| no_global | -13.47 | -3.97 | +10.98 | -9.89 | 1897 / 1709 | 1349 / 1401 | 0.33 / 1.00 |
+| mfma_only | -27.38 | -7.45 | +27.44 | -21.53 | 2178 / 1709 | 844 / 1401 | 0.00 / 1.00 |
+
+Instructions in each code object (from its disassembly; the ISA check confirms each is the original minus exactly the deleted lines):
+
+| variant | lines deleted | ISA check | total | v_mfma | buffer_load | ds_read | ds_write | buffer_store | s_waitcnt | s_barrier |
+|---|---|---|---|---|---|---|---|---|---|---|
+| full | 0 | yes | 2626 | 512 | 64 | 160 | 32 | 32 | 60 | 30 |
+| loop_no_global | 32 | yes | 2594 | 512 | 32 | 160 | 32 | 32 | 60 | 30 |
+| loop_mfma_only | 96 | yes | 2530 | 512 | 32 | 96 | 32 | 32 | 60 | 30 |
+| no_global | 64 | yes | 2562 | 512 | 0 | 160 | 32 | 32 | 60 | 30 |
+| mfma_only | 192 | yes | 2434 | 512 | 0 | 32 | 32 | 32 | 60 | 30 |
+
+Edited sources, code objects and the deleted lines: `timing_common/_gen/ablate`.
+
+## square_lp_loop
+
+v9, 2048 x 2048 x 8192: the main loop's loads deleted, the prologue's kept.
+
+Run `square_lp_loop` on 0000:95:00.0 (amd-smi 5): warm-up settled after 50 s (2 rounds, PPT 0.00), then 4 measured rounds of 5 s blocks.
+
+| variant | rounds | us per dispatch | vs full % (95%) | cycles vs base % (95%) | clock MHz | slowest XCD MHz | FCLK MHz | UCLK MHz | socket W | XCD W | HBM W | PPT | socket C | HBM GB/s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| full | 4 | 137.511 | baseline | baseline | 2302 | 2272 | 1500 | 2000 | 801 | 411 | 89 | 0.00 | 45.6 | 549 |
+| loop_no_global | 4 | 126.066 | -8.32 (0.06) | -6.48 (0.11) | 2348 | 2307 | 1500 | 2000 | 658 | 394 | 52 | 0.00 | 44.8 | 68 |
+| loop_mfma_only | 4 | 122.842 | -10.67 (0.12) | -8.53 (0.22) | 2357 | 2323 | 1500 | 2000 | 572 | 318 | 52 | 0.00 | 44.2 | 70 |
+| no_global | 4 | 124.588 | -9.40 (0.21) | -7.36 (0.12) | 2354 | 2315 | 1500 | 2000 | 661 | 399 | 51 | 0.00 | 44.8 | 67 |
+| mfma_only | 4 | 119.754 | -12.91 (0.10) | -10.19 (0.08) | 2374 | 2353 | 1500 | 2000 | 464 | 220 | 51 | 0.00 | 43.8 | 70 |
+
+![square_lp_loop](fig_square_lp_loop.png)
+
+Time against full, split into cycles (time x mean XCD clock) and clock: t_v / t_f = (c_v / c_f) / (f_v / f_f).
+
+| variant | time % | cycles % | clock % | time change from the clock alone % | clock MHz (variant / full) | socket W (variant / full) | PPT (variant / full) |
+|---|---|---|---|---|---|---|---|
+| loop_no_global | -8.32 | -6.48 | +2.01 | -1.97 | 2348 / 2302 | 658 / 801 | 0.00 / 0.00 |
+| loop_mfma_only | -10.67 | -8.53 | +2.39 | -2.34 | 2357 / 2302 | 572 / 801 | 0.00 / 0.00 |
+| no_global | -9.40 | -7.36 | +2.25 | -2.20 | 2354 / 2302 | 661 / 801 | 0.00 / 0.00 |
+| mfma_only | -12.91 | -10.19 | +3.13 | -3.03 | 2374 / 2302 | 464 / 801 | 0.00 / 0.00 |
+
+Instructions in each code object (from its disassembly; the ISA check confirms each is the original minus exactly the deleted lines):
+
+| variant | lines deleted | ISA check | total | v_mfma | buffer_load | ds_read | ds_write | buffer_store | s_waitcnt | s_barrier |
+|---|---|---|---|---|---|---|---|---|---|---|
+| full | 0 | yes | 2626 | 512 | 64 | 160 | 32 | 32 | 60 | 30 |
+| loop_no_global | 32 | yes | 2594 | 512 | 32 | 160 | 32 | 32 | 60 | 30 |
+| loop_mfma_only | 96 | yes | 2530 | 512 | 32 | 96 | 32 | 32 | 60 | 30 |
+| no_global | 64 | yes | 2562 | 512 | 0 | 160 | 32 | 32 | 60 | 30 |
+| mfma_only | 192 | yes | 2434 | 512 | 0 | 32 | 32 | 32 | 60 | 30 |
+
+Edited sources, code objects and the deleted lines: `timing_common/_gen/ablate`.
+

@@ -1,0 +1,1 @@
+/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_ladder.py --worker {"exp": "ladder", "group": "gemm_pb", "step": "data", "rep": 2, "seed": 2, "tag": "gemm_pb_data_r2", "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/ladder", "bdf": "0000:e5:00.0", "_wall_proc": 1796809561.4195395}

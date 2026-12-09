@@ -1,0 +1,5 @@
+[1/30] skinny64_dobench_r0: warm-up settled after 20 s (PPT 0.06); us: dobench 242.799 (68 s)
+[2/30] skinny64_recipe_r2: warm-up settled after 20 s (PPT 0.12); us: recipe 199.539 (69 s)
+[3/30] skinny64_cudagraph_r1: warm-up settled after 20 s (PPT 0.38); us: cudagraph 187.838 (68 s)
+[4/30] skinny64_recipe_r1: warm-up settled after 20 s (PPT 0.13); us: recipe 199.580 (69 s)
+only 20 GB free, less than 20: stopped before skinny64_dobench_r2

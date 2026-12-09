@@ -20,11 +20,18 @@ import blog_common as bc
 import stop_common as sc
 
 VARIANTS = ["full", "reassembled", "no_global", "no_lds", "mfma_only"]
+LOOP_VARIANTS = ["full", "loop_no_global", "loop_mfma_only", "no_global", "mfma_only"]
 GROUPS = {
     "square_pb": dict(M=4096, N=4096, K=8192, conds=VARIANTS, baseline="full",
                       label="v9, 4096 x 4096 x 8192 (256 tiles, at the power limit)."),
     "square_lp": dict(M=2048, N=2048, K=8192, conds=VARIANTS, baseline="full",
                       label="v9, 2048 x 2048 x 8192 (64 tiles, below the power limit)."),
+    # only the main loop's loads deleted: LDS keeps the prologue's real tiles (realistic operands); the first
+    # variants (no_global, mfma_only) are run again next to them to show what stale operands did
+    "square_pb_loop": dict(M=4096, N=4096, K=8192, conds=LOOP_VARIANTS, baseline="full",
+                           label="v9, 4096 x 4096 x 8192: the main loop's loads deleted, the prologue's kept."),
+    "square_lp_loop": dict(M=2048, N=2048, K=8192, conds=LOOP_VARIANTS, baseline="full",
+                           label="v9, 2048 x 2048 x 8192: the main loop's loads deleted, the prologue's kept."),
 }
 
 

@@ -24,7 +24,7 @@ new machine. Never commit it, and cite only public sources in anything committed
 | 7 Input data | Blog sweep, first pass: six fills and bf16 on four kernels | [`mre/results/blog/fills/`](mre/results/blog/fills/summary.md) |
 | 8 Flushing caches the wrong way | do_bench as shipped (write flush), with a read flush, with none, and do_bench_cudagraph, against the recipe | [`mre/results/blog/dobench/`](mre/results/blog/dobench/summary.md) |
 | 9 Locking the clock | MI350X: `pad_lock.py`. MI355X: free-running mode done; capped modes set by hand (`blog_lock.py --label`) | [`mre/results/blog/lock/`](mre/results/blog/lock/summary.md) |
-| 10 Part-to-part spread | 4 of 8 GPUs (`stop_consistency.py`); `blog_parts.py` ready for all 8 when the node is free | [`mre/results/stop/consistency/`](mre/results/stop/consistency/summary.md) |
+| 10 Part-to-part spread | All 8 GPUs at once (`blog_parts.py`, 8 Dec): gemm_pb 2.20% between GPUs, 0.19% within one | [`mre/results/blog/parts/`](mre/results/blog/parts/summary.md) |
 | 11 Deleting instructions | Blog sweep, first pass: v9 with the global loads, the LDS reads or both deleted from its AMDGCN; time, clock and cycles | [`mre/results/blog/ablation/`](mre/results/blog/ablation/summary.md) |
 
 The blog sweep's index, with what each first-pass number needs before it is quoted: [`mre/results/blog/README.md`](mre/results/blog/README.md).

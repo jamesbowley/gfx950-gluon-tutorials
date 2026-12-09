@@ -116,6 +116,70 @@
     "cycles_slowest_vs_base_pct": 0.10560680728889382,
     "cycles_slowest_vs_base_ci": 0.12161864828324828
    }
+  },
+  "full": {
+   "cudagraph": {
+    "cond": "cudagraph",
+    "runs": 3,
+    "us": 177.59453716658757,
+    "sd_pct": 0.08414789434386995,
+    "diff_pct": -5.163117824857913,
+    "ci95": [
+     -5.327924165748078,
+     -4.998311483967749
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_noflush": {
+    "cond": "dobench_noflush",
+    "runs": 3,
+    "us": 177.2166668533633,
+    "sd_pct": 0.08836144822681294,
+    "diff_pct": -5.364903549489308,
+    "ci95": [
+     -5.538547176012371,
+     -5.191259922966245
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench": {
+    "cond": "dobench",
+    "runs": 3,
+    "us": 184.1960247227511,
+    "sd_pct": 0.028453166344505752,
+    "diff_pct": -1.6378714544851292,
+    "ci95": [
+     -1.723715684829363,
+     -1.5520272241408952
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_readflush": {
+    "cond": "dobench_readflush",
+    "runs": 3,
+    "us": 178.32458358009058,
+    "sd_pct": 0.03327731196395864,
+    "diff_pct": -4.77326728776157,
+    "ci95": [
+     -4.860158132751295,
+     -4.686376442771845
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "recipe": {
+    "cond": "recipe",
+    "runs": 3,
+    "us": 187.26315447465996,
+    "sd_pct": 0.041992129430731155
+   }
   }
  },
  "skinny64": {
@@ -234,6 +298,70 @@
     "cycles_vs_base_ci": 0.2315881427062601,
     "cycles_slowest_vs_base_pct": -0.718872596218087,
     "cycles_slowest_vs_base_ci": 0.30111947160163516
+   }
+  },
+  "full": {
+   "cudagraph": {
+    "cond": "cudagraph",
+    "runs": 3,
+    "us": 185.763178264417,
+    "sd_pct": 0.9723333082891603,
+    "diff_pct": -6.936299612480641,
+    "ci95": [
+     -9.176724705072168,
+     -4.695874519889115
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_noflush": {
+    "cond": "dobench_noflush",
+    "runs": 3,
+    "us": 200.6889497128121,
+    "sd_pct": 0.17926203466996185,
+    "diff_pct": 0.5412184570522172,
+    "ci95": [
+     0.12413792100551269,
+     0.9582989930989216
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench": {
+    "cond": "dobench",
+    "runs": 3,
+    "us": 242.02417789709497,
+    "sd_pct": 0.37745019564010945,
+    "diff_pct": 21.249355167096347,
+    "ci95": [
+     20.126832605776055,
+     22.37187772841664
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_readflush": {
+    "cond": "dobench_readflush",
+    "runs": 3,
+    "us": 201.47541550279308,
+    "sd_pct": 0.03683487170623357,
+    "diff_pct": 0.9352223566821232,
+    "ci95": [
+     0.8419468534846496,
+     1.0284978598795969
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "recipe": {
+    "cond": "recipe",
+    "runs": 3,
+    "us": 199.60863096018633,
+    "sd_pct": 0.04394262281601598
    }
   }
  },
@@ -354,6 +482,70 @@
     "cycles_slowest_vs_base_pct": -5.756644264627175,
     "cycles_slowest_vs_base_ci": 0.17886046210252685
    }
+  },
+  "full": {
+   "cudagraph": {
+    "cond": "cudagraph",
+    "runs": 3,
+    "us": 10.556018764673384,
+    "sd_pct": 0.25898730343018544,
+    "diff_pct": -10.159798441175383,
+    "ci95": [
+     -10.661617118128184,
+     -9.657979764222581
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_noflush": {
+    "cond": "dobench_noflush",
+    "runs": 3,
+    "us": 13.795305043555397,
+    "sd_pct": 4.926938392304743,
+    "diff_pct": 17.409130592506504,
+    "ci95": [
+     3.0442531725479647,
+     31.774008012465043
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench": {
+    "cond": "dobench",
+    "runs": 3,
+    "us": 14.45225989693519,
+    "sd_pct": 0.5497703180483628,
+    "diff_pct": 23.000344264862562,
+    "ci95": [
+     21.361041084012893,
+     24.63964744571223
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_readflush": {
+    "cond": "dobench_readflush",
+    "runs": 3,
+    "us": 14.806040847369063,
+    "sd_pct": 0.030589498623940913,
+    "diff_pct": 26.011304419747727,
+    "ci95": [
+     25.81708527691807,
+     26.205523562577383
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "recipe": {
+    "cond": "recipe",
+    "runs": 3,
+    "us": 11.749771907804131,
+    "sd_pct": 0.09118270437354915
+   }
   }
  },
  "gemm_short": {
@@ -472,6 +664,70 @@
     "cycles_vs_base_ci": 0.1735953907257758,
     "cycles_slowest_vs_base_pct": -20.880120896119813,
     "cycles_slowest_vs_base_ci": 0.2013178427816332
+   }
+  },
+  "full": {
+   "cudagraph": {
+    "cond": "cudagraph",
+    "runs": 3,
+    "us": 10.905298927626196,
+    "sd_pct": 0.09064727344790384,
+    "diff_pct": -15.424194678186499,
+    "ci95": [
+     -15.848945935692546,
+     -14.999443420680452
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_noflush": {
+    "cond": "dobench_noflush",
+    "runs": 3,
+    "us": 17.60894653906385,
+    "sd_pct": 4.907648343828302,
+    "diff_pct": 36.56579652642922,
+    "ci95": [
+     19.936947429036397,
+     53.19464562382204
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench": {
+    "cond": "dobench",
+    "runs": 3,
+    "us": 14.51369863802708,
+    "sd_pct": 0.11555717884896663,
+    "diff_pct": 12.560669694218557,
+    "ci95": [
+     12.158566903336759,
+     12.962772485100356
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "dobench_readflush": {
+    "cond": "dobench_readflush",
+    "runs": 3,
+    "us": 15.565117101965887,
+    "sd_pct": 0.38175485800544473,
+    "diff_pct": 20.714922402741543,
+    "ci95": [
+     19.73491582632385,
+     21.694928979159236
+    ],
+    "verdict": "changed",
+    "how": "Welch",
+    "d": 0.5
+   },
+   "recipe": {
+    "cond": "recipe",
+    "runs": 3,
+    "us": 12.8941118398237,
+    "sd_pct": 0.1967539975886197
    }
   }
  }

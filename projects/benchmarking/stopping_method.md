@@ -331,7 +331,8 @@ last 60 s). The error splits into two parts:
   levels within each starting state.
 
 The worst case is |bias| + 2 SD, and the cheapest setting is the least D + T with the worst case
-within the tolerance. Where a starting state's late level itself differs significantly from hot0's
+within the tolerance. [stopping_score.md](stopping_score.md) works through this with the runs'
+numbers, and shows why least MSE x time picks badly. Where a starting state's late level itself differs significantly from hot0's
 (t test), the shift is added to its bias. Discards under 0.5 s are scored but not chosen: after idle
 the first ~50 ms run 5 to 25% slow, which in a window from 0 s can cancel a cold start's fast phase
 by chance.

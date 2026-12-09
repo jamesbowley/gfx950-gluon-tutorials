@@ -15,6 +15,10 @@ Variants:
   no_lds        every ds_read* before the epilogue's first ds_write deleted (the MFMA operand reads;
                 the epilogue's layout change through LDS is kept)
   mfma_only     both
+  loop_no_global    only the main loop's async copies deleted: the prologue's fill LDS with the real first
+                    tiles, so the loop's MFMAs read real data (MI450's "no loop loads")
+  loop_mfma_only    the main loop's async copies and LDS reads deleted (the loop's operand registers are
+                    then not refilled: they hold whatever they held)
 
     launch = ablate.launcher(kern, args, kw, grid, "mfma_only")   # kern: the JIT function
     ablate.report()     # {variant: deleted lines, opcode counts, ISA check} of everything built
@@ -27,6 +31,7 @@ the disassembly equals the original's minus the deleted instructions).
 import atexit
 import collections
 import copy
+import difflib
 import glob
 import json
 import os
@@ -38,8 +43,10 @@ import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.path.join(HERE, "_gen", "ablate")
-VARIANTS = ("full", "reassembled", "no_global", "no_lds", "mfma_only")
-DELETES = dict(full=(), reassembled=(), no_global=("global",), no_lds=("lds",), mfma_only=("global", "lds"))
+VARIANTS = ("full", "reassembled", "no_global", "no_lds", "mfma_only", "loop_no_global", "loop_mfma_only")
+DELETES = dict(full=(), reassembled=(), no_global=("global",), no_lds=("lds",), mfma_only=("global", "lds"),
+               loop_no_global=("loop_global",), loop_mfma_only=("loop_global", "loop_lds"))
+_LOOP = re.compile(r"^(\.LBB\d+_\d+):.*Loop Header")
 COUNTED = ("v_mfma", "ds_read", "ds_write", "buffer_load", "buffer_store", "s_waitcnt", "s_barrier", "s_nop")
 _GLOBAL = re.compile(r"^\s*buffer_load_\w+\s.*\blds\b")
 _LDS = re.compile(r"^\s*ds_read\w*\s")
@@ -48,14 +55,30 @@ _cache = {}
 _report = {}
 
 
+def loop_range(lines):
+    """(first, last) line index of the main loop: its header label to the branch back to it."""
+    for i, ln in enumerate(lines):
+        m = _LOOP.match(ln)
+        if m:
+            back = re.compile(r"^\s*s_cbranch_\w+\s+" + re.escape(m.group(1)) + r"\s*$")
+            j = next(j for j in range(i + 1, len(lines)) if back.match(lines[j]))
+            return i, j
+    raise ValueError("no loop header in the AMDGCN")
+
+
 def strip(asm, variant):
-    """(edited AMDGCN, deleted lines as (line number, text))."""
+    """(edited AMDGCN, deleted lines as (line number, text)). The loop_ kinds delete only inside the main
+    loop, so the prologue still fills LDS and the operand registers with the real input tiles."""
     kinds = DELETES[variant]
     lines = asm.split("\n")
     end = next((i for i, ln in enumerate(lines) if _DSW.match(ln)), len(lines))
+    lo, hi = loop_range(lines) if any(k.startswith("loop_") for k in kinds) else (-1, -1)
     keep, gone = [], []
     for i, ln in enumerate(lines):
-        if ("global" in kinds and _GLOBAL.match(ln)) or ("lds" in kinds and i < end and _LDS.match(ln)):
+        in_loop = lo < i < hi
+        if (("global" in kinds and _GLOBAL.match(ln)) or ("lds" in kinds and i < end and _LDS.match(ln))
+                or ("loop_global" in kinds and in_loop and _GLOBAL.match(ln))
+                or ("loop_lds" in kinds and in_loop and _LDS.match(ln))):
             gone.append((i + 1, ln.strip()))
         else:
             keep.append(ln)
@@ -109,18 +132,6 @@ def disasm(hsaco, arch):
     return res
 
 
-def _without(seq, deleted):
-    """seq minus one occurrence of each deleted (opcode, operands), in order."""
-    need = collections.Counter(deleted)
-    out = []
-    for x in seq:
-        if need.get(x):
-            need[x] -= 1
-        else:
-            out.append(x)
-    return out, sum(need.values())
-
-
 def variant_kernel(ck, variant):
     """A CompiledKernel running `variant` of ck's code (ck itself for full)."""
     key = (ck.hash, variant)
@@ -148,9 +159,18 @@ def variant_kernel(ck, variant):
     d0, d1 = disasm(ck.kernel, arch), disasm(hsaco, arch)
     deleted = []
     for _, text in gone:
-        op, _, rest = text.split("//")[0].strip().partition(" ")
+        op, _, rest = text.split("//")[0].split(";")[0].strip().partition(" ")
         deleted.append((op, " ".join(rest.split())))
-    expect, unmatched = _without(d0, deleted)
+    # align the two code objects: every difference must be a deletion, and the deleted instructions must be
+    # exactly the deleted lines (identical lines elsewhere, e.g. the prologue's copies of the loop's loads,
+    # make a first-occurrence match ambiguous)
+    sm = difflib.SequenceMatcher(None, d0, d1, autojunk=False)
+    ops = sm.get_opcodes()
+    removed = [d0[i] for tag, i1, i2, _, _ in ops if tag == "delete" for i in range(i1, i2)]
+    only_deletions = all(tag in ("equal", "delete") for tag, *_ in ops)
+    same = only_deletions and collections.Counter(removed) == collections.Counter(deleted)
+    expect = d1 if same else None
+    unmatched = sum((collections.Counter(deleted) - collections.Counter(removed)).values())
     rep = dict(variant=variant, kernel=ck.name, hash=ck.hash, arch=arch, deleted_lines=len(gone),
                deleted=[f"{n}: {t}" for n, t in gone], source_counts=counts(source_insts(asm)),
                source_counts_full=counts(source_insts(asm0)),

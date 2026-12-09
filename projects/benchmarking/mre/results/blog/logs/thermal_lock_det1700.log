@@ -1,0 +1,2 @@
+gpu_thermal_log: 8 GPUs (05, 15, 65, 75, 85, 95, e5, f5) every 0.1 s -> results/blog/node/thermal_lock_det1700.npz
+gpu_thermal_log: stopped, 2938 reads

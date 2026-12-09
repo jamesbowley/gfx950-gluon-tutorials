@@ -1,0 +1,276 @@
+{
+ "k6": {
+  "gemm_pb_trace": {
+   "dispatches": 336960,
+   "idle_share_pct": 0.5082569500979477,
+   "gap_median_us": 0.0,
+   "source": "plain loop (blog_tools trace)"
+  },
+  "read1m_trace": {
+   "dispatches": 3481374,
+   "idle_share_pct": 85.82853707365518,
+   "gap_median_us": 11.56,
+   "source": "plain loop (blog_tools trace)"
+  },
+  "read64_trace": {
+   "dispatches": 3249674,
+   "idle_share_pct": 30.229922362468177,
+   "gap_median_us": 3.68,
+   "source": "plain loop (blog_tools trace)"
+  },
+  "skinny64_trace": {
+   "dispatches": 131022,
+   "idle_share_pct": 0.5039351644272875,
+   "gap_median_us": 0.0,
+   "source": "plain loop (blog_tools trace)"
+  },
+  "gemm_lp_trace_r0": {
+   "dispatches": 57856,
+   "idle_share_pct": 0.048084440914282135,
+   "gap_median_us": 0.0,
+   "source": "graph replays (blog_profiler trace)"
+  },
+  "gemm_pb_trace_r0": {
+   "dispatches": 43232,
+   "idle_share_pct": 0.16787827102742015,
+   "gap_median_us": 0.0,
+   "source": "graph replays (blog_profiler trace)"
+  },
+  "read64_trace_r0": {
+   "dispatches": 680768,
+   "idle_share_pct": 0.20959121760300062,
+   "gap_median_us": 0.0,
+   "source": "graph replays (blog_profiler trace)"
+  },
+  "skinny64_trace_r0": {
+   "dispatches": 40960,
+   "idle_share_pct": 0.0038267428140763907,
+   "gap_median_us": 0.0,
+   "source": "graph replays (blog_profiler trace)"
+  }
+ },
+ "k1": {
+  "graph_us": 1.5604963302612305,
+  "loop_us": 9.275070190429688,
+  "dispatches_per_replay": 2560
+ },
+ "k2": {
+  "candidates": [
+   "DRAM",
+   "FETCH_SIZE",
+   "TCC_EA0_RDREQ",
+   "TCC_EA0_RDREQ_128B",
+   "TCC_EA0_RDREQ_128B_sum",
+   "TCC_EA0_RDREQ_32B",
+   "TCC_EA0_RDREQ_32B_sum",
+   "TCC_EA0_RDREQ_64B",
+   "TCC_EA0_RDREQ_64B_sum",
+   "TCC_EA0_RDREQ_DRAM",
+   "TCC_EA0_RDREQ_DRAM_32B",
+   "TCC_EA0_RDREQ_DRAM_32B_sum",
+   "TCC_EA0_RDREQ_DRAM_CREDIT_STALL",
+   "TCC_EA0_RDREQ_DRAM_CREDIT_STALL_sum",
+   "TCC_EA0_RDREQ_DRAM_sum",
+   "TCC_EA0_RDREQ_GMI_32B",
+   "TCC_EA0_RDREQ_GMI_32B_sum",
+   "TCC_EA0_RDREQ_GMI_CREDIT_STALL",
+   "TCC_EA0_RDREQ_GMI_CREDIT_STALL_sum",
+   "TCC_EA0_RDREQ_IO_32B",
+   "TCC_EA0_RDREQ_IO_32B_sum",
+   "TCC_EA0_RDREQ_IO_CREDIT_STALL",
+   "TCC_EA0_RDREQ_IO_CREDIT_STALL_sum",
+   "TCC_EA0_RDREQ_LEVEL",
+   "TCC_EA0_RDREQ_LEVEL_sum",
+   "TCC_EA0_RDREQ_sum",
+   "TCC_EA0_WRREQ",
+   "TCC_EA0_WRREQ_64B",
+   "TCC_EA0_WRREQ_64B_sum",
+   "TCC_EA0_WRREQ_ATOMIC_DRAM",
+   "TCC_EA0_WRREQ_ATOMIC_DRAM_32B",
+   "TCC_EA0_WRREQ_ATOMIC_DRAM_32B_sum",
+   "TCC_EA0_WRREQ_ATOMIC_DRAM_sum",
+   "TCC_EA0_WRREQ_ATOMIC_GMI_32B",
+   "TCC_EA0_WRREQ_ATOMIC_GMI_32B_sum",
+   "TCC_EA0_WRREQ_ATOMIC_IO_32B",
+   "TCC_EA0_WRREQ_ATOMIC_IO_32B_sum",
+   "TCC_EA0_WRREQ_DRAM",
+   "TCC_EA0_WRREQ_DRAM_CREDIT_STALL",
+   "TCC_EA0_WRREQ_DRAM_CREDIT_STALL_sum",
+   "TCC_EA0_WRREQ_DRAM_sum",
+   "TCC_EA0_WRREQ_GMI_CREDIT_STALL",
+   "TCC_EA0_WRREQ_GMI_CREDIT_STALL_sum",
+   "TCC_EA0_WRREQ_IO_CREDIT_STALL",
+   "TCC_EA0_WRREQ_IO_CREDIT_STALL_sum",
+   "TCC_EA0_WRREQ_LEVEL",
+   "TCC_EA0_WRREQ_LEVEL_sum",
+   "TCC_EA0_WRREQ_PROBE_COMMAND",
+   "TCC_EA0_WRREQ_STALL",
+   "TCC_EA0_WRREQ_STALL_sum",
+   "TCC_EA0_WRREQ_WRITE_ATOMIC_32B",
+   "TCC_EA0_WRREQ_WRITE_ATOMIC_32B_sum",
+   "TCC_EA0_WRREQ_WRITE_DRAM",
+   "TCC_EA0_WRREQ_WRITE_DRAM_32B",
+   "TCC_EA0_WRREQ_WRITE_DRAM_32B_sum",
+   "TCC_EA0_WRREQ_WRITE_DRAM_sum",
+   "TCC_EA0_WRREQ_WRITE_GMI_32B",
+   "TCC_EA0_WRREQ_WRITE_GMI_32B_sum",
+   "TCC_EA0_WRREQ_WRITE_IO_32B",
+   "TCC_EA0_WRREQ_WRITE_IO_32B_sum",
+   "TCC_EA0_WRREQ_sum",
+   "WRITE_SIZE"
+  ],
+  "tested": [
+   "FETCH_SIZE",
+   "TCC_EA0_RDREQ_DRAM_sum",
+   "TCC_EA0_RDREQ_DRAM_32B_sum",
+   "TCC_EA0_RDREQ_32B_sum",
+   "TCC_EA0_RDREQ_sum"
+  ],
+  "list_bytes": 1658936,
+  "returncode": 0,
+  "runs": [
+   {
+    "counter": "FETCH_SIZE",
+    "ok": true,
+    "bytes": 67108864,
+    "dispatches": 161,
+    "cold_mean": 65549.0517578125,
+    "warm_mean": 65549.01538461538
+   },
+   {
+    "counter": "TCC_EA0_RDREQ_DRAM_sum",
+    "ok": true,
+    "bytes": 67108864,
+    "dispatches": 161,
+    "cold_mean": 524496.71875,
+    "warm_mean": 524496.2461538462
+   },
+   {
+    "counter": "TCC_EA0_RDREQ_DRAM_32B_sum",
+    "ok": true,
+    "bytes": 67108864,
+    "dispatches": 161,
+    "cold_mean": 2097569.53125,
+    "warm_mean": 2097568.4923076923
+   },
+   {
+    "counter": "TCC_EA0_RDREQ_32B_sum",
+    "ok": true,
+    "bytes": 67108864,
+    "dispatches": 161,
+    "cold_mean": 0.0,
+    "warm_mean": 0.0
+   },
+   {
+    "counter": "TCC_EA0_RDREQ_sum",
+    "ok": true,
+    "bytes": 67108864,
+    "dispatches": 161,
+    "cold_mean": 524496.78125,
+    "warm_mean": 524496.2461538462
+   }
+  ]
+ },
+ "k4": {
+  "amd_smi_index": 6,
+  "metric_call_s": 0.25576859107241035,
+  "metric_rc": 0,
+  "metric_output": "{\n    \"gpu_data\": [\n        {\n            \"gpu\": 6,\n            \"power\": {\n                \"socket_power\": {\n                    \"value\": 280,\n                    \"unit\": \"W\"\n                },\n                \"gfx_voltage\": \"N/A\",\n                \"soc_voltage\": \"N/A\",\n                \"mem_voltage\": \"N/A\",\n                \"throttle_status\": \"N/A\",\n                \"power_management\": \"ENABLED\",\n                \"ubb_power\": \"N/A\"\n            },\n            \"clock\": {\n                \"gfx_0\": {\n                    \"clk\": {\n                        \"value\": 2391,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_1\": {\n                    \"clk\": {\n                        \"value\": 2389,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_2\": {\n                    \"clk\": {\n                        \"value\": 2394,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_3\": {\n                    \"clk\": {\n                        \"value\": 2393,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_4\": {\n                    \"clk\": {\n                        \"value\": 2381,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_5\": {\n                    \"clk\": {\n                        \"value\": 2379,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_6\": {\n                    \"clk\": {\n                        \"value\": 2386,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"gfx_7\": {\n                    \"clk\": {\n                        \"value\": 2391,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"mem_0\": {\n                    \"clk\": {\n                        \"value\": 2000,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 2000,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2000,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"N/A\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"vclk_0\": {\n                    \"clk\": {\n                        \"value\": 59,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 1900,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 1900,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"N/A\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"vclk_1\": {\n                    \"clk\": {\n                        \"value\": 59,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 1900,\n   ",
+  "monitor_help": "usage: amd-smi monitor [-h] [-p] [-t] [-b] [-o] [-u] [-m] [-n] [-d] [-e] [-v] [-r] [-q]\n                       [-V] [--sort-by-pid] [-w INTERVAL] [-W TIME] [-i ITERATIONS]\n                       [-g GPU [GPU ...]] [--json | --csv] [--file FILE] [--overwrite]\n                       [--append] [--loglevel LEVEL]\n\nAMD System Management Interface | Version: 26.5.0+2b22ab01 | ROCm version: 7.14.0 | Platform: Linux Baremetal\n\nMonitor a target device for the specified arguments.                                  \nIf no arguments are provided, all arguments will be enabled.                                  \nUse the watch arguments to run continuously.\n\nMonitor Arguments:\n  -h, --help                   show this help message and exit\n  -p, --power-usage            Monitor power usage and power cap in Watts\n  -t, --temperature            Monitor temperature in Celsius\n  -b, --base-board-temps       Monitor base board temperatures in Celsius\n  -o, --gpu-board-temps        Monitor GPU board temperatures in Celsius\n  -u, --gfx                    Monitor graphics utilization (%) and clock (MHz)\n  -m, --mem                    Monitor memory utilization (%) and clock (MHz)\n  -n, --encoder                Monitor encoder utilization (%) and clock (MHz)\n  -d, --decoder                Monitor decoder utilization (%) and clock (MHz)\n  -e, --ecc                    Monitor ECC single bit, ECC double bit, and PCIe replay error counts\n  -v, --vram-usage             Monitor memory usage in MB\n  -r, --pcie                   Monitor PCIe bandwidth in Mb/s\n  -q, --process                Enable Process information table below monitor output;\n                                   Process Name may require elevated permissions\n  -V, --violation              Monitor power and thermal violation status (%);\n                                   Only available for MI300 or newer ASICs\n  --sort-by-pid                Group process output by PID instead of GPU. Only applies when --process is used.\n\nWatch Arguments:\n  -w, --watch INTERVAL         Reprint the command in a loop of INTERVAL seconds\n  -W, --watch_time TIME        The total duration of TIME to watch the command\n  -i, --iterations ITERATIONS  The total number of ITERATIONS to repeat the command\n\nDevice Arguments:\n  -g, --gpu GPU [GPU ...]      Select a GPU ID, BDF, or UUID from the possible choices:\n                               ID: 0 | BDF: 0000:05:00.0 | UUID: 410075a3-0000-1000-803d-84f80120486a\n                               ID: 1 | BDF: 0000:15:00.0 | UUID: 320075a3-0000-1000-8064-ef38152467bf\n                               ID: 2 | BDF: 0000:65:00.0 | UUID: cb0075a3-0000-1000-80f6-2e98e97e4ce0\n                               ID: 3 | BDF: 0000:75:00.0 | UUID: 7d0075a3-0000-1000-800a-b26b120fa4c0\n                               ID: 4 | BDF: 0000:85:00.0 | UUID: e80075a3-0000-1000-807f-85e9bf6feb7d\n                               ID: 5 | BDF: 0000:95:00.0 | UUID: 370075a3-0000-1000-80d4-5df72099133f\n                               ID: 6 | BDF: 0000:e5:00.0 | UUID: 3c0075a3-0000-1000-8077-b44a4dae1d02\n                               ID: 7 | BDF: 0000:f5:00.0 | UUID: e20075a3-0000-1000-8052-f68e61ac77e8\n                                 all | Selects all devices\n\nCommand Modifiers:\n  --json                       Displays output in JSON format\n  --csv                        Displays output in CSV format\n  --file FILE                  Saves output into a file on the provided path\n  --overwrite                  Overwrite the file\n  --append                     Append to the file\n  --loglevel LEVEL             Set the logging level from the possible choices:\n                                   DEBUG, INFO, WARNING, ERROR, CRITICAL\n",
+  "blocks": [
+   {
+    "polling": false,
+    "us": 187.4975954780832,
+    "p99": 193.20096716284752,
+    "max": 195.48490643501282,
+    "replays": 828
+   },
+   {
+    "polling": true,
+    "us": 187.6159384936779,
+    "p99": 193.0224108695984,
+    "max": 197.11115956306458,
+    "replays": 827
+   },
+   {
+    "polling": false,
+    "us": 189.12785481230495,
+    "p99": 221.5510606765746,
+    "max": 232.39387571811676,
+    "replays": 821
+   },
+   {
+    "polling": true,
+    "us": 188.64010028169918,
+    "p99": 195.49970090389252,
+    "max": 585.150957107544,
+    "replays": 823
+   },
+   {
+    "polling": false,
+    "us": 187.01850886804513,
+    "p99": 192.5901110470295,
+    "max": 194.41615045070648,
+    "replays": 830
+   },
+   {
+    "polling": true,
+    "us": 188.2944236174949,
+    "p99": 213.2146780192852,
+    "max": 223.55006635189056,
+    "replays": 824
+   },
+   {
+    "polling": false,
+    "us": 189.09302531729082,
+    "p99": 218.47252845764157,
+    "max": 353.2114624977112,
+    "replays": 821
+   },
+   {
+    "polling": true,
+    "us": 187.83013748126803,
+    "p99": 193.89894232153893,
+    "max": 212.98156678676605,
+    "replays": 826
+   },
+   {
+    "polling": false,
+    "us": 187.96920211026162,
+    "p99": 193.60434293746948,
+    "max": 195.93866169452667,
+    "replays": 825
+   },
+   {
+    "polling": true,
+    "us": 189.17504083819506,
+    "p99": 211.9850075244903,
+    "max": 379.1072368621826,
+    "replays": 820
+   },
+   {
+    "polling": false,
+    "us": 187.75803020095594,
+    "p99": 194.14926052093506,
+    "max": 197.90118932724,
+    "replays": 827
+   },
+   {
+    "polling": true,
+    "us": 187.39605074127516,
+    "p99": 193.07927295565605,
+    "max": 195.34491002559662,
+    "replays": 828
+   }
+  ],
+  "quiet_us": 188.0773694644903,
+  "polling_us": 188.15861524226838,
+  "quiet_max": 353.2114624977112,
+  "polling_max": 585.150957107544,
+  "poll_calls": 26,
+  "poll_call_s_mean": 0.25816677360293955,
+  "polling_vs_quiet_pct": 0.04319806152617289,
+  "firmware_clk_mhz": 1675.8724806447565,
+  "firmware_socket_w": 1391.698504541123
+ }
+}

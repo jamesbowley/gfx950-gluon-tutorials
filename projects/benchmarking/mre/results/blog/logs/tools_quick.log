@@ -1,0 +1,86 @@
+[1/12] read1m_main: warm-up settled after 51 s (PPT 0.00); us: graph 2.220, dobench 6.535, cudagraph 1.887, events_each 14.546, events_loop 9.381 (162 s)
+[2/12] read1m_proton: warm-up settled after 20 s (PPT 0.00); us: graph 16.640, proton 3.479 (66 s)
+[3/12] read1m_trace: warm-up settled after 62 s (PPT 0.00); us: graph 2.236, trace 16.526 (129 s)
+[4/12] read64_main: warm-up settled after 51 s (PPT 0.00); us: graph 11.790, dobench 14.785, cudagraph 10.565, events_each 12.466, events_loop 10.594 (159 s)
+[5/12] read64_proton: warm-up settled after 20 s (PPT 0.13); us: graph 19.820, proton 11.108 (66 s)
+[6/12] read64_trace: warm-up settled after 60 s (PPT 0.00); us: graph 11.742, trace 15.975 (132 s)
+[7/12] skinny64_main: warm-up settled after 101 s (PPT 0.51); us: graph 185.320, dobench 224.173, cudagraph 184.152, events_each 185.058, events_loop 183.253 (211 s)
+[8/12] skinny64_proton: warm-up settled after 20 s (PPT 0.19); us: graph 198.686, proton 235.463 (68 s)
+[9/12] skinny64_trace: warm-up settled after 20 s (PPT 0.23); us: graph 199.346, trace 198.254 (69 s)
+[10/12] gemm_pb_main: warm-up settled after 101 s (PPT 0.98); us: graph 187.815, dobench 185.360, cudagraph 177.938, events_each 177.141, events_loop 177.778 (209 s)
+[11/12] gemm_pb_proton: warm-up settled after 81 s (PPT 0.97); us: graph 187.685, proton 184.041 (127 s)
+[12/12] gemm_pb_trace: warm-up settled after 80 s (PPT 1.00); us: graph 187.637, trace 178.156 (129 s)
+# The same kernel, timed the ways people do it (MI355X)
+
+Every method but graph times one set of inputs, the way it ships. Quick mode: three processes per kernel (main, proton, trace), each with graph replay as a paired baseline. 'us' is each method's own time, and the figure uses it; 'graph in its process' is that process's graph time, because a configured Proton slows every dispatch of its process, the graph's included. trace: the kernel trace's mean duration of the traced dispatches; its event time (the loop's events) is listed too. 'whole run': for events_each, the loop's outer event pair divided by its launches, against the mean of the per-kernel pairs.
+
+Proton on HIP (Triton bbe38e5742, ROCm 7.14) needs ROCR_VISIBLE_DEVICES instead of HIP_VISIBLE_DEVICES, and a Proton session started before the first GPU call; otherwise rocprofiler_force_configure fails (error 16).
+
+Quick mode: every condition in one process, interleaved in shuffled rounds of 5 s blocks after a warm-up on the same mix, so all conditions run at the mix's temperature, not each its own. Effects well above 0.5% are safe; smaller ones need --full (one process per condition, its own warm-up).
+
+## read1m
+
+1 MiB read (launch-bound).
+
+Spread between methods: 670.9% (median 3.479 us).
+
+| method | process | loop launches | us | graph in its process us | vs that graph % (95%) | vs median % | clock MHz | socket W | PPT | whole run vs per kernel % | trace gap us |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| graph replay (reference) | main |  | 2.220 | 2.220 | baseline | -36.2 | 2387 | 421 | 0.00 |  |  |
+| do_bench | main |  | 6.535 | 2.220 | +194.36 (1.07) | +87.9 | 2348 | 665 | 0.00 |  |  |
+| do_bench_cudagraph | main |  | 1.887 | 2.220 | -15.02 (0.28) | -45.8 | 2382 | 338 | 0.00 |  |  |
+| do_bench_proton | proton |  | 3.479 | 16.640 | -79.09 (0.12) | +0.0 | 2367 | 545 | 0.00 |  |  |
+| event pair per kernel | main | 44913 | 14.546 | 2.220 | +555.14 (23.33) | +318.1 | 2383 | 305 | 0.00 | +33.7 |  |
+| one event pair, plain loop | main | 44913 | 9.381 | 2.220 | +322.52 (17.81) | +169.7 | 2381 | 314 | 0.00 |  |  |
+| rocprofv3 kernel trace | trace | 44633 | 2.150 (events 16.526) | 2.236 | -3.83 (NaN) | -38.2 | 2380 | 306 | 0.00 |  | 11.6 |
+
+## read64
+
+64 MiB read.
+
+Spread between methods: 39.9% (median 11.108 us).
+
+| method | process | loop launches | us | graph in its process us | vs that graph % (95%) | vs median % | clock MHz | socket W | PPT | whole run vs per kernel % | trace gap us |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| graph replay (reference) | main |  | 11.790 | 11.790 | baseline | +6.1 | 2311 | 1012 | 0.00 |  |  |
+| do_bench | main |  | 14.785 | 11.790 | +25.40 (0.50) | +33.1 | 2183 | 752 | 0.00 |  |  |
+| do_bench_cudagraph | main |  | 10.565 | 11.790 | -10.39 (0.26) | -4.9 | 2391 | 684 | 0.00 |  |  |
+| do_bench_proton | proton |  | 11.108 | 19.820 | -43.96 (0.20) | +0.0 | 2234 | 657 | 0.00 |  |  |
+| event pair per kernel | main | 8486 | 12.466 | 11.790 | +5.74 (0.72) | +12.2 | 2390 | 543 | 0.00 | +43.0 |  |
+| one event pair, plain loop | main | 8486 | 10.594 | 11.790 | -10.14 (0.46) | -4.6 | 2390 | 721 | 0.00 |  |  |
+| rocprofv3 kernel trace | trace | 8507 | 10.813 (events 15.975) | 11.742 | -7.91 (NaN) | -2.7 | 2389 | 579 | 0.00 |  | 3.7 |
+
+## skinny64
+
+GEMM M=64, N=65536, K=8192, 64x256 tile.
+
+Spread between methods: 28.5% (median 185.320 us).
+
+| method | process | loop launches | us | graph in its process us | vs that graph % (95%) | vs median % | clock MHz | socket W | PPT | whole run vs per kernel % | trace gap us |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| graph replay (reference) | main |  | 185.320 | 185.320 | baseline | +0.0 | 2357 | 1381 | 0.66 |  |  |
+| do_bench | main |  | 224.173 | 185.320 | +20.97 (0.05) | +21.0 | 2266 | 1174 | 0.13 |  |  |
+| do_bench_cudagraph | main |  | 184.152 | 185.320 | -0.63 (0.02) | -0.6 | 2343 | 1366 | 0.70 |  |  |
+| do_bench_proton | proton |  | 235.463 | 198.686 | +18.51 (0.11) | +27.1 | 2250 | 1108 | 0.13 |  |  |
+| event pair per kernel | main | 501 | 185.058 | 185.320 | -0.14 (0.05) | -0.1 | 2361 | 1338 | 0.47 | +2.9 |  |
+| one event pair, plain loop | main | 501 | 183.253 | 185.320 | -1.12 (0.07) | -1.1 | 2351 | 1383 | 0.69 |  |  |
+| rocprofv3 kernel trace | trace | 502 | 197.496 (events 198.254) | 199.346 | -0.93 (NaN) | +6.6 | 2380 | 1322 | 0.26 |  | 0.0 |
+
+## gemm_pb
+
+GEMM 4096x4096x8192, 256x256 tile (power-bound).
+
+Spread between methods: 6.0% (median 177.938 us).
+
+| method | process | loop launches | us | graph in its process us | vs that graph % (95%) | vs median % | clock MHz | socket W | PPT | whole run vs per kernel % | trace gap us |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| graph replay (reference) | main |  | 187.815 | 187.815 | baseline | +5.6 | 1662 | 1401 | 1.00 |  |  |
+| do_bench | main |  | 185.360 | 187.815 | -1.31 (0.25) | +4.2 | 1798 | 1373 | 0.94 |  |  |
+| do_bench_cudagraph | main |  | 177.938 | 187.815 | -5.26 (0.10) | +0.0 | 1698 | 1391 | 0.99 |  |  |
+| do_bench_proton | proton |  | 184.041 | 187.685 | -1.94 (0.21) | +3.4 | 1781 | 1306 | 0.93 |  |  |
+| event pair per kernel | main | 537 | 177.141 | 187.815 | -5.68 (0.09) | -0.4 | 1723 | 1392 | 0.99 | +3.4 |  |
+| one event pair, plain loop | main | 537 | 177.778 | 187.815 | -5.34 (0.13) | -0.1 | 1695 | 1401 | 1.00 |  |  |
+| rocprofv3 kernel trace | trace | 540 | 177.310 (events 178.156) | 187.637 | -5.50 (NaN) | -0.4 | 1697 | 1401 | 1.00 |  | 0.0 |
+
+![tools](fig_tools.png)
+

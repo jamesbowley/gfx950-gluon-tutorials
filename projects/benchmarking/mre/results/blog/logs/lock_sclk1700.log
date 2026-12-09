@@ -1,0 +1,79 @@
+0000:e5:00.0: perf level manual, OD_SCLK 500 to 1700 MHz
+[1/1] lock_sclk1700: warm-up settled after 160 s (PPT 0.06); us: gemm_pb 190.298, gemm_lp 182.452, read64 12.452, gemm_pb_zeros 190.360, v9_full 198.710, v9_no_global 188.324, v9_no_lds 195.326, v9_mfma_only 184.285 (328 s)
+# Timing with the clock capped (MI355X)
+
+Each mode set by hand before its run; the state found in sysfs is listed per run. Conditions interleaved in shuffled 5 s blocks after a warm-up on the same mix. 'vs ref': gemm_pb_zeros against gemm_pb, each ablation variant against v9_full, paired within rounds of the same run. 'vs free': the same condition in the free run.
+
+Quick mode: every condition in one process, interleaved in shuffled rounds of 5 s blocks after a warm-up on the same mix, so all conditions run at the mix's temperature, not each its own. Effects well above 0.5% are safe; smaller ones need --full (one process per condition, its own warm-up).
+
+## Runs
+
+| run | label | GPU | perf level | OD_SCLK max MHz (start / end) |
+|---|---|---|---|---|
+| lock_free | free | 0000:e5:00.0 | auto | 2400 / 2400 |
+| lock_sclk1700 | sclk1700 | 0000:e5:00.0 | manual | 1700 / 1700 |
+| lock_sclk2000 | sclk2000 | 0000:e5:00.0 | manual | 2000 / 2000 |
+
+## gemm_pb
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 187.048 | +0.00 |  |  | 1670 | 1591 | 1500 | 1401 | 1.00 | 312333 |
+| sclk1700 | 190.298 | +1.74 |  |  | 1621 | 1565 | 1500 | 1310 | 0.21 | 308538 |
+| sclk2000 | 186.287 | -0.41 |  |  | 1671 | 1597 | 1500 | 1401 | 1.00 | 311348 |
+
+## gemm_lp
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 139.086 | +0.00 |  |  | 2277 | 2238 | 1500 | 806 | 0.00 | 316713 |
+| sclk1700 | 182.452 | +31.18 |  |  | 1653 | 1629 | 1500 | 570 | 0.00 | 301625 |
+| sclk2000 | 160.506 | +15.40 |  |  | 1884 | 1855 | 1500 | 641 | 0.00 | 302327 |
+
+## read64
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 11.825 | +0.00 |  |  | 2318 | 2266 | 1500 | 1020 | 0.00 | 27407 |
+| sclk1700 | 12.452 | +5.30 |  |  | 1636 | 1605 | 1500 | 898 | 0.00 | 20376 |
+| sclk2000 | 12.021 | +1.66 |  |  | 1939 | 1902 | 1500 | 934 | 0.00 | 23303 |
+
+## gemm_pb_zeros (ref gemm_pb)
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 149.057 | +0.00 | -20.31 (0.21) | +6.24 | 2226 | 2183 | 1500 | 963 | 0.00 | 331830 |
+| sclk1700 | 190.360 | +27.71 | +0.03 (0.65) | -1.12 | 1603 | 1579 | 1500 | 668 | 0.00 | 305087 |
+| sclk2000 | 167.441 | +12.33 | -10.12 (0.22) | -1.30 | 1835 | 1805 | 1500 | 765 | 0.00 | 307293 |
+
+## v9_full
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 187.253 | +0.00 |  |  | 1673 | 1594 | 1500 | 1401 | 1.00 | 313182 |
+| sclk1700 | 198.710 | +6.12 |  |  | 1563 | 1515 | 1500 | 1255 | 0.25 | 310620 |
+| sclk2000 | 186.278 | -0.52 |  |  | 1674 | 1603 | 1500 | 1401 | 1.00 | 311854 |
+
+## v9_no_global (ref v9_full)
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 139.782 | +0.00 | -25.36 (12.53) | -4.78 | 2149 | 2102 | 1500 | 881 | 0.09 | 300345 |
+| sclk1700 | 188.324 | +34.73 | -5.04 (3.85) | -3.84 | 1579 | 1548 | 1500 | 571 | 0.00 | 297441 |
+| sclk2000 | 163.882 | +17.24 | -12.02 (9.62) | -4.62 | 1820 | 1781 | 1500 | 674 | 0.00 | 298249 |
+
+## v9_no_lds (ref v9_full)
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 152.813 | +0.00 | -18.39 (0.10) | +4.00 | 2131 | 2076 | 1500 | 1215 | 0.01 | 325708 |
+| sclk1700 | 195.326 | +27.82 | -0.94 (15.49) | -1.98 | 1547 | 1514 | 1500 | 814 | 0.00 | 302128 |
+| sclk2000 | 171.275 | +12.08 | -8.05 (0.12) | -3.09 | 1765 | 1725 | 1500 | 943 | 0.00 | 302221 |
+
+## v9_mfma_only (ref v9_full)
+
+| label | us | vs free % | vs ref % (95%) | cycles vs ref % | clock MHz | slowest XCD MHz | FCLK MHz | socket W | PPT | cycles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| free | 134.842 | +0.00 | -27.99 (1.58) | -7.09 | 2158 | 2117 | 1500 | 808 | 0.00 | 291016 |
+| sclk1700 | 184.285 | +36.67 | -6.56 (14.16) | -5.62 | 1578 | 1543 | 1500 | 547 | 0.00 | 290890 |
+| sclk2000 | 160.018 | +18.67 | -14.10 (0.05) | -7.28 | 1807 | 1780 | 1500 | 636 | 0.00 | 289138 |

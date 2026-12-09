@@ -1,0 +1,213 @@
+{
+ "exp": "tools",
+ "block_s": 5.0,
+ "scale": 1.0,
+ "group": "read64",
+ "proc": "graph",
+ "conds": [
+  {
+   "name": "graph",
+   "kind": "graph",
+   "n": 352,
+   "gap_s": null,
+   "probe_n": null,
+   "kernel": "read64",
+   "ring": {
+    "kernel": "read",
+    "name": "read_kernel",
+    "bytes": 67108864,
+    "flops": 0,
+    "size": "64MiB",
+    "rule": "per_tensor",
+    "rule_text": "per tensor: n = pow2(ceil(512 MiB / s) + 1), at least 32, at most 2048; one copy under 1 MiB",
+    "copies": {
+     "x": 32,
+     "out": 1
+    },
+    "tensor_bytes": {
+     "x": 67108864,
+     "out": 4096
+    },
+    "period": 32,
+    "ring_bytes": 2147487744,
+    "fill": "randn",
+    "min_copies": 32,
+    "data_ptrs": {
+     "x": [
+      140433816551424,
+      140433382440960,
+      140433313234944,
+      140433244028928,
+      140433174822912,
+      140433105616896,
+      140433036410880,
+      140432967204864,
+      140432897998848,
+      140432828792832,
+      140432759586816,
+      140432690380800,
+      140432621174784,
+      140432551968768,
+      140432482762752,
+      140432413556736,
+      140432344350720,
+      140432275144704,
+      140432205938688,
+      140432136732672,
+      140432067526656,
+      140431998320640,
+      140431929114624,
+      140431859908608,
+      140431790702592,
+      140431721496576,
+      140431652290560,
+      140431583084544,
+      140431513878528,
+      140431444672512,
+      140431375466496,
+      140431306260480
+     ],
+     "out": [
+      140468463599616
+     ]
+    }
+   },
+   "dispatches_per_replay": 352,
+   "us_estimate": 11.733607812361283
+  }
+ ],
+ "mode": "full",
+ "tag": "read64_graph_r0",
+ "rounds": 8,
+ "rep": 0,
+ "seed": 0,
+ "rocprof": null,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/tools",
+ "bdf": "0000:e5:00.0",
+ "_wall_proc": 1796804349.2399619,
+ "gpu": {
+  "bdf": "0000:e5:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 6,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519008884",
+  "unique_id": "aee6943a34abc4a7",
+  "vbios": "113-M355-01-1K1-010C",
+  "vbios_build": "00167319",
+  "power_cap_w": 1400.0,
+  "numa_node": "1",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz\n1: 2171Mhz *\n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz *",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz\n\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+  },
+  "socket_c": 40.7919921875
+ },
+ "git": {
+  "commit": "0004e89544e380261eab043c78944d3e4b9b3b7a",
+  "diff_sha256": "79ac574855359d93696b00f17c87586111ee2e91b3be39949a2d6186cfa5dafe",
+  "diff_bytes": 353108,
+  "modified": [
+   " M .gitignore",
+   " M projects/benchmarking/HANDOVER.md",
+   " M projects/benchmarking/mre/blog_ablation.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/results/blog/MANIFEST.md",
+   " M projects/benchmarking/mre/results/blog/README.md",
+   " M projects/benchmarking/mre/results/blog/ablation/summary.json",
+   " M projects/benchmarking/mre/results/blog/ablation/summary.md",
+   " M projects/benchmarking/mre/results/blog/dobench/summary.json",
+   " M projects/benchmarking/mre/results/blog/dobench/summary.md",
+   " M projects/benchmarking/mre/results/blog/fills/summary.json",
+   " M projects/benchmarking/mre/results/blog/fills/summary.md",
+   " M projects/benchmarking/mre/results/blog/lock/summary.json",
+   " M projects/benchmarking/mre/results/blog/lock/summary.md",
+   " M projects/benchmarking/mre/results/blog/neighbours/fig_gemm_lp.png",
+   " M projects/benchmarking/mre/results/blog/neighbours/fig_gemm_pb.png",
+   " M projects/benchmarking/mre/results/blog/neighbours/fig_read64.png",
+   " M projects/benchmarking/mre/results/blog/neighbours/fig_skinny64_nt.png",
+   " M projects/benchmarking/mre/results/blog/neighbours/summary.json",
+   " M projects/benchmarking/mre/results/blog/neighbours/summary.md",
+   " M projects/benchmarking/mre/timing_common/ablate.py",
+   " M projects/benchmarking/mres/start_state.py",
+   " M projects/benchmarking/stopping_method.md",
+   " M scripts/README.md"
+  ]
+ },
+ "pid": 1342367,
+ "wall_proc": 1796804349.2399619,
+ "warm": {
+  "settled": true,
+  "rounds": 4,
+  "seconds": 20.007241214,
+  "checks": [
+   {
+    "t_s": 5.00038748094812,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 10.00226391479373,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 15.003189224982634,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 20.006527772871777,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": 0.13511733403690496,
+    "ppt": 0.0
+   }
+  ],
+  "ppt": 0.0
+ },
+ "t_ref_ns": 1190243637954302,
+ "wall_start": 1796804351.9668279,
+ "wall_end": 1796804412.0044534,
+ "entries": 14534,
+ "blocks": 12,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:e5:00.0"
+ },
+ "clock_state_end": {
+  "perf_level": "auto",
+  "od_sclk_min_mhz": 500,
+  "od_sclk_max_mhz": 2400,
+  "pp_dpm_sclk": "0: 500Mhz\n1: 2392Mhz *\n2: 2400Mhz",
+  "pp_dpm_fclk": "0: 1250Mhz *",
+  "pp_dpm_mclk": "0: 2000Mhz *",
+  "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz\n\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ "socket_c_end": 44.7373046875,
+ "skip_s": 1.0,
+ "kernel": "read64",
+ "kernel_name": "read_kernel",
+ "bytes": 67108864,
+ "flops": 0,
+ "n_per_call": 8523,
+ "us_estimate": 11.733607812361283,
+ "whole_run": {},
+ "quick": {
+  "graph": 11.735038872509081
+ }
+}

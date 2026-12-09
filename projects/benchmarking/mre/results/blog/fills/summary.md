@@ -22,6 +22,15 @@ Run `gemm_pb` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 105 s (3 rounds
 
 ![gemm_pb](fig_gemm_pb.png)
 
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs randn % (95%) | verdict |
+|---|---|---|---|---|---|
+| hpl | 3 | 186.355 | 0.035 | -0.36 (-0.44 to -0.28) | changed by less than d |
+| randn | 3 | 187.033 | 0.035 |  |  |
+| trig | 3 | 185.486 | 0.074 | -0.83 (-0.98 to -0.67) | changed |
+| uniform | 3 | 186.151 | 0.064 | -0.47 (-0.60 to -0.34) | changed |
+
 ## gemm_short_pb
 
 GEMM 4096 x 4096 x 1024, at the power limit most of the time.
@@ -39,6 +48,15 @@ Run `gemm_short_pb` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 60 s (2 r
 
 ![gemm_short_pb](fig_gemm_short_pb.png)
 
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs randn % (95%) | verdict |
+|---|---|---|---|---|---|
+| hpl | 3 | 32.121 | 0.218 | -0.14 (-0.59 to +0.30) | no change above d |
+| randn | 3 | 32.166 | 0.151 |  |  |
+| trig | 3 | 31.763 | 0.144 | -1.25 (-1.59 to -0.92) | changed |
+| uniform | 3 | 32.107 | 0.034 | -0.19 (-0.54 to +0.17) | no change above d |
+
 ## gemm_lp
 
 GEMM 2048 x 2048 x 8192, below the power limit.
@@ -55,6 +73,15 @@ Run `gemm_lp` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 60 s (2 rounds,
 | hpl | 4 | 138.632 | -0.55 (0.08) | -0.55 (0.08) | 2273 | 2237 | 1500 | 2000 | 801 | 418 | 90 | 0.00 | 45.3 | 545 |
 
 ![gemm_lp](fig_gemm_lp.png)
+
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs randn % (95%) | verdict |
+|---|---|---|---|---|---|
+| hpl | 3 | 138.610 | 0.028 | -0.24 (-0.84 to +0.36) | undetermined |
+| randn | 3 | 138.948 | 0.246 |  |  |
+| trig | 3 | 138.943 | 0.154 | -0.00 (-0.51 to +0.50) | no change above d |
+| uniform | 3 | 138.751 | 0.072 | -0.14 (-0.70 to +0.41) | undetermined |
 
 ## skinny64
 

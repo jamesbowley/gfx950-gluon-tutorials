@@ -28,6 +28,16 @@ Run `gemm_pb` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 126 s (5 rounds
 | dobench_noflush | 177.322 | 1550 TFLOPS | -5.29 | 1726 | 1369 | 0.98 |
 | cudagraph | 177.675 | 1547 TFLOPS | -5.10 | 1700 | 1390 | 0.99 |
 
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs recipe % (95%) | verdict |
+|---|---|---|---|---|---|
+| cudagraph | 3 | 177.595 | 0.084 | -5.16 (-5.33 to -5.00) | changed |
+| dobench_noflush | 3 | 177.217 | 0.088 | -5.36 (-5.54 to -5.19) | changed |
+| dobench | 3 | 184.196 | 0.028 | -1.64 (-1.72 to -1.55) | changed |
+| dobench_readflush | 3 | 178.325 | 0.033 | -4.77 (-4.86 to -4.69) | changed |
+| recipe | 3 | 187.263 | 0.042 |  |  |
+
 ## skinny64
 
 GEMM M=64, N=65536, K=8192, 64x256 tile.
@@ -51,6 +61,16 @@ Run `skinny64` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 76 s (3 rounds
 | dobench_readflush | 185.017 | 371 TFLOPS | +0.60 | 2289 | 1250 | 0.18 |
 | dobench_noflush | 184.497 | 372 TFLOPS | +0.32 | 2341 | 1334 | 0.52 |
 | cudagraph | 183.708 | 374 TFLOPS | -0.11 | 2341 | 1365 | 0.70 |
+
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs recipe % (95%) | verdict |
+|---|---|---|---|---|---|
+| cudagraph | 3 | 185.763 | 0.972 | -6.94 (-9.18 to -4.70) | changed |
+| dobench_noflush | 3 | 200.689 | 0.179 | +0.54 (+0.12 to +0.96) | changed |
+| dobench | 3 | 242.024 | 0.377 | +21.25 (+20.13 to +22.37) | changed |
+| dobench_readflush | 3 | 201.475 | 0.037 | +0.94 (+0.84 to +1.03) | changed |
+| recipe | 3 | 199.609 | 0.044 |  |  |
 
 ## read64
 
@@ -76,6 +96,16 @@ Run `read64` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 127 s (5 rounds,
 | dobench_noflush | 15.206 | 4.41 TB/s | +28.78 | 2385 | 484 | 0.00 |
 | cudagraph | 10.592 | 6.34 TB/s | -10.30 | 2391 | 680 | 0.00 |
 
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs recipe % (95%) | verdict |
+|---|---|---|---|---|---|
+| cudagraph | 3 | 10.556 | 0.259 | -10.16 (-10.66 to -9.66) | changed |
+| dobench_noflush | 3 | 13.795 | 4.927 | +17.41 (+3.04 to +31.77) | changed |
+| dobench | 3 | 14.452 | 0.550 | +23.00 (+21.36 to +24.64) | changed |
+| dobench_readflush | 3 | 14.806 | 0.031 | +26.01 (+25.82 to +26.21) | changed |
+| recipe | 3 | 11.750 | 0.091 |  |  |
+
 ## gemm_short
 
 GEMM 2048x2048x1024, 128x128 tile.
@@ -99,4 +129,14 @@ Run `gemm_short` on 0000:e5:00.0 (amd-smi 6): warm-up settled after 76 s (3 roun
 | dobench_readflush | 16.094 | 534 TFLOPS | +22.39 | 2312 | 992 | 0.06 |
 | dobench_noflush | 19.689 | 436 TFLOPS | +49.72 | 2221 | 620 | 0.05 |
 | cudagraph | 10.941 | 785 TFLOPS | -16.80 | 2075 | 1079 | 0.18 |
+
+--full runs (one process per condition and repeat):
+
+| condition | runs | us | SD between runs % | vs recipe % (95%) | verdict |
+|---|---|---|---|---|---|
+| cudagraph | 3 | 10.905 | 0.091 | -15.42 (-15.85 to -15.00) | changed |
+| dobench_noflush | 3 | 17.609 | 4.908 | +36.57 (+19.94 to +53.19) | changed |
+| dobench | 3 | 14.514 | 0.116 | +12.56 (+12.16 to +12.96) | changed |
+| dobench_readflush | 3 | 15.565 | 0.382 | +20.71 (+19.73 to +21.69) | changed |
+| recipe | 3 | 12.894 | 0.197 |  |  |
 

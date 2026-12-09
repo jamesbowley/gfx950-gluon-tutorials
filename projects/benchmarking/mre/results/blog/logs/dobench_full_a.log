@@ -1,0 +1,4 @@
+[1/30] gemm_pb_dobench_r0: warm-up settled after 71 s (PPT 0.94); us: dobench 184.137 (117 s)
+[2/30] gemm_pb_recipe_r2: warm-up settled after 70 s (PPT 1.00); us: recipe 187.175 (116 s)
+[3/30] gemm_pb_cudagraph_r1: warm-up settled after 71 s (PPT 0.99); us: cudagraph 177.668 (117 s)
+only 18 GB free, less than 20: stopped before gemm_pb_recipe_r1

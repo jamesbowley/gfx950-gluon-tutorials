@@ -201,10 +201,11 @@ def classify(st, name, conds):
     return min(GAPS, key=lambda c: abs(math.log(g / (GAPS[c] * 1e6 + 15.0))))
 
 
-def rows_with_target(out, m):
-    """Block rows with target_us: the target's mean duration in the trace stretch of that block (graph
-    conditions; stretches matched to the measured blocks in order by what ran in them), or the event pairs
-    (gap conditions)."""
+def rows_with_target(out, m, trace_eager=True):
+    """Block rows with target_us: the target's mean duration in the trace stretch of that block, matched to
+    the measured blocks by what ran in them, for every condition (the gap conditions too, so that they are
+    timed like the baseline; their event pairs stay in event_us). trace_eager=False: the gap conditions
+    from their event pairs instead."""
     mm, z, p = bc.load(out, m["tag"])
     rows = bc.block_rows(mm, z, p)
     name = mm["kernel_name"]
@@ -215,9 +216,12 @@ def rows_with_target(out, m):
     for r in rows:
         if r["round"] < 0:
             continue
-        if conds[r["cond"]]["kind"] == "eager":
-            r["target_us"] = r["us"]
-            continue
+        eager = conds[r["cond"]]["kind"] == "eager"
+        if eager:
+            r["event_us"] = r["us"]
+            if not trace_eager:
+                r["target_us"] = r["us"]
+                continue
         r["target_us"] = None
         # a replay queued in the block's window runs up to max_inflight replays later
         cand = [j for j, (c, t, _) in enumerate(sts) if j not in used and c == r["cond"]
@@ -257,7 +261,9 @@ def summary(out):
                   f"after {mm['warm']['seconds'] or 0:.0f} s.", ""]
             L += bc.table(res, "none", "condition", extra_cols=[
                 ("duty", lambda d: sc.fmt(d.get("duty"), ".2f")),
-                ("eager gap us (measured)", lambda d: sc.fmt(d.get("gap_us"), ".1f"))])
+                ("eager gap us (measured)", lambda d: sc.fmt(d.get("gap_us"), ".1f")),
+                ("gap: event pair us / vs none %", lambda d: (f"{d['event_us']:.3f} / {100 * (d['event_us'] / res['none']['us'] - 1):+.2f}"
+                                                              if d.get("event_us") else ""))])
             fig = os.path.join(out, f"fig_{k}.png")
             bc.plot(res, "none", fig, f"next to other kernels: {k}")
             L += ["", f"![{k}]({os.path.basename(fig)})", ""]
@@ -266,14 +272,20 @@ def summary(out):
     print("\n".join(L))
 
 
+def conds_kind(mm, name):
+    return next(c["kind"] for c in mm["conds"] if c["name"] == name)
+
+
 def paired(rows, mm):
     res = bc.paired(rows, "none", [c["name"] for c in mm["conds"]], value="target_us")
     for c, d in res.items():
         rs = [r for r in rows if r["cond"] == c and r["round"] >= 0]
         du = [r["duty"] for r in rs if r.get("duty") is not None]
         gp = [r["gap_us"] for r in rs if r.get("gap_us") is not None]
-        d["duty"] = float(np.mean(du)) if du else None
+        ev = [r["event_us"] for r in rs if r.get("event_us") is not None]
+        d["duty"] = float(np.mean(du)) if du and conds_kind(mm, c) == "graph" else None
         d["gap_us"] = float(np.mean(gp)) if gp else None
+        d["event_us"] = float(np.mean(ev)) if ev else None
     return res
 
 
