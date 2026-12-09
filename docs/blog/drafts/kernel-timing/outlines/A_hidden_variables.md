@@ -81,14 +81,17 @@ a rule with a check you can run.
   power-bound GEMM.
 - It says three things at a glance: the methods disagree, how much depends on the kernel, and their
   order changes from kernel to kernel.
-- **Data:** the tools sweep (E1). The quick run gives the shape [H10]:
-  - on the 1 MiB read, the methods run from 1.9 to 14.5 us;
-  - on the 64 MiB read they spread about 40%, and on the skinny GEMM about 22%;
+- **Data:** the tools sweep (E1), each method alone in its own process, 3 repeats [H10]:
+  - on the 1 MiB read, the methods run from 1.9 to 12.8 us (564% apart);
+  - on the 64 MiB read they spread 37%, and on the skinny GEMM 29%;
   - on the power-bound GEMM they spread 6%, with graph replay the slowest, because it is the only method
     with cold data.
 
-  The figure is drawn from the full-mode run (running), one process per method
-  (`mre/results/blog/tools/fig_tools.png` is the quick version).
+  Working figure: `mre/results/blog/tools/fig_tools_full.png` (`fig_tools.png` is the superseded quick
+  version).
+- **An alternative opening figure:** the cumulative ladder (`fig_ladder.png`, rows LD0 to LD5), if the
+  post wants to show the naive benchmark's error and its repeatability (2 to 31% between runs, against
+  0.02 to 1.3% for our method) rather than the spread between tools.
 - The effect matrix moves to the Summary as the recap figure.
 
 ## Part 1: What did you time?
@@ -417,9 +420,8 @@ This is the closing argument, in four steps, with one figure.
 ## Open runs this outline depends on
 
 From the inventory's "Still to run":
-- **MI355X, must have:** E1 full mode (running), for Figure 1's final numbers. E1 quick, E2 and E3 are
-  done.
-- **MI355X, done since:** E6 (the read after long gaps: a measurement artifact, now the Part 1 box T10).
+- **MI355X:** none outstanding. E1 (quick and full), E2, E3, E4 (the ladder) and E6 (the read after long
+  gaps: a measurement artifact, now the Part 1 box T10) are done.
 - **MI450, deferred:** every `[MI450: NEEDS UPDATE]` placeholder (M450-1 to M450-7), above all M450-1
   for Figures 5 and 6.
 - **Not runs:** the MI450 product name, the upgraded tutorial benchmarks, and legal review.

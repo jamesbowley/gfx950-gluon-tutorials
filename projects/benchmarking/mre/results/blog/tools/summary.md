@@ -84,6 +84,8 @@ Spread between methods: 6.0% (median 177.938 us).
 | one event pair, plain loop | 3 | 8.927 | 0.305 | +300.32 (+297.70 to +302.94) | changed |
 | rocprofv3 kernel trace | 3 | 2.650 | 1.853 | +18.83 (+13.69 to +23.98) | changed |
 
+Event pair per kernel, whole loop against the per-kernel times: +38.6% (mean of 3 runs).
+
 ## read64, --full (one process per method and repeat)
 
 | method | runs | us | SD between runs % | vs graph % (95%) | verdict |
@@ -95,6 +97,8 @@ Spread between methods: 6.0% (median 177.938 us).
 | event pair per kernel | 3 | 12.518 | 0.662 | +6.58 (+4.86 to +8.30) | changed |
 | one event pair, plain loop | 3 | 10.567 | 0.100 | -10.04 (-10.23 to -9.85) | changed |
 | rocprofv3 kernel trace | 3 | 11.529 | 1.548 | -1.84 (-5.60 to +1.91) | undetermined |
+
+Event pair per kernel, whole loop against the per-kernel times: +43.2% (mean of 3 runs).
 
 ## skinny64, --full (one process per method and repeat)
 
@@ -108,6 +112,8 @@ Spread between methods: 6.0% (median 177.938 us).
 | one event pair, plain loop | 3 | 199.882 | 0.189 | -0.24 (-0.76 to +0.27) | undetermined |
 | rocprofv3 kernel trace | 3 | 199.944 | 0.206 | -0.21 (-0.74 to +0.31) | undetermined |
 
+Event pair per kernel, whole loop against the per-kernel times: +2.7% (mean of 3 runs).
+
 ## gemm_pb, --full (one process per method and repeat)
 
 | method | runs | us | SD between runs % | vs graph % (95%) | verdict |
@@ -119,4 +125,8 @@ Spread between methods: 6.0% (median 177.938 us).
 | event pair per kernel | 3 | 176.867 | 0.053 | -4.42 (-4.55 to -4.29) | changed |
 | one event pair, plain loop | 3 | 175.423 | 0.405 | -5.20 (-6.12 to -4.28) | changed |
 | rocprofv3 kernel trace | 3 | 175.823 | 0.246 | -4.98 (-5.52 to -4.45) | changed |
+
+Event pair per kernel, whole loop against the per-kernel times: +3.1% (mean of 3 runs).
+
+![tools, full mode](fig_tools_full.png)
 

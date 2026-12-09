@@ -284,7 +284,7 @@ def summary(out):
          "Proton on HIP (Triton bbe38e5742, ROCm 7.14) needs ROCR_VISIBLE_DEVICES instead of HIP_VISIBLE_DEVICES, and a "
          "Proton session started before the first GPU call; otherwise rocprofiler_force_configure fails (error 16).",
          "", bc.CAVEAT, ""]
-    quick, full = {}, collections.defaultdict(list)
+    quick, full, full_rows = {}, collections.defaultdict(list), {}
     for g in KERNELS:
         ms = [m for m in ms_all if m.get("group") == g]
         q = [m for m in ms if m.get("mode") == "quick"]
@@ -344,8 +344,22 @@ def summary(out):
                 row += ["baseline" if c == "graph" else "", ""]
             tab.append(row)
         L += sc.md_table(["method", "runs", "us", "SD between runs %", "vs graph % (95%)", "verdict"], tab) + [""]
+        means = {c: float(np.mean(v)) for c, v in vals.items() if v and np.isfinite(np.mean(v))}
+        med = float(np.median(list(means.values())))
+        full_rows[g] = {c: dict(us=u, pct_of_median=100 * u / med) for c, u in means.items()}
+        full_rows[g]["_spread_pct"] = 100 * (max(means.values()) / min(means.values()) - 1)
+        full_rows[g]["_median_us"] = med
+        whole = [whole_stats(m, "events_each") for m in ms if cond_names(m)[0] == "events_each"]
+        whole = [w for w in whole if w]
+        if whole:
+            L += [f"Event pair per kernel, whole loop against the per-kernel times: "
+                  f"{np.mean([w['whole_vs_per_pct'] for w in whole]):+.1f}% (mean of {len(whole)} runs).", ""]
+    if full_rows:
+        plot_tools(full_rows, os.path.join(out, "fig_tools_full.png"),
+                   "The same kernel, timed the ways people do it (MI355X, one process per method, 3 repeats)")
+        L += ["![tools, full mode](fig_tools_full.png)", ""]
     open(os.path.join(out, "summary.md"), "w").write("\n".join(L) + "\n")
-    json.dump(dict(quick=quick), open(os.path.join(out, "summary.json"), "w"), indent=1, default=float)
+    json.dump(dict(quick=quick, full=full_rows), open(os.path.join(out, "summary.json"), "w"), indent=1, default=float)
     print("\n".join(L))
 
 

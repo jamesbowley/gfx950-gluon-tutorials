@@ -213,7 +213,7 @@ the checklist already restates every rule.
 ## Open runs this outline depends on
 
 From the inventory's "Still to run":
-- **MI355X, must have:** E1 full mode (running), for Figure 1's final numbers. E1 quick, E2 and E3 are
-  done.
+- **MI355X:** none outstanding. E1 (quick and full), E2, E3, E4 (the ladder) and E6 are done. Figure 1's
+  working version is `mre/results/blog/tools/fig_tools_full.png`.
 - **MI450, deferred:** every `[MI450: NEEDS UPDATE]` placeholder, above all M450-1 for Figures 3 and 4.
 - **Not runs:** the MI450 product name, the upgraded tutorial benchmarks, and legal review.

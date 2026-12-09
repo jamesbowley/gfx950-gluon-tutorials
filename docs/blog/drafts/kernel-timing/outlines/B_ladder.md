@@ -20,9 +20,9 @@ Three things don't fit a ladder and get their own sections after it:
 - the closing choice between a repeatable number and a realistic one.
 
 Claim IDs refer to [`claims_inventory.md`](claims_inventory.md); checks K1 to K8 are in its last table.
-**New** marks a number that no existing run provides. **On its own** marks a number measured as one
-mistake against the reference, not as a step on top of the previous ones; every "Moved" line carries it
-until the ladder run exists.
+The cumulative ladder has been run (rows LD0 to LD5, `mre/results/blog/ladder/`): each step's
+**Moved (ladder)** line is that run, each step on top of the previous ones, against step 4. **On its own**
+marks a single-mistake number from the other experiments, kept as context.
 
 **What readers can see:** as in outline A, only the gfx950 tutorial benchmarks are linked; the
 experiment scripts and results stay internal.
@@ -40,12 +40,13 @@ and which rules make results repeatable." (137)
 ## Opening (untitled, about 300 words)
 
 **Job 1, the problem as a result.** "The benchmark many of us write first (a loop, an event pair around
-each kernel, the same buffers every time, a hundred iterations) reads a power-bound GEMM **New**% fast
-and a 64 MiB read **New**% fast on an AMD Instinct MI355X GPU, against a slower reference measurement.
-Five changes later, the same kernels land within 0.3% of where they settle, run after run. Each change
-moves the number for a different reason, and by a different amount on each kind of kernel."
-- Until the ladder run exists, a draft can open on the reference-free hook from outline A instead:
-  `do_bench` and `do_bench_cudagraph` disagree by 4 to 37% depending on the kernel [H7].
+each kernel, the same buffers every time, a hundred iterations) reads a power-bound GEMM 27% fast, a
+64 MiB read 62% slow and a 1 MiB read eight times slow on an AMD Instinct MI355X GPU, against a slower
+reference measurement, and repeats only to within 2 to 31% [LD0]. Five changes later, the same kernels
+repeat to within 0.02 to 1.3% in fresh processes [LD5]. Each change moves the number for a different
+reason, and by a different amount on each kind of kernel."
+- The reference-free hook from outline A is the alternative: `do_bench` and `do_bench_cudagraph`
+  disagree by 4 to 37% depending on the kernel [H7].
 
 **Job 2, the roadmap.** The five steps as anchor links, then the boost, the detours, and "the top step
 is a choice".
@@ -68,11 +69,12 @@ is a choice".
 For each of three kernels (the power-bound GEMM, the 64 MiB read, and a launch-bound 1 MiB read), one bar
 per step showing the measured time against the reference, with labels on the bars and a reference line
 at 0. The bars go up and down: some fixes make the kernel look slower, some faster.
+- **Data:** the ladder run (`mre/results/blog/ladder/fig_ladder.png`, a working version).
+- **What it shows on the power-bound GEMM:** steps 0 to 2 read 20 to 29% fast, mostly because of the
+  zero-filled inputs; step 3 (random data) reads 4% slow, from the clock's dip straight after idle; step 4
+  is the settled time. The honesty paragraph can point at this.
+- The 1 MiB read's step 0 (+699%) dwarfs the other bars, so its panel needs its own scale or a broken axis.
 - *Contrast:* MI355X only. *Parallel:* two panels, which needs the ladder run on MI450 too.
-- **Fallbacks, if the ladder run is not done:**
-  - outline A's Figure 1 (the same kernel timed the ways people do it, from the tools sweep);
-  - or a "tornado" of each mistake alone against its reference, from the inventory's effect matrix,
-    with a sentence saying the bars don't add up.
 
 ## Step 0: the naive benchmark (about 300 words)
 
@@ -82,12 +84,14 @@ The harness in full, as about 12 lines of Python:
 - one set of buffers;
 - started from an idle GPU.
 
-**The input data in step 0 has to be justified from public examples, not chosen to make step 3 look
-big.** Two options:
-- **`torch.randn`, which most examples use:** step 3 then shows zeros as a separate "what if" (on its
-  own, -20% [I1]) rather than as a fix.
-- **`torch.empty`, if public harnesses that use it can be cited:** fresh allocations often hold zeros.
-  Verify on the stack before relying on it.
+**The input data in step 0.** The ladder run uses zero-filled buffers as the stand-in for `torch.empty`,
+and checked it: fresh `torch.empty` memory was 100% zeros in every run [LD0]. So a harness that allocates
+with `torch.empty` and never fills its inputs is timing zeros. The draft still needs public examples of
+harnesses that do this. If none can be cited, the alternative is step 0 with `torch.randn`, and zeros as
+a separate "what if" (on its own, -20% [I1]).
+
+**Moved (ladder), step 0 against step 4:** power-bound GEMM -27.5% (at 2,130 MHz), 64 MiB read +62%,
+1 MiB read +699%; between three runs, a range of 2.3%, 23% and 31% [LD0].
 
 A short box places the Triton functions on the ladder:
 - `do_bench` is close to this harness, but adds a writing flush, and warms up and measures for 25 ms and
@@ -97,9 +101,11 @@ A short box places the Triton functions on the ladder:
 
 ## Step 1: time the GPU, not the host (mistake 2)
 
+- **Moved (ladder):** the 1 MiB read from +699% to -14.9%, the 64 MiB read from +62% to -10.2%; the
+  power-bound GEMM barely moves (-27.5% to -29.0%), because it was never launch-bound [LD1]. The remaining
+  error is warm, zero-filled data.
 - **Moved (on its own):**
-  - The 1 MiB read goes from 9.4 to 2.72 us per kernel [T1]. That 9.4 us is a loop with one event pair
-    around the whole loop; step 0's per-kernel events add more, which only the ladder run can measure.
+  - The 1 MiB read goes from 9.4 to 2.72 us per kernel [T1], with one event pair around the whole loop.
   - Kernels of 12 us and longer move under 0.1% [T6], but timed one call at a time, the 64 MiB read is
     23 to 26% high [F1b].
 - **What changed:** replay a graph of at least 4 ms, with one event pair around it [T5].
@@ -112,8 +118,10 @@ A short box places the Triton functions on the ladder:
 
 ## Step 2: give every run cold data (mistakes 1 and 8)
 
+- **Moved (ladder):** the 64 MiB read from -10.2% to -0.6% and the 1 MiB read from -14.9% to -0.1%, both
+  now at their settled time; the power-bound GEMM from -29.0% to -19.8% [LD2].
 - **Moved (on its own):** the same buffers make the read 9.9% fast, the GEMM below the limit 9.4% fast,
-  and the power-bound GEMM 5.3% fast [R1]; the ladder number is **New**.
+  and the power-bound GEMM 5.3% fast [R1].
 - **What changed:** rotate copies of every tensor, enough to pass twice the largest cache, and at least
   8 [R3, R5]; then one large read after initializing [R4].
 - **Why not flush:**
@@ -127,6 +135,9 @@ A short box places the Triton functions on the ladder:
 
 ## Step 3: use realistic input data (mistake 7)
 
+- **Moved (ladder):** the power-bound GEMM from -19.8% to +4.3%: random data takes its clock from about
+  2,000 to 1,477 MHz, and it overshoots the settled time because the measurement is short and straight
+  after idle (the next step's problem). The reads don't move [LD3].
 - **Moved (on its own):** the power-bound GEMM by about 20% (zeros against random normal) [I1]; the
   memory-bound skinny GEMM under 0.41% [I1b].
 - **What changed:** inputs with the statistics of the real workload.
@@ -139,6 +150,8 @@ A short box places the Triton functions on the ladder:
 
 ## Step 4: warm up long enough, from the same start (mistake 6)
 
+- **Moved (ladder):** the power-bound GEMM from +4.3% to the settled 187.05 us; the reads by under 0.2%
+  [LD4].
 - **Moved (on its own):**
   - The power-bound GEMM by up to 1.4% from cold with 0.5 s plus 2 s [S1].
   - Its time rises 0.8 to 0.9% over the first 60 s [S2].
@@ -155,7 +168,10 @@ A short box places the Triton functions on the ladder:
 
 ## Step 5: compare on one GPU, with many copies (mistake 10)
 
-- **Moved:** not the mean, but how far you can trust a comparison.
+- **Moved (ladder):** not the mean, but how far you can trust it. In three fresh processes on one named
+  GPU, step 4 repeats to within 0.02% (power-bound GEMM), 0.34% (64 MiB read) and 1.3% (1 MiB read),
+  against step 0's 2.3%, 23% and 31% [LD5].
+- **Moved (other experiments):** how far you can trust a comparison across allocations and GPUs.
   - The same data in a new allocation moves by up to 1.65% for a single set, about 0.2% with 8 sets [A2].
   - The 8 GPUs of one node differ by 2.2% on the power-bound GEMM, and by 4.2% when timed with `do_bench`
     [X1, X1b].
@@ -237,8 +253,7 @@ Then Figure 6 (outline A's Figure 7, one axis from repeats to neighbours), the r
 ## Open runs this outline depends on
 
 From the inventory's "Still to run":
-- **MI355X, must have:** E4, the cumulative ladder, for the waterfall, step 0 and the opening number.
-- **MI355X, should have:** E1 full mode (running), for step 0's box and the fallback Figure 1. E1 quick,
-  E2 and E3 are done.
+- **MI355X:** none. The ladder (E4), the tools sweep (E1, quick and full), E2, E3 and E6 are done.
+- **Still to find:** public examples of harnesses that time `torch.empty` inputs (step 0).
 - **MI450, deferred:** every `[MI450: NEEDS UPDATE]` placeholder, above all M450-1 for Figures 4 and 5.
 - **Not runs:** the MI450 product name, the upgraded tutorial benchmarks, and legal review.

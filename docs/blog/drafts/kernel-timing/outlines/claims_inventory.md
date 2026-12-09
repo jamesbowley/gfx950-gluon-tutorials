@@ -85,9 +85,9 @@ Resources.
 | H5 | From cold, `do_bench` reads up to 5.6% fast, aiter's 101-iteration harness up to 2.4% | MI450 | power-bound GEMM | `U450:366` | quotable | |
 | H6 | `do_bench` as shipped against the reference: power-bound GEMM -1.64% (-1.72 to -1.55), skinny GEMM +21.25%, 64 MiB read +23.00%, short GEMM +12.56% | MI355X | four types | `mre/results/blog/dobench/summary.md`, the full-mode tables; blog README, "Full-mode results" | quotable | Full mode, 3 processes per method, Welch's t, all significant. The causes differ by kernel (F1a, F1b) |
 | H7 | **Reference-free hook:** Triton's two timing functions disagree on the same kernel, GPU and data. `do_bench` against `do_bench_cudagraph`: power-bound GEMM 184.20 against 177.60 us (+3.7%), skinny GEMM 242.02 against 185.76 us (+30.3%), 64 MiB read 14.45 against 10.56 us (+36.9%), short GEMM 14.51 against 10.91 us (+33.1%) | MI355X | four types | `mre/results/blog/claims_updates.md` (H7); dobench full-mode tables | quotable | Write "4%, 30%, 33% and 37%". Needs no reference |
-| H8 | `do_bench_proton` (Triton, April 2026): same loop and writing flush as `do_bench`, but kernel times from Triton's profiler. It removes `do_bench`'s per-call error on short kernels (1 MiB read 3.48 against 6.54 us; 64 MiB read 11.11 against 14.79 us) but keeps the flush error on the skinny GEMM (+18.5% against graph replay, `do_bench` +21.0%); on the power-bound GEMM -1.9% (`do_bench` -1.3%) | MI355X | four types | `mre/results/blog/tools/summary.md` (quick mode, 9 Dec) | re-run (`--full` running) | The skinny GEMM's figure is its paired ratio; its own time is distorted by its process (see H9) |
+| H8 | `do_bench_proton` (Triton, April 2026): same loop and writing flush as `do_bench`, but kernel times from Triton's profiler. It removes most of `do_bench`'s per-call error on short kernels (1 MiB read 3.41 against 6.60 us; 64 MiB read 11.29 against 14.43 us) but keeps the flush error on the skinny GEMM (+19.3% against graph replay, `do_bench` +20.7%); on the power-bound GEMM -1.9% (`do_bench` -1.3%) | MI355X | four types | `mre/results/blog/tools/summary.md`, the `--full` tables (one process per method, 3 repeats, Welch's t, 9 Dec) | quotable | |
 | H9 | **Using `do_bench_proton` on AMD has two conditions and a side effect.** It refuses to run with `HIP_VISIBLE_DEVICES` set (it asks for `ROCR_VISIBLE_DEVICES`); it fails with `rocprofiler_force_configure` error 16 unless a Proton session was started before the first GPU call; and once configured, it slows every other dispatch in the process: graph replays of the 1 MiB read go from 2.2 to 16.6 us, of the 64 MiB read from 11.8 to 19.8 us, while the GEMMs (about 180 us) are unaffected | MI355X | short kernels | `mre/blog_tools.py` (`proton_preinit`, the smoke test); tools summary, "graph in its process" | quotable | Triton `bbe38e5742`, ROCm 7.14. A practical tip for Part 1 |
-| H10 | **The spread between methods, by kernel** (quick mode): 1 MiB read, from 1.9 us (`do_bench_cudagraph`) to 14.5 us (event pair per kernel); 64 MiB read about 40%; skinny GEMM about 22% (`do_bench`'s writing flush); power-bound GEMM 6%, with graph replay the slowest because it is the only method with cold data | MI355X | four types | `mre/results/blog/tools/summary.md`, `fig_tools.png` | re-run (`--full` running) | Figure 1 |
+| H10 | **The spread between methods, by kernel** (each method alone in its own process, 3 repeats): 1 MiB read, from 1.92 us (`do_bench_cudagraph`) to 12.76 us (event pair per kernel), 564%; 64 MiB read 37% (10.56 to 14.43 us); skinny GEMM 29% (187.1 to 241.8 us, `do_bench`'s writing flush at the top); power-bound GEMM 6% (175.2 to 185.0 us), with graph replay the slowest because it is the only method with cold data | MI355X | four types | `mre/results/blog/tools/summary.md`, the `--full` tables; `fig_tools_full.png` | quotable | Figure 1. Against graph replay, full mode: 1 MiB read `do_bench` +196%, `do_bench_cudagraph` -14%, `do_bench_proton` +53%, event pair per kernel +472%, one pair around a loop +300%, kernel trace +19%; 64 MiB read +23%, -10%, -4%, +7%, -10%, -2% (undetermined); skinny GEMM +21%, -6.6%, +19%, +0.9%, -0.2%, -0.2%; power-bound GEMM -1.3%, -5.3%, -1.9%, -4.4%, -5.2%, -5.0%. The quick-mode figure (`fig_tools.png`) is superseded: its skinny GEMM graph (185.3 us) was distorted by the other methods in its process; alone it takes 200.4 us |
 
 ## What you timed (mistakes 2 and 3)
 
@@ -99,8 +99,8 @@ Resources.
 | T4 | Floors: an empty kernel back to back takes 1.55 us; the rocprofv3 kernel trace reports at least about 4.2 us, and above that agrees with the event pair within 1.4% either way | MI355X | launch-bound | `kernel_timing.md`; `HANDOVER.md:79-84` | quotable | MI450 empty kernel 1.24 us (T6) |
 | T5 | Each graph replay costs 2.4 to 3.3 us of GPU time, so graphs need at least 4 ms of work to keep it under 0.1% | MI355X | launch-bound | `mre/results/graph_size/`; `HANDOVER.md:85-86` | quotable | MI450: 1.8 to 3 us (T6) |
 | T6 | A 1 MiB read takes 9.67 us per kernel in a Python loop against 1.58 us as a graph; for kernels of 12 us and longer, a loop and a graph agree within 0.1% | MI450 | launch-bound; GEMMs | `U450:60-74`; `g12:kernel_timing_mi450.md` | quotable | Same rule |
-| T7 | The kernel trace on an isolated dispatch reads high for large reads: 64 MiB 10.36 us in a plain loop against 8.34 us back to back | MI355X | reads | `timing_notes.md:125-138` | quotable | The caveat on trace-timed gap numbers (G1); E2 (G9) checks it without the trace |
-| T8 | **Per-kernel times hide the gaps between kernels.** With an event pair around every kernel in a plain loop, the whole loop takes longer than the per-kernel times add up to: 1 MiB read +34%, 64 MiB read +43%, skinny GEMM +2.9%, power-bound GEMM +3.4% | MI355X | four types | tools summary, "whole run vs per kernel" | re-run (`--full` running) | Generalizes T3 to four kernels |
+| T7 | The kernel trace on an isolated dispatch reads high for large reads: 64 MiB 10.36 us in a plain loop against 8.34 us back to back | MI355X | reads | `timing_notes.md:125-138` | quotable | The caveat on trace-timed gap numbers (G1); E2 (G9) checks it without the trace. The tools sweep agrees: the trace of a plain loop reads the 1 MiB read 19% above graph replay (H10) |
+| T8 | **Per-kernel times hide the gaps between kernels.** With an event pair around every kernel in a plain loop, the whole loop takes longer than the per-kernel times add up to: 1 MiB read +38.6%, 64 MiB read +43.2%, skinny GEMM +2.7%, power-bound GEMM +3.1% | MI355X | four types | tools summary, `--full` ("whole loop against the per-kernel times", 3 runs each) | quotable | Generalizes T3 to four kernels |
 | T9 | The kernel trace's idle share of a traced region: a plain loop of the 1 MiB read is 86% idle (median gap 11.6 us), of the 64 MiB read 30% (3.7 us); the GEMMs' loops and every graph replay under 1% | MI355X | four types | `mre/results/blog/checks/summary.md` (K6) | quotable | The basis of check K6 |
 | P1 | Under `rocprofv3 --pmc` (counter collection), the dispatches are spaced 41 to 78 us apart. The power-bound GEMM's reported time is 8.55% (1 counter) to 10.28% (8 counters) below the reference, while the run as a whole is 14 to 29% slower | MI355X | power-bound GEMM | `mre/results/blog/profiler/summary.md` | quotable | Same direction, larger on MI450 (P2) |
 | P1b | Below the power limit, `--pmc`'s time is right within 0.4%; the 64 MiB read reads 3.7 to 4.0% slow. The kernel trace and thread trace (ATT) agree with the reference within about 1% | MI355X | GEMM below the limit; 64 MiB read | same | quotable | MI450 below-limit GEMM within 1.6% |
@@ -182,6 +182,25 @@ Resources.
 | Z3 | The spread between processes shrinks as the ring gets more separately allocated copies: 1.4% (5 runs, 3 whole sets), 0.34% (8 or more sets), 0.19% (per-tensor rings of at least 32 copies) | MI355X | power-bound GEMM | `claims_updates.md` (Z3) | quotable | `HANDOVER.md:210`'s "17%" is the run-to-run spread of per-launch events on short kernels, not a GPU-to-GPU number |
 | Z4 | Back to back, our rule repeats to 0.05 to 0.22%; `do_bench` and aiter's two harnesses spread 6 to 10 times more on the v8 shapes | MI450 | GEMMs | `U450:320-352` | quotable | |
 
+## The cumulative ladder (outline B; also usable as a figure in A or C)
+
+`mre/blog_ladder.py`, 9 Dec: each step keeps every fix before it; one process per kernel, step and repeat (3),
+each started from a GPU cooled until its temperature stopped falling. Times against step 4. Source:
+`mre/results/blog/ladder/summary.md`, `fig_ladder.png`. All quotable.
+
+| ID | Step | Power-bound GEMM | 64 MiB read | 1 MiB read | Notes |
+|---|---|---|---|---|---|
+| LD0 | 0 naive: plain loop, an event pair per kernel, one set of zero-filled buffers, 10 + 100 launches from idle | -27.5% (135.6 us, clock 2,130 MHz) | +61.6% (SD 12% between runs) | +699% (SD 18%) | Fresh `torch.empty` memory was 100% zeros in every run, so zero-filled inputs are what a naive benchmark gets. The first timed kernel: 139.1 / 46.7 / 40.0 us |
+| LD1 | 1 graph replay, same buffers | -29.0% | -10.2% | -14.9% | The host is gone; warm, zero data remain |
+| LD2 | 2 cold data (rotating ring, still zeros) | -19.8% | -0.6% | -0.1% | The reads are now at their settled time |
+| LD3 | 3 random data | +4.3% (195.1 us, 1,477 MHz) | +0.2% | -0.1% | Slower than settled: a short measurement straight after idle catches the clock's dip (G2) |
+| LD4 | 4 settled: warm-up to the stopping test, 8 blocks of 5 s | 187.05 us | 11.78 us | 2.25 us | |
+| LD5 | 5 repeat: step 4 over 3 fresh processes on one named GPU | range 0.02% | 0.34% | 1.26% | Against step 0's range of 2.3 / 23 / 31% |
+
+The power-bound GEMM's ladder is not monotonic: steps 0 to 2 read 20 to 29% fast, mostly because of the
+zero-filled data (I1), and step 3 reads 4% slow from the post-idle dip. This is the honesty paragraph's
+point in numbers.
+
 ## Recipes
 
 | ID | Claim | GPU | Source | Status | Notes |
@@ -256,10 +275,10 @@ The boost-placement test is not missing: it exists on both GPUs (G7, G8).
 
 | # | Run | Needed by | Priority | Est. GPU time |
 |---|---|---|---|---|
-| E1 | **The tools sweep:** graph replay, `do_bench`, `do_bench_cudagraph`, `do_bench_proton`, an event pair around every kernel, one pair around a plain loop, `rocprofv3 --kernel-trace`, on four kernels | Figure 1 and the Part 1 tools table in A, B and C | quick done (H8 to H10, T8); full running | about 2.5 h full |
+| E1 | **The tools sweep:** graph replay, `do_bench`, `do_bench_cudagraph`, `do_bench_proton`, an event pair around every kernel, one pair around a plain loop, `rocprofv3 --kernel-trace`, on four kernels | Figure 1 and the Part 1 tools table in A, B and C | done, quick and full (H8 to H10, T8) | |
 | E2 | **The boost on an isolated kernel, timed without the trace** (spin-kernel gaps) | the boost section | done (G9) | |
 | E3 | **The public tools behind K1 to K8** | the checks | done (K1, K2, K4, K6, T9) | |
-| E4 | **The cumulative ladder:** steps 0 to 5, each on top of the previous one, three kernels, one process per step from a cooled GPU, 3 repeats | B only | must have for B, skipped otherwise | 1 to 2 h |
+| E4 | **The cumulative ladder:** steps 0 to 5, each on top of the previous one, three kernels, one process per step from a cooled GPU, 3 repeats | B; a figure option for A and C | done (LD0 to LD5) | |
 | E5 | The skinny GEMM's neighbour blocks without trace | only if quoted | nice to have | about 10 min |
 | E6 | The 64 MiB read after 5 to 20 ms GPU-side gaps: real or the method? | the boost section; Part 1 | done (G10, T10): the method | |
 
@@ -284,6 +303,8 @@ checks), and legal review of the performance claims.
   - `progress_update_figures/`: 02 timing methods, 03 to 09 loop against graph and the floors, 10 warm
     cache, 11 rotating sets, 12 dirty writes, 13 set placement, 14 instruction cache.
   - `mre/results/blog/{dobench,fills,neighbours,ablation,warm,lock,parts}/`
+  - `mre/results/blog/tools/fig_tools_full.png` (Figure 1, full mode; `fig_tools.png` is the superseded
+    quick version), `mre/results/blog/ladder/fig_ladder.png`, `mre/results/blog/gapspin/fig_*.png`
   - `mres/results/quick_vs_repeatable/budget.png`, `mres/results/roofline_clock/roofline_clock.png`,
     `mres/results/start_state/ss_traces.png`
   - `mre/results/stop/power_limit/gap_*.png`, `fill_zoom.png`, `history.png` (the gap after idle)
