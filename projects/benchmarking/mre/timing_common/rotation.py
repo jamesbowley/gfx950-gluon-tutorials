@@ -41,6 +41,7 @@ def copies(nbytes, min_copies=MIN_COPIES, cap=CAP):
 
 
 FILLS = ("randn", "zeros", "ones", "trig", "uniform", "hpl")
+EXTRA_FILLS = ("binary", "relu")  # blog_fills_sparse.py; not part of blog_fills.py's sweep
 
 
 def fill(name, shape, dtype, how, device="cuda"):
@@ -59,7 +60,11 @@ def fill(name, shape, dtype, how, device="cuda"):
     if how in ("uniform", "hpl"):
         h = 1.0 if how == "uniform" else 0.5
         return torch.empty(shape, device=device, dtype=dtype).uniform_(-h, h)
-    raise ValueError(f"fill {how!r}, expected one of {FILLS}")
+    if how == "binary":  # each element 0 or 1 at random
+        return torch.randint(0, 2, shape, device=device).to(dtype)
+    if how == "relu":    # normal with the negatives set to zero, as after a ReLU (about half zeros)
+        return torch.randn(shape, device=device, dtype=dtype).clamp_(min=0)
+    raise ValueError(f"fill {how!r}, expected one of {FILLS + EXTRA_FILLS}")
 
 
 def tensors_of(spec):

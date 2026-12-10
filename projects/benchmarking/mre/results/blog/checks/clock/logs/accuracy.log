@@ -1,0 +1,38 @@
+overhead gemm_pb: stamped 222.844 us, plain 222.516 us, +0.147%
+overhead gemm_lp: stamped 138.532 us, plain 138.001 us, +0.385%
+pb_randn: {'kernel': 'gemm_pb', 'fill': 'randn'}
+  stamps 1387 / 1328 MHz (mean / slowest XCD); fw_acc +3.92% / +1.51%; gpu_metrics +4.04% / +1.64%; time x clock vs last workgroup's cycles: fw mean +8.30%, fw slowest +1.23%
+pb_zeros: {'kernel': 'gemm_pb', 'fill': 'zeros'}
+  stamps 2245 / 2210 MHz (mean / slowest XCD); fw_acc +0.16% / -0.16%; gpu_metrics +0.17% / -0.14%; time x clock vs last workgroup's cycles: fw mean +1.97%, fw slowest +0.06%
+lp_randn: {'kernel': 'gemm_lp', 'fill': 'randn'}
+  stamps 2298 / 2259 MHz (mean / slowest XCD); fw_acc +0.11% / +0.11%; gpu_metrics +0.12% / +0.12%; time x clock vs last workgroup's cycles: fw mean +2.33%, fw slowest +0.59%
+lp_cap1670: {'kernel': 'gemm_lp', 'fill': 'randn', 'cap': 1670}
+Traceback (most recent call last):
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 427, in run
+    res["conds"][name] = run_cond(name, cond, bdf, mod, FIRST_WARM_S if first else WARM_S, smi)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 307, in run_cond
+    cap_state = set_cap(bdf, cond["cap"]) if "cap" in cond else None
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 227, in set_cap
+    _write(f"{d}/power_dpm_force_performance_level", "manual")
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 221, in _write
+    with open(path, "w") as f:
+         ^^^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '/sys/bus/pci/devices/0000:65:00.0/power_dpm_force_performance_level'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 597, in <module>
+    main()
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 593, in main
+    run(a.bdf, a.smi, a.only.split(","))
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 432, in run
+    restore(bdf)
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 242, in restore
+    _write(f"{d}/power_dpm_force_performance_level", "auto")
+  File "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_clock_accuracy.py", line 221, in _write
+    with open(path, "w") as f:
+         ^^^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '/sys/bus/pci/devices/0000:65:00.0/power_dpm_force_performance_level'

@@ -52,7 +52,8 @@ GAPS = [0.0, 1e-3, 2e-3, 3e-3, 4e-3, 5e-3, 6e-3, 8e-3, 10e-3, 20e-3, 50e-3, 0.1,
 GAP_REPS = 3
 IDLE_S = 1.0
 MAX_INFLIGHT = 16
-DEEP_MHZ = 600       # the deep idle state reads ~503 MHz; the shallow one (the first ~5 s after work) 2,400
+DEEP_MHZ = 1800      # the deep idle state reads ~503 MHz (PMFW 04.86.11) or ~1,405 MHz (04.86.18); the
+                     # shallow one (the first ~5 s after work) 2,400
 DEEP_HOLD_S = 1.0
 DEEP_MAX_S = 300.0
 HIGH_IDLE_S = 2.0    # cold_high: idle this long after an empty kernel, inside the shallow state
@@ -989,6 +990,123 @@ def summarize(views, out, heading):
     open(os.path.join(out, "summary.md"), "w").write(txt)
     json.dump(rows, open(os.path.join(out, "summary.json"), "w"), indent=1, default=float)
     print(txt)
+
+
+def _mean_trace(vs, grid, kind):
+    """The mean over runs of one quantity on a grid of ms since each run's t_zero: "w" (1 ms socket
+    power), "w10" (10 ms mean), "clk" (mean of the XCDs), "ppt" (fraction of ticks at the limit),
+    "tf" (TFLOPS of each replay)."""
+    ys = []
+    for v in vs:
+        p = v["p"]
+        if kind == "tf":
+            mid = ((v["start"] + v["end"]) / 2 - v["t_zero"]) * 1e3
+            k = np.isfinite(v["us"])
+            y = np.interp(grid, mid[k], FLOP / (v["us"][k] * 1e-6) / 1e12)
+            gap = v["idle"]
+            if gap:  # no replay inside the gap
+                y[(grid > (gap[0] - v["t_zero"]) * 1e3) & (grid < 0)] = np.nan
+        else:
+            t = (window_mid(p) - v["t_zero"]) * 1e3 if kind in ("w", "clk", "ppt") else (p["t_s"] - v["t_zero"]) * 1e3
+            src = dict(w=p["socket_w"], w10=rolling_w(p, 10), clk=p["clk_mhz"].mean(axis=1), ppt=p["ppt_frac"])[kind]
+            y = np.interp(grid, t, src)
+        ys.append(y)
+    return np.nanmean(ys, axis=0)
+
+
+def fig_compare(out_old, out_new, gaps, path, lo=-12.0, hi=60.0, labels=("PMFW 04.86.11.02", "PMFW 04.86.18.00")):
+    """Old and new firmware on the same axes for a few gaps (mean of the runs of each): socket power
+    (1 ms and the 10 ms mean), clock, and TFLOPS of each replay; limiter ticks as one row per firmware."""
+    import matplotlib.pyplot as plt
+    grid = np.arange(lo, hi, 0.25)
+    cols = ("tab:blue", "tab:orange")
+    fig, axs = plt.subplots(3, len(gaps), figsize=(9 * len(gaps), 10), sharex=True, sharey="row", squeeze=False,
+                            gridspec_kw=dict(height_ratios=[1.6, 1, 1.2]))
+    for j, g in enumerate(gaps):
+        for k, (out, lab, col) in enumerate(zip((out_old, out_new), labels, cols)):
+            vs = [view_own(out, t) for t in tags_in(out, f"gap{g:g}_r*")]
+            ref_tf = np.mean([FLOP / (v["ref_us"] * 1e-6) / 1e12 for v in vs])
+            w, w10 = _mean_trace(vs, grid, "w"), _mean_trace(vs, grid, "w10")
+            axs[0, j].plot(grid, w, color=col, lw=0.6, alpha=0.6)
+            axs[0, j].plot(grid, w10, color=col, lw=2)
+            ppt = _mean_trace(vs, grid[::4], "ppt")
+            on = ppt > 0.5
+            axs[0, j].plot(grid[::4][on], np.full(on.sum(), 120 - 70 * k), "|", color=col, ms=7)
+            axs[1, j].plot(grid, _mean_trace(vs, grid, "clk"), color=col, lw=1.5, label=lab)
+            tf = _mean_trace(vs, grid, "tf")
+            axs[2, j].plot(grid, tf, color=col, lw=1.5, label=f"{lab} (steady {ref_tf:.0f} TFLOPS, dashed)")
+            axs[2, j].axhline(ref_tf, color=col, ls="--", lw=0.9)
+        idle = np.mean([view_own(out_new, t)["idle_s"] for t in tags_in(out_new, f"gap{g:g}_r*")]) * 1e3
+        for a in axs[:, j]:
+            a.axvspan(max(-idle, lo), 0, color="0.88", lw=0)
+            a.grid(alpha=0.3)
+        axs[0, j].axhline(1400, color="k", ls="--", lw=0.8)
+        axs[0, j].set(ylim=(0, 1750), ylabel="socket power (W)",
+                      title=f"after 30 s of gemm_pb and a {_gl(g)} gap (grey): mean of 3 runs per firmware")
+        axs[1, j].set(ylabel="clock (MHz, mean of XCDs)")
+        axs[2, j].set(ylabel="TFLOPS (each replay)", xlabel="time since the first dispatch after the gap (ms)")
+        for a in axs[:, j]:
+            a.tick_params(labelleft=True)
+    L2 = plt.Line2D
+    h = [L2([], [], color=cols[0], lw=2, label=labels[0]), L2([], [], color=cols[1], lw=2, label=labels[1]),
+         L2([], [], color="0.3", lw=0.6, label="thin: 1 ms socket power"),
+         L2([], [], color="0.3", lw=2, label="thick: 10 ms mean"),
+         L2([], [], color="0.3", ls="", marker="|", ms=7, label="ticks: limiter on in most runs (top row old, bottom new)"),
+         L2([], [], color="k", ls="--", lw=0.8, label="power limit (1,400 W)")]
+    axs[0, 0].legend(handles=h, fontsize=7.5, loc="center right", bbox_to_anchor=(1.0, 0.42))
+    axs[1, 0].legend(fontsize=7.5, loc="upper right")
+    axs[2, 0].legend(fontsize=7.5, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=100)
+    plt.close(fig)
+
+
+def fig_compare2(out_old, out_new, gaps, path, lo=-12.0, hi=60.0, labels=("PMFW 04.86.11.02", "PMFW 04.86.18.00")):
+    """Old and new firmware for a few gaps (mean of the runs of each): socket power (1 ms, left axis)
+    and clock (right axis) in one panel with the limiter ticks, TFLOPS of each replay below."""
+    import matplotlib.pyplot as plt
+    grid = np.arange(lo, hi, 0.25)
+    cols = ("tab:blue", "tab:orange")
+    fig, axs = plt.subplots(2, len(gaps), figsize=(9.5 * len(gaps), 8.5), sharex=True, sharey="row", squeeze=False,
+                            gridspec_kw=dict(height_ratios=[1.5, 1]))
+    twins = []
+    for j, g in enumerate(gaps):
+        a, b = axs[0, j], axs[0, j].twinx()
+        twins.append(b)
+        for k, (out, lab, col) in enumerate(zip((out_old, out_new), labels, cols)):
+            vs = [view_own(out, t) for t in tags_in(out, f"gap{g:g}_r*")]
+            ref_tf = np.mean([FLOP / (v["ref_us"] * 1e-6) / 1e12 for v in vs])
+            a.plot(grid, _mean_trace(vs, grid, "w"), color=col, lw=1.4)
+            b.plot(grid, _mean_trace(vs, grid, "clk"), color=col, lw=1.4, ls=(0, (2, 1.5)), alpha=0.9)
+            ppt = _mean_trace(vs, grid[::4], "ppt")
+            on = ppt > 0.5
+            a.plot(grid[::4][on], np.full(on.sum(), 140 - 80 * k), "|", color=col, ms=7)
+            axs[1, j].plot(grid, _mean_trace(vs, grid, "tf"), color=col, lw=1.5,
+                           label=f"{lab} (steady {ref_tf:.0f} TFLOPS, dashed)")
+            axs[1, j].axhline(ref_tf, color=col, ls="--", lw=0.9)
+        idle = np.mean([view_own(out_new, t)["idle_s"] for t in tags_in(out_new, f"gap{g:g}_r*")]) * 1e3
+        for x in axs[:, j]:
+            x.axvspan(max(-idle, lo), 0, color="0.88", lw=0)
+            x.grid(alpha=0.3)
+        a.axhline(1400, color="k", ls="--", lw=0.8)
+        a.set(ylim=(0, 1800), ylabel="socket power (W, solid)",
+              title=f"after 30 s of gemm_pb and a {_gl(g)} gap (grey): mean of 3 runs per firmware")
+        b.set(ylim=(0, 2700))
+        b.set_ylabel("clock (MHz, mean of XCDs, dotted)")
+        axs[1, j].set(ylabel="TFLOPS (each replay)", xlabel="time since the first dispatch after the gap (ms)")
+        a.tick_params(labelleft=True)
+        axs[1, j].tick_params(labelleft=True)
+    L2 = plt.Line2D
+    h = [L2([], [], color=cols[0], lw=2, label=labels[0]), L2([], [], color=cols[1], lw=2, label=labels[1]),
+         L2([], [], color="0.3", lw=1.4, label="solid: socket power (1 ms, left axis)"),
+         L2([], [], color="0.3", lw=1.4, ls=(0, (2, 1.5)), label="dotted: clock (right axis)"),
+         L2([], [], color="0.3", ls="", marker="|", ms=7, label="ticks: limiter on in most runs (top row old, bottom new)"),
+         L2([], [], color="k", ls="--", lw=0.8, label="power limit (1,400 W)")]
+    axs[0, 0].legend(handles=h, fontsize=7.5, loc="center right", bbox_to_anchor=(1.0, 0.4))
+    axs[1, 0].legend(fontsize=7.5, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=100)
+    plt.close(fig)
 
 
 def tags_in(out, pat):

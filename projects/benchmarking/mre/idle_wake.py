@@ -1,4 +1,4 @@
-"""What takes an idle GPU out of its deep idle state (clock ~503 MHz; the firmware enters it about 5 s
+"""What takes an idle GPU out of its deep idle state (clock ~503 or ~1,405 MHz by firmware; entered about 5 s
 after the last work, from 2,400 MHz).
 
 A holder process keeps a context on GPU `ours`, as a benchmark between runs does, and the 1 ms sampler
@@ -35,7 +35,7 @@ from timing_common import pm_sampler as pm
 
 OUT = os.path.join(pl.OUT, "wake")
 KFD = "/sys/class/kfd/kfd/proc"
-WAKE_MHZ = 1000
+WAKE_MHZ = 2000  # between the deep (503 or 1,405 MHz, by firmware) and the shallow (2,400 MHz) idle state
 WINDOW_S = 3.0
 LOAD_S = 2.0
 REPS = 2
@@ -217,11 +217,14 @@ def summary():
 
 
 def main():
+    global OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--ours", type=int, default=2)
     ap.add_argument("--other", type=int, default=7)
+    ap.add_argument("--out", default=OUT)
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
+    OUT = a.out
     if not a.summary:
         run(a.ours, a.other)
     summary()

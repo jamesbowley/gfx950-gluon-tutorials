@@ -1,0 +1,1431 @@
+{
+ "bdf": "0000:65:00.0",
+ "amd_smi_index": 2,
+ "other": 0,
+ "trials": 10,
+ "period_s": 3.0,
+ "lag_s": 1.0,
+ "ratio": 1.3,
+ "identity": {
+  "bdf": "0000:65:00.0",
+  "hip_visible_devices": "2",
+  "amd_smi_index": 2,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519010993",
+  "unique_id": "c78319b2accbda03",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "0",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "S: 94Mhz *\n1: 500Mhz \n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 37.927734375
+ },
+ "started": 1796887834.795702,
+ "results": [
+  {
+   "trigger": "control",
+   "cmd": "control",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 2.7418136596679688e-06,
+   "walks": 42283,
+   "median_walk_us": 875.0,
+   "hits": [
+    {
+     "start": 1796887838.9687295,
+     "end": 1796887838.9687343,
+     "call_s": 4.76837158203125e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887841.9687142,
+     "end": 1796887841.9687173,
+     "call_s": 3.0994415283203125e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887844.968726,
+     "end": 1796887844.9687304,
+     "call_s": 4.5299530029296875e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887847.9687111,
+     "end": 1796887847.968713,
+     "call_s": 1.9073486328125e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887850.9687266,
+     "end": 1796887850.9687295,
+     "call_s": 2.86102294921875e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887853.9687133,
+     "end": 1796887853.9687161,
+     "call_s": 2.86102294921875e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887856.968728,
+     "end": 1796887856.9687307,
+     "call_s": 2.6226043701171875e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887859.968713,
+     "end": 1796887859.9687157,
+     "call_s": 2.6226043701171875e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887862.9687276,
+     "end": 1796887862.96873,
+     "call_s": 2.384185791015625e-06,
+     "slow": []
+    },
+    {
+     "start": 1796887865.9687157,
+     "end": 1796887865.968718,
+     "call_s": 2.384185791015625e-06,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  },
+  {
+   "trigger": "smi_list",
+   "cmd": "amd-smi list --json",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 0.22295880317687988,
+   "walks": 41226,
+   "median_walk_us": 897.4,
+   "hits": [
+    {
+     "start": 1796887876.2541013,
+     "end": 1796887876.4859366,
+     "call_s": 0.23183536529541016,
+     "slow": []
+    },
+    {
+     "start": 1796887879.2541025,
+     "end": 1796887879.4730144,
+     "call_s": 0.21891188621520996,
+     "slow": []
+    },
+    {
+     "start": 1796887882.2540908,
+     "end": 1796887882.4810965,
+     "call_s": 0.2270057201385498,
+     "slow": []
+    },
+    {
+     "start": 1796887885.2540967,
+     "end": 1796887885.4653356,
+     "call_s": 0.21123886108398438,
+     "slow": []
+    },
+    {
+     "start": 1796887888.2541084,
+     "end": 1796887888.4898903,
+     "call_s": 0.23578190803527832,
+     "slow": []
+    },
+    {
+     "start": 1796887891.2541027,
+     "end": 1796887891.4661055,
+     "call_s": 0.21200275421142578,
+     "slow": []
+    },
+    {
+     "start": 1796887894.2541046,
+     "end": 1796887894.4895089,
+     "call_s": 0.23540425300598145,
+     "slow": []
+    },
+    {
+     "start": 1796887897.2540984,
+     "end": 1796887897.4570086,
+     "call_s": 0.2029101848602295,
+     "slow": []
+    },
+    {
+     "start": 1796887900.2541037,
+     "end": 1796887900.4401476,
+     "call_s": 0.18604397773742676,
+     "slow": []
+    },
+    {
+     "start": 1796887903.2540908,
+     "end": 1796887903.501565,
+     "call_s": 0.24747419357299805,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  },
+  {
+   "trigger": "smi_metric",
+   "cmd": "amd-smi metric -g 2 --clock --json",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 0.22665905952453613,
+   "walks": 43848,
+   "median_walk_us": 843.7,
+   "hits": [
+    {
+     "start": 1796887913.516491,
+     "end": 1796887913.7497232,
+     "call_s": 0.2332322597503662,
+     "slow": []
+    },
+    {
+     "start": 1796887916.51648,
+     "end": 1796887916.8311613,
+     "call_s": 0.3146812915802002,
+     "slow": []
+    },
+    {
+     "start": 1796887919.5164826,
+     "end": 1796887919.7452679,
+     "call_s": 0.22878527641296387,
+     "slow": []
+    },
+    {
+     "start": 1796887922.516487,
+     "end": 1796887922.7504697,
+     "call_s": 0.23398280143737793,
+     "slow": []
+    },
+    {
+     "start": 1796887925.5164804,
+     "end": 1796887925.729483,
+     "call_s": 0.21300244331359863,
+     "slow": []
+    },
+    {
+     "start": 1796887928.5164843,
+     "end": 1796887928.7214935,
+     "call_s": 0.20500922203063965,
+     "slow": []
+    },
+    {
+     "start": 1796887931.5164912,
+     "end": 1796887931.7615283,
+     "call_s": 0.24503707885742188,
+     "slow": []
+    },
+    {
+     "start": 1796887934.5164948,
+     "end": 1796887934.7374904,
+     "call_s": 0.22099566459655762,
+     "slow": []
+    },
+    {
+     "start": 1796887937.5164893,
+     "end": 1796887937.721147,
+     "call_s": 0.20465779304504395,
+     "slow": []
+    },
+    {
+     "start": 1796887940.516487,
+     "end": 1796887940.7410197,
+     "call_s": 0.2245328426361084,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  },
+  {
+   "trigger": "smi_version",
+   "cmd": "amd-smi version",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 0.21622419357299805,
+   "walks": 43240,
+   "median_walk_us": 855.6,
+   "hits": [
+    {
+     "start": 1796887950.7929957,
+     "end": 1796887950.9938524,
+     "call_s": 0.20085668563842773,
+     "slow": []
+    },
+    {
+     "start": 1796887953.793004,
+     "end": 1796887954.023307,
+     "call_s": 0.23030304908752441,
+     "slow": []
+    },
+    {
+     "start": 1796887956.7929983,
+     "end": 1796887957.0030005,
+     "call_s": 0.21000218391418457,
+     "slow": []
+    },
+    {
+     "start": 1796887959.793001,
+     "end": 1796887960.0153875,
+     "call_s": 0.22238659858703613,
+     "slow": []
+    },
+    {
+     "start": 1796887962.7930055,
+     "end": 1796887963.011691,
+     "call_s": 0.21868562698364258,
+     "slow": []
+    },
+    {
+     "start": 1796887965.793003,
+     "end": 1796887966.0181258,
+     "call_s": 0.22512269020080566,
+     "slow": []
+    },
+    {
+     "start": 1796887968.7930002,
+     "end": 1796887969.006763,
+     "call_s": 0.21376276016235352,
+     "slow": []
+    },
+    {
+     "start": 1796887971.7930057,
+     "end": 1796887971.9991543,
+     "call_s": 0.20614862442016602,
+     "slow": []
+    },
+    {
+     "start": 1796887974.7930002,
+     "end": 1796887975.0032141,
+     "call_s": 0.21021389961242676,
+     "slow": []
+    },
+    {
+     "start": 1796887977.793003,
+     "end": 1796887978.108238,
+     "call_s": 0.315234899520874,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  },
+  {
+   "trigger": "smi_process",
+   "cmd": "amd-smi process --json",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 0.25525712966918945,
+   "walks": 41563,
+   "median_walk_us": 890.1,
+   "hits": [
+    {
+     "start": 1796887988.0747397,
+     "end": 1796887988.3050857,
+     "call_s": 0.2303459644317627,
+     "slow": []
+    },
+    {
+     "start": 1796887991.0747535,
+     "end": 1796887991.305891,
+     "call_s": 0.23113751411437988,
+     "slow": []
+    },
+    {
+     "start": 1796887994.0747614,
+     "end": 1796887994.3008032,
+     "call_s": 0.2260417938232422,
+     "slow": []
+    },
+    {
+     "start": 1796887997.0747664,
+     "end": 1796887997.3202395,
+     "call_s": 0.24547314643859863,
+     "slow": []
+    },
+    {
+     "start": 1796888000.0747533,
+     "end": 1796888000.3380575,
+     "call_s": 0.2633042335510254,
+     "slow": []
+    },
+    {
+     "start": 1796888003.0747776,
+     "end": 1796888003.3849251,
+     "call_s": 0.3101475238800049,
+     "slow": []
+    },
+    {
+     "start": 1796888006.074756,
+     "end": 1796888006.357738,
+     "call_s": 0.28298211097717285,
+     "slow": []
+    },
+    {
+     "start": 1796888009.0747612,
+     "end": 1796888009.3219712,
+     "call_s": 0.24721002578735352,
+     "slow": []
+    },
+    {
+     "start": 1796888012.07479,
+     "end": 1796888012.3483315,
+     "call_s": 0.2735414505004883,
+     "slow": []
+    },
+    {
+     "start": 1796888015.0747616,
+     "end": 1796888015.3412206,
+     "call_s": 0.26645898818969727,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  },
+  {
+   "trigger": "torch_exit_other_gpu",
+   "cmd": "/opt/venv/bin/python3 -c import torch; torch.zeros(1, device='cuda'); torch.cuda.synchronize()",
+   "trials": 10,
+   "period_s": 8.0,
+   "disturbed": 10,
+   "worst_ratio_median": 3.62,
+   "call_s_median": 1.4391095638275146,
+   "walks": 100013,
+   "median_walk_us": 869.8,
+   "hits": [
+    {
+     "start": 1796888025.358177,
+     "end": 1796888026.7800412,
+     "call_s": 1.4218642711639404,
+     "slow": [
+      {
+       "t": 1796888026.713757,
+       "us": 1977.6,
+       "ratio": 2.27
+      },
+      {
+       "t": 1796888026.715734,
+       "us": 1774.2,
+       "ratio": 2.04
+      },
+      {
+       "t": 1796888026.732646,
+       "us": 3525.0,
+       "ratio": 4.05
+      }
+     ]
+    },
+    {
+     "start": 1796888033.3581772,
+     "end": 1796888034.821409,
+     "call_s": 1.4632318019866943,
+     "slow": [
+      {
+       "t": 1796888034.762581,
+       "us": 2275.3,
+       "ratio": 2.62
+      },
+      {
+       "t": 1796888034.764857,
+       "us": 1440.8,
+       "ratio": 1.66
+      },
+      {
+       "t": 1796888034.780986,
+       "us": 3193.5,
+       "ratio": 3.67
+      },
+      {
+       "t": 1796888034.78418,
+       "us": 1217.5,
+       "ratio": 1.4
+      }
+     ]
+    },
+    {
+     "start": 1796888041.3581693,
+     "end": 1796888042.8007894,
+     "call_s": 1.442620038986206,
+     "slow": [
+      {
+       "t": 1796888042.744018,
+       "us": 2722.4,
+       "ratio": 3.13
+      },
+      {
+       "t": 1796888042.761161,
+       "us": 3063.0,
+       "ratio": 3.52
+      },
+      {
+       "t": 1796888042.764224,
+       "us": 1388.7,
+       "ratio": 1.6
+      }
+     ]
+    },
+    {
+     "start": 1796888049.358166,
+     "end": 1796888050.7884815,
+     "call_s": 1.4303154945373535,
+     "slow": [
+      {
+       "t": 1796888050.722102,
+       "us": 2251.8,
+       "ratio": 2.59
+      },
+      {
+       "t": 1796888050.724354,
+       "us": 1501.7,
+       "ratio": 1.73
+      },
+      {
+       "t": 1796888050.740071,
+       "us": 3134.9,
+       "ratio": 3.6
+      },
+      {
+       "t": 1796888050.743206,
+       "us": 1265.2,
+       "ratio": 1.45
+      }
+     ]
+    },
+    {
+     "start": 1796888057.3581746,
+     "end": 1796888059.1172237,
+     "call_s": 1.7590491771697998,
+     "slow": [
+      {
+       "t": 1796888059.054422,
+       "us": 1722.5,
+       "ratio": 1.98
+      },
+      {
+       "t": 1796888059.056145,
+       "us": 1965.6,
+       "ratio": 2.26
+      },
+      {
+       "t": 1796888059.072788,
+       "us": 3162.9,
+       "ratio": 3.64
+      },
+      {
+       "t": 1796888059.075951,
+       "us": 1321.8,
+       "ratio": 1.52
+      }
+     ]
+    },
+    {
+     "start": 1796888065.3581624,
+     "end": 1796888066.7979445,
+     "call_s": 1.4397821426391602,
+     "slow": [
+      {
+       "t": 1796888066.735123,
+       "us": 2069.5,
+       "ratio": 2.38
+      },
+      {
+       "t": 1796888066.737192,
+       "us": 1679.7,
+       "ratio": 1.93
+      },
+      {
+       "t": 1796888066.752888,
+       "us": 2532.9,
+       "ratio": 2.91
+      },
+      {
+       "t": 1796888066.755422,
+       "us": 1912.7,
+       "ratio": 2.2
+      }
+     ]
+    },
+    {
+     "start": 1796888073.3581657,
+     "end": 1796888074.780636,
+     "call_s": 1.4224703311920166,
+     "slow": [
+      {
+       "t": 1796888074.716824,
+       "us": 2424.4,
+       "ratio": 2.79
+      },
+      {
+       "t": 1796888074.719248,
+       "us": 1283.1,
+       "ratio": 1.48
+      },
+      {
+       "t": 1796888074.734297,
+       "us": 2515.6,
+       "ratio": 2.89
+      },
+      {
+       "t": 1796888074.736813,
+       "us": 1972.5,
+       "ratio": 2.27
+      }
+     ]
+    },
+    {
+     "start": 1796888081.3581624,
+     "end": 1796888082.7965994,
+     "call_s": 1.4384369850158691,
+     "slow": [
+      {
+       "t": 1796888082.732179,
+       "us": 2413.2,
+       "ratio": 2.77
+      },
+      {
+       "t": 1796888082.734593,
+       "us": 1329.0,
+       "ratio": 1.53
+      },
+      {
+       "t": 1796888082.749187,
+       "us": 2556.7,
+       "ratio": 2.94
+      },
+      {
+       "t": 1796888082.751743,
+       "us": 1887.5,
+       "ratio": 2.17
+      }
+     ]
+    },
+    {
+     "start": 1796888089.3581562,
+     "end": 1796888090.772966,
+     "call_s": 1.4148097038269043,
+     "slow": [
+      {
+       "t": 1796888090.712783,
+       "us": 1882.3,
+       "ratio": 2.16
+      },
+      {
+       "t": 1796888090.714665,
+       "us": 1830.8,
+       "ratio": 2.1
+      },
+      {
+       "t": 1796888090.731401,
+       "us": 3396.5,
+       "ratio": 3.9
+      }
+     ]
+    },
+    {
+     "start": 1796888097.3581655,
+     "end": 1796888098.805572,
+     "call_s": 1.447406530380249,
+     "slow": [
+      {
+       "t": 1796888098.72845,
+       "us": 1991.7,
+       "ratio": 2.29
+      },
+      {
+       "t": 1796888098.730442,
+       "us": 1690.6,
+       "ratio": 1.94
+      },
+      {
+       "t": 1796888098.746588,
+       "us": 3266.7,
+       "ratio": 3.76
+      },
+      {
+       "t": 1796888098.749855,
+       "us": 1195.1,
+       "ratio": 1.37
+      }
+     ]
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": [
+    [
+     1796888026.3572533,
+     "start",
+     "1384899"
+    ],
+    [
+     1796888026.8307014,
+     "exit",
+     "1384899"
+    ],
+    [
+     1796888034.384435,
+     "start",
+     "1385084"
+    ],
+    [
+     1796888034.8785472,
+     "exit",
+     "1385084"
+    ],
+    [
+     1796888042.3718703,
+     "start",
+     "1387386"
+    ],
+    [
+     1796888042.8453028,
+     "exit",
+     "1387386"
+    ],
+    [
+     1796888050.3585553,
+     "start",
+     "1388119"
+    ],
+    [
+     1796888050.842047,
+     "exit",
+     "1388119"
+    ],
+    [
+     1796888058.6473136,
+     "start",
+     "1388299"
+    ],
+    [
+     1796888059.1711004,
+     "exit",
+     "1388299"
+    ],
+    [
+     1796888066.3720582,
+     "start",
+     "1388476"
+    ],
+    [
+     1796888066.8455052,
+     "exit",
+     "1388476"
+    ],
+    [
+     1796888074.3686633,
+     "start",
+     "1390316"
+    ],
+    [
+     1796888074.821926,
+     "exit",
+     "1390316"
+    ],
+    [
+     1796888082.36526,
+     "start",
+     "1391077"
+    ],
+    [
+     1796888082.858791,
+     "exit",
+     "1391077"
+    ],
+    [
+     1796888090.351876,
+     "start",
+     "1391399"
+    ],
+    [
+     1796888090.815263,
+     "exit",
+     "1391399"
+    ],
+    [
+     1796888098.3688946,
+     "start",
+     "1391612"
+    ],
+    [
+     1796888098.8423147,
+     "exit",
+     "1391612"
+    ]
+   ]
+  },
+  {
+   "trigger": "sysfs_gpu_metrics",
+   "cmd": "sysfs_gpu_metrics",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 0.0010100603103637695,
+   "walks": 42190,
+   "median_walk_us": 876.9,
+   "hits": [
+    {
+     "start": 1796888112.6496418,
+     "end": 1796888112.6508634,
+     "call_s": 0.0012216567993164062,
+     "slow": []
+    },
+    {
+     "start": 1796888115.6496503,
+     "end": 1796888115.6506681,
+     "call_s": 0.0010178089141845703,
+     "slow": []
+    },
+    {
+     "start": 1796888118.6496327,
+     "end": 1796888118.6507113,
+     "call_s": 0.0010786056518554688,
+     "slow": []
+    },
+    {
+     "start": 1796888121.64965,
+     "end": 1796888121.6508434,
+     "call_s": 0.0011932849884033203,
+     "slow": []
+    },
+    {
+     "start": 1796888124.6496387,
+     "end": 1796888124.650641,
+     "call_s": 0.0010023117065429688,
+     "slow": []
+    },
+    {
+     "start": 1796888127.649651,
+     "end": 1796888127.650592,
+     "call_s": 0.0009410381317138672,
+     "slow": []
+    },
+    {
+     "start": 1796888130.6496544,
+     "end": 1796888130.6506007,
+     "call_s": 0.0009462833404541016,
+     "slow": []
+    },
+    {
+     "start": 1796888133.6496513,
+     "end": 1796888133.6505768,
+     "call_s": 0.0009255409240722656,
+     "slow": []
+    },
+    {
+     "start": 1796888136.649635,
+     "end": 1796888136.650602,
+     "call_s": 0.0009670257568359375,
+     "slow": []
+    },
+    {
+     "start": 1796888139.649649,
+     "end": 1796888139.6507185,
+     "call_s": 0.0010695457458496094,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  },
+  {
+   "trigger": "sysfs_pm_metrics",
+   "cmd": "sysfs_pm_metrics",
+   "trials": 10,
+   "period_s": 3.0,
+   "disturbed": 0,
+   "worst_ratio_median": null,
+   "call_s_median": 0.012620210647583008,
+   "walks": 43537,
+   "median_walk_us": 849.8,
+   "hits": [
+    {
+     "start": 1796888149.9279046,
+     "end": 1796888149.9405386,
+     "call_s": 0.012634038925170898,
+     "slow": []
+    },
+    {
+     "start": 1796888152.9279037,
+     "end": 1796888152.9406695,
+     "call_s": 0.012765884399414062,
+     "slow": []
+    },
+    {
+     "start": 1796888155.9279063,
+     "end": 1796888155.9406505,
+     "call_s": 0.01274418830871582,
+     "slow": []
+    },
+    {
+     "start": 1796888158.9279,
+     "end": 1796888158.940245,
+     "call_s": 0.012344837188720703,
+     "slow": []
+    },
+    {
+     "start": 1796888161.9278944,
+     "end": 1796888161.9402452,
+     "call_s": 0.012350797653198242,
+     "slow": []
+    },
+    {
+     "start": 1796888164.9279048,
+     "end": 1796888164.9403098,
+     "call_s": 0.012404918670654297,
+     "slow": []
+    },
+    {
+     "start": 1796888167.9278944,
+     "end": 1796888167.9404414,
+     "call_s": 0.012547016143798828,
+     "slow": []
+    },
+    {
+     "start": 1796888170.9279003,
+     "end": 1796888170.9405067,
+     "call_s": 0.012606382369995117,
+     "slow": []
+    },
+    {
+     "start": 1796888173.9279082,
+     "end": 1796888173.9406538,
+     "call_s": 0.01274561882019043,
+     "slow": []
+    },
+    {
+     "start": 1796888176.9279027,
+     "end": 1796888176.9406457,
+     "call_s": 0.012742996215820312,
+     "slow": []
+    }
+   ],
+   "background_slow": [],
+   "kfd_events": []
+  }
+ ],
+ "versions": {
+  "amdgpu": "6.19.14.31400100",
+  "amd_smi_version": "AMDSMI Tool: 26.5.0+2b22ab01 | AMDSMI Library version: 26.5.0 | ROCm version: 7.14.0 | amdgpu version: 6.19.14.31400100 | ionic version: N/A",
+  "kernel": "5.15.0-142-generic"
+ },
+ "k4": {
+  "amd_smi_index": 2,
+  "metric_call_s": 0.22780434000014793,
+  "metric_rc": 0,
+  "metric_output": "{\n    \"gpu_data\": [\n        {\n            \"gpu\": 2,\n            \"power\": {\n                \"socket_power\": {\n                    \"value\": 212,\n                    \"unit\": \"W\"\n                },\n                \"gfx_voltage\": \"N/A\",\n                \"soc_voltage\": \"N/A\",\n                \"mem_voltage\": \"N/A\",\n                \"throttle_status\": \"N/A\",\n                \"power_management\": \"ENABLED\",\n                \"ubb_power\": \"N/A\"\n            },\n            \"clock\": {\n                \"gfx_0\": {\n                    \"clk\": {\n                        \"value\": 95,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_1\": {\n                    \"clk\": {\n                        \"value\": 95,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_2\": {\n                    \"clk\": {\n                        \"value\": 95,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_3\": {\n                    \"clk\": {\n                        \"value\": 95,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_4\": {\n                    \"clk\": {\n                        \"value\": 109,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_5\": {\n                    \"clk\": {\n                        \"value\": 110,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_6\": {\n                    \"clk\": {\n                        \"value\": 94,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"gfx_7\": {\n                    \"clk\": {\n                        \"value\": 95,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 500,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2400,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"DISABLED\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"mem_0\": {\n                    \"clk\": {\n                        \"value\": 2000,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 2000,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 2000,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"N/A\",\n                    \"deep_sleep\": \"DISABLED\"\n                },\n                \"vclk_0\": {\n                    \"clk\": {\n                        \"value\": 59,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 1900,\n                        \"unit\": \"MHz\"\n                    },\n                    \"max_clk\": {\n                        \"value\": 1900,\n                        \"unit\": \"MHz\"\n                    },\n                    \"clk_locked\": \"N/A\",\n                    \"deep_sleep\": \"ENABLED\"\n                },\n                \"vclk_1\": {\n                    \"clk\": {\n                        \"value\": 59,\n                        \"unit\": \"MHz\"\n                    },\n                    \"min_clk\": {\n                        \"value\": 1900,\n                        \"",
+  "monitor_help": "usage: amd-smi monitor [-h] [-p] [-t] [-b] [-o] [-u] [-m] [-n] [-d] [-e] [-v] [-r] [-q]\n                       [-V] [--sort-by-pid] [-w INTERVAL] [-W TIME] [-i ITERATIONS]\n                       [-g GPU [GPU ...]] [--json | --csv] [--file FILE] [--overwrite]\n                       [--append] [--loglevel LEVEL]\n\nAMD System Management Interface | Version: 26.5.0+2b22ab01 | ROCm version: 7.14.0 | Platform: Linux Baremetal\n\nMonitor a target device for the specified arguments.                                  \nIf no arguments are provided, all arguments will be enabled.                                  \nUse the watch arguments to run continuously.\n\nMonitor Arguments:\n  -h, --help                   show this help message and exit\n  -p, --power-usage            Monitor power usage and power cap in Watts\n  -t, --temperature            Monitor temperature in Celsius\n  -b, --base-board-temps       Monitor base board temperatures in Celsius\n  -o, --gpu-board-temps        Monitor GPU board temperatures in Celsius\n  -u, --gfx                    Monitor graphics utilization (%) and clock (MHz)\n  -m, --mem                    Monitor memory utilization (%) and clock (MHz)\n  -n, --encoder                Monitor encoder utilization (%) and clock (MHz)\n  -d, --decoder                Monitor decoder utilization (%) and clock (MHz)\n  -e, --ecc                    Monitor ECC single bit, ECC double bit, and PCIe replay error counts\n  -v, --vram-usage             Monitor memory usage in MB\n  -r, --pcie                   Monitor PCIe bandwidth in Mb/s\n  -q, --process                Enable Process information table below monitor output;\n                                   Process Name may require elevated permissions\n  -V, --violation              Monitor power and thermal violation status (%);\n                                   Only available for MI300 or newer ASICs\n  --sort-by-pid                Group process output by PID instead of GPU. Only applies when --process is used.\n\nWatch Arguments:\n  -w, --watch INTERVAL         Reprint the command in a loop of INTERVAL seconds\n  -W, --watch_time TIME        The total duration of TIME to watch the command\n  -i, --iterations ITERATIONS  The total number of ITERATIONS to repeat the command\n\nDevice Arguments:\n  -g, --gpu GPU [GPU ...]      Select a GPU ID, BDF, or UUID from the possible choices:\n                               ID: 0 | BDF: 0000:05:00.0 | UUID: b20075a3-0000-1000-80a4-01fa40d87949\n                               ID: 1 | BDF: 0000:15:00.0 | UUID: 7f0075a3-0000-1000-8020-85ab45a7ef16\n                               ID: 2 | BDF: 0000:65:00.0 | UUID: c70075a3-0000-1000-8083-19b2accbda03\n                               ID: 3 | BDF: 0000:75:00.0 | UUID: ab0075a3-0000-1000-8025-eff7c0dda9d8\n                               ID: 4 | BDF: 0000:85:00.0 | UUID: c30075a3-0000-1000-8044-0f2dcbfc979c\n                               ID: 5 | BDF: 0000:95:00.0 | UUID: 050075a3-0000-1000-801b-d5db60d72d62\n                               ID: 6 | BDF: 0000:e5:00.0 | UUID: ae0075a3-0000-1000-80e6-943a34abc4a7\n                               ID: 7 | BDF: 0000:f5:00.0 | UUID: 7e0075a3-0000-1000-80c1-80eaa50861a1\n                                 all | Selects all devices\n\nCommand Modifiers:\n  --json                       Displays output in JSON format\n  --csv                        Displays output in CSV format\n  --file FILE                  Saves output into a file on the provided path\n  --overwrite                  Overwrite the file\n  --append                     Append to the file\n  --loglevel LEVEL             Set the logging level from the possible choices:\n                                   DEBUG, INFO, WARNING, ERROR, CRITICAL\n",
+  "blocks": [
+   {
+    "polling": false,
+    "us": 221.8274424686623,
+    "p99": 222.2545424103737,
+    "max": 222.4254608154297,
+    "replays": 699
+   },
+   {
+    "polling": true,
+    "us": 221.8266346509194,
+    "p99": 222.25807160139084,
+    "max": 222.45046496391296,
+    "replays": 699
+   },
+   {
+    "polling": false,
+    "us": 222.1879936263691,
+    "p99": 223.10398533940315,
+    "max": 224.4042456150055,
+    "replays": 698
+   },
+   {
+    "polling": true,
+    "us": 222.09509079982354,
+    "p99": 222.52936780452728,
+    "max": 222.6267158985138,
+    "replays": 698
+   },
+   {
+    "polling": false,
+    "us": 221.8057968585788,
+    "p99": 223.86428833007812,
+    "max": 224.27675127983093,
+    "replays": 699
+   },
+   {
+    "polling": true,
+    "us": 221.68086801731536,
+    "p99": 222.10434645414352,
+    "max": 222.23171591758728,
+    "replays": 699
+   },
+   {
+    "polling": false,
+    "us": 221.76598142486102,
+    "p99": 222.72334188222885,
+    "max": 224.22300279140472,
+    "replays": 699
+   },
+   {
+    "polling": true,
+    "us": 221.68077762972814,
+    "p99": 222.06817120313644,
+    "max": 222.1454679965973,
+    "replays": 699
+   },
+   {
+    "polling": false,
+    "us": 221.7353415037259,
+    "p99": 222.5657969713211,
+    "max": 224.5592176914215,
+    "replays": 699
+   },
+   {
+    "polling": true,
+    "us": 221.6391755275972,
+    "p99": 222.0695686340332,
+    "max": 222.2442477941513,
+    "replays": 699
+   },
+   {
+    "polling": false,
+    "us": 221.64137237838335,
+    "p99": 222.4556216597557,
+    "max": 223.85424375534058,
+    "replays": 700
+   },
+   {
+    "polling": true,
+    "us": 221.5567455972944,
+    "p99": 221.97681233286858,
+    "max": 222.15671837329865,
+    "replays": 700
+   }
+  ],
+  "quiet_us": 221.8273213767634,
+  "polling_us": 221.74654870377967,
+  "quiet_max": 224.5592176914215,
+  "polling_max": 222.6267158985138,
+  "poll_calls": 30,
+  "poll_call_s_mean": 0.22594949719932628,
+  "polling_vs_quiet_pct": -0.03641240965378545,
+  "firmware_clk_mhz": 1445.4845198070318,
+  "firmware_socket_w": 1349.7559515265095
+ },
+ "monitor_broken_first_attempt": {
+  "trigger": "smi_monitor",
+  "runs": [
+   {
+    "start": 1796888187.2197917,
+    "end": 1796888261.5313766,
+    "lines": [
+     [
+      1796888261.51907,
+      "'CTRL' + 'C' to stop watching output:"
+     ]
+    ],
+    "slow_at_start": [],
+    "slow_during": [],
+    "slow_at_exit": [],
+    "samples": 0
+   },
+   {
+    "start": 1796888265.5314415,
+    "end": 1796888339.8567426,
+    "lines": [
+     [
+      1796888339.8436573,
+      "'CTRL' + 'C' to stop watching output:"
+     ]
+    ],
+    "slow_at_start": [],
+    "slow_during": [],
+    "slow_at_exit": [],
+    "samples": 0
+   },
+   {
+    "start": 1796888343.856802,
+    "end": 1796888418.2559674,
+    "lines": [
+     [
+      1796888418.2451458,
+      "'CTRL' + 'C' to stop watching output:"
+     ]
+    ],
+    "slow_at_start": [],
+    "slow_during": [],
+    "slow_at_exit": [],
+    "samples": 0
+   }
+  ],
+  "walks": 43411,
+  "median_walk_us": 852.2,
+  "kfd_events": [
+   [
+    1796888220.365305,
+    "exit",
+    "1397827"
+   ]
+  ]
+ },
+ "monitor": {
+  "trigger": "smi_monitor",
+  "runs": [
+   {
+    "start": 1796888799.9420667,
+    "end": 1796888805.953988,
+    "lines": [
+     [
+      null,
+      "'CTRL' + 'C' to stop watching output:"
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888800    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888801    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888802    2    0  284 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888803    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888804    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888805    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ]
+    ],
+    "slow_at_start": [],
+    "slow_during": [],
+    "slow_at_exit": [],
+    "samples": 6
+   },
+   {
+    "start": 1796888809.9540675,
+    "end": 1796888815.9629107,
+    "lines": [
+     [
+      null,
+      "'CTRL' + 'C' to stop watching output:"
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888810    2    0  284 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888811    2    0  283 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888812    2    0  283 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888813    2    0  283 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888814    2    0  284 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888815    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ]
+    ],
+    "slow_at_start": [],
+    "slow_during": [],
+    "slow_at_exit": [],
+    "samples": 6
+   },
+   {
+    "start": 1796888819.9629862,
+    "end": 1796888825.9725657,
+    "lines": [
+     [
+      null,
+      "'CTRL' + 'C' to stop watching output:"
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888820    2    0  283 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888821    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888822    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888823    2    0  283 W   1400 W  2397 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888824    2    0  283 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      " TIMESTAMP  GPU  XCP  POWER  PWR_CAP   GFX_CLK   GFX%"
+     ],
+     [
+      null,
+      "1796888825    2    0  283 W   1400 W  2398 MHz  100 %"
+     ],
+     [
+      null,
+      ""
+     ],
+     [
+      null,
+      ""
+     ]
+    ],
+    "slow_at_start": [],
+    "slow_during": [],
+    "slow_at_exit": [],
+    "samples": 6
+   }
+  ],
+  "walks": 42351,
+  "median_walk_us": 873.6,
+  "kfd_events": []
+ }
+}

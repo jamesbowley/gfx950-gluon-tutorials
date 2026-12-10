@@ -1,0 +1,318 @@
+{
+ "ours": 2,
+ "other": 7,
+ "bdf_ours": "0000:65:00.0",
+ "bdf_other": "0000:95:00.0",
+ "smi_other": 5,
+ "triggers": [
+  {
+   "name": "none",
+   "t0_s": 5.95086772,
+   "t1_s": 5.9508731,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 5.650168332998874,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "import",
+   "t0_s": 9.983232535,
+   "t1_s": 10.951509681,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0322138789997553,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "hip_init",
+   "t0_s": 14.984284404,
+   "t1_s": 16.316341124,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0326300790002279,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "rocr_init",
+   "t0_s": 22.333896775,
+   "t1_s": 23.685071314,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 3.017426328999136,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "load",
+   "t0_s": 29.684156397,
+   "t1_s": 35.357527917,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 2.998977586001274,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "smi_one",
+   "t0_s": 48.821719111,
+   "t1_s": 49.074018632,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 10.464053564002825,
+    "wakes": 1
+   }
+  },
+  {
+   "name": "smi_all",
+   "t0_s": 53.107418166,
+   "t1_s": 53.333368759,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0322452260006685,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "none",
+   "t0_s": 57.366307108,
+   "t1_s": 57.366310088,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.032802026002173,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "import",
+   "t0_s": 61.398323847,
+   "t1_s": 62.376870096,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0319160039980488,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "hip_init",
+   "t0_s": 66.409731271,
+   "t1_s": 67.795724639,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0327785600020434,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "rocr_init",
+   "t0_s": 73.791269865,
+   "t1_s": 75.111802317,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 2.9954234630022256,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "load",
+   "t0_s": 81.106312267,
+   "t1_s": 86.506122385,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 2.994395121000707,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "smi_one",
+   "t0_s": 90.540882499,
+   "t1_s": 90.815768202,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.034634556999663,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "smi_all",
+   "t0_s": 94.850079761,
+   "t1_s": 95.057458434,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0341986009989341,
+    "wakes": 0
+   }
+  },
+  {
+   "name": "exit",
+   "t0_s": 99.091161709,
+   "t1_s": 99.439240423,
+   "deep_before": {
+    "reached": true,
+    "waited_s": 1.0335610770016501,
+    "wakes": 0
+   }
+  }
+ ],
+ "kfd_events": [
+  {
+   "t_s": 0.000442154,
+   "pid": "1275713",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1276033",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1276301",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1276302",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1276303",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1276304",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1282573",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1282575",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1282577",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1282579",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1286147",
+   "what": "appear"
+  },
+  {
+   "t_s": 0.000442154,
+   "pid": "1286341",
+   "what": "appear"
+  },
+  {
+   "t_s": 15.919077006,
+   "pid": "1289200",
+   "what": "appear"
+  },
+  {
+   "t_s": 16.362077797,
+   "pid": "1289200",
+   "what": "disappear"
+  },
+  {
+   "t_s": 23.282722578,
+   "pid": "1289549",
+   "what": "appear"
+  },
+  {
+   "t_s": 23.736053365,
+   "pid": "1289549",
+   "what": "disappear"
+  },
+  {
+   "t_s": 36.692039432,
+   "pid": "1282575",
+   "what": "disappear"
+  },
+  {
+   "t_s": 36.692039432,
+   "pid": "1282577",
+   "what": "disappear"
+  },
+  {
+   "t_s": 36.692039432,
+   "pid": "1282579",
+   "what": "disappear"
+  },
+  {
+   "t_s": 36.702117424,
+   "pid": "1282573",
+   "what": "disappear"
+  },
+  {
+   "t_s": 43.008533965,
+   "pid": "1276033",
+   "what": "disappear"
+  },
+  {
+   "t_s": 43.119332123,
+   "pid": "1275713",
+   "what": "disappear"
+  },
+  {
+   "t_s": 44.388654668,
+   "pid": "1276301",
+   "what": "disappear"
+  },
+  {
+   "t_s": 44.741250261,
+   "pid": "1276302",
+   "what": "disappear"
+  },
+  {
+   "t_s": 44.741250261,
+   "pid": "1276304",
+   "what": "disappear"
+  },
+  {
+   "t_s": 44.751332022,
+   "pid": "1276303",
+   "what": "disappear"
+  },
+  {
+   "t_s": 67.364028559,
+   "pid": "1294419",
+   "what": "appear"
+  },
+  {
+   "t_s": 67.837856389,
+   "pid": "1294419",
+   "what": "disappear"
+  },
+  {
+   "t_s": 74.727189252,
+   "pid": "1294616",
+   "what": "appear"
+  },
+  {
+   "t_s": 75.160633025,
+   "pid": "1294616",
+   "what": "disappear"
+  },
+  {
+   "t_s": 99.484162233,
+   "pid": "1286341",
+   "what": "disappear"
+  }
+ ],
+ "holder_pid": 25031,
+ "loader_pid": 25215
+}

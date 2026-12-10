@@ -19,6 +19,11 @@ Variants:
                     tiles, so the loop's MFMAs read real data (MI450's "no loop loads")
   loop_mfma_only    the main loop's async copies and LDS reads deleted (the loop's operand registers are
                     then not refilled: they hold whatever they held)
+  no_global_rand    no_global, plus a fill of the workgroup's LDS with pseudo-random finite FP16 values at
+                    kernel entry (lds_fill): the same loads deleted as no_global, but the MFMAs read
+                    random operands instead of stale ones.
+  full_fill         the full kernel with the same LDS fill added (its loads then overwrite it): the control
+                    that measures what the fill costs. These two are the only variants with instructions added.
 
     launch = ablate.launcher(kern, args, kw, grid, "mfma_only")   # kern: the JIT function
     ablate.report()     # {variant: deleted lines, opcode counts, ISA check} of everything built
@@ -43,9 +48,13 @@ import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.path.join(HERE, "_gen", "ablate")
-VARIANTS = ("full", "reassembled", "no_global", "no_lds", "mfma_only", "loop_no_global", "loop_mfma_only")
+VARIANTS = ("full", "reassembled", "no_global", "no_lds", "mfma_only", "loop_no_global", "loop_mfma_only",
+            "no_global_rand", "full_fill")
 DELETES = dict(full=(), reassembled=(), no_global=("global",), no_lds=("lds",), mfma_only=("global", "lds"),
-               loop_no_global=("loop_global",), loop_mfma_only=("loop_global", "loop_lds"))
+               loop_no_global=("loop_global",), loop_mfma_only=("loop_global", "loop_lds"),
+               no_global_rand=("global",), full_fill=())
+FILLS_LDS = ("no_global_rand", "full_fill")
+_ENTRY = re.compile(r"^\.LBB0_0:")
 _LOOP = re.compile(r"^(\.LBB\d+_\d+):.*Loop Header")
 COUNTED = ("v_mfma", "ds_read", "ds_write", "buffer_load", "buffer_store", "s_waitcnt", "s_barrier", "s_nop")
 _GLOBAL = re.compile(r"^\s*buffer_load_\w+\s.*\blds\b")
@@ -83,6 +92,36 @@ def strip(asm, variant):
         else:
             keep.append(ln)
     return "\n".join(keep), gone
+
+
+def lds_fill(shared_bytes):
+    """AMDGCN lines that fill the workgroup's LDS with pseudo-random FP16 values. Each of the workgroup's 256
+    threads (v0: its local id) hashes four words once, forces every half to a finite FP16 of magnitude 0.5 to 2,
+    then writes 16 bytes per pass, changing sign and mantissa bits between passes: 4 KiB per pass and no wait
+    for each write, so the fill costs little (the full_fill variant measures it). Uses s20 to s24 and v1 to
+    v6, dead at entry."""
+    passes = -(-shared_bytes // 4096)   # writes past the allocation are dropped
+    L = ["\ts_mov_b32 s20, 0", "\ts_mov_b32 s21, 0x87ff87ff", "\ts_mov_b32 s22, 0x38003800",
+         "\ts_mov_b32 s23, 0x9e3779b1", "\tv_mov_b32 v6, 0x85ebca6b"]
+    for k in range(4):
+        d = f"v{2 + k}"
+        L += [f"\tv_add_u32 v1, {0x1001 * (k + 1):#x}, v0", f"\tv_mul_lo_u32 {d}, v1, v6", f"\tv_lshrrev_b32 v1, 15, {d}",
+              f"\tv_xor_b32 {d}, {d}, v1", f"\tv_mul_lo_u32 {d}, {d}, v6", f"\tv_lshrrev_b32 v1, 13, {d}",
+              f"\tv_xor_b32 {d}, {d}, v1", f"\tv_and_b32 {d}, s21, {d}", f"\tv_or_b32 {d}, s22, {d}"]
+    L += [".Llds_fill:", "\ts_mul_i32 s23, s23, 0x19660d", "\ts_add_u32 s23, s23, 0x3c6ef35f",
+          "\ts_and_b32 s24, s23, s21"]
+    L += [f"\tv_xor_b32 v{2 + k}, s24, v{2 + k}" for k in range(4)]
+    L += ["\tv_add_u32 v1, s20, v0", "\tv_lshlrev_b32 v1, 4, v1", "\ts_waitcnt lgkmcnt(7)",
+          "\tds_write_b128 v1, v[2:5]", "\ts_add_u32 s20, s20, 0x100", f"\ts_cmp_lt_u32 s20, {passes * 256:#x}",
+          "\ts_cbranch_scc1 .Llds_fill", "\ts_waitcnt lgkmcnt(0)", "\ts_barrier"]
+    return L
+
+
+def insert_fill(asm, shared_bytes):
+    lines = asm.split("\n")
+    i = next(i for i, ln in enumerate(lines) if _ENTRY.match(ln))
+    fill = lds_fill(shared_bytes)
+    return "\n".join(lines[:i + 1] + fill + lines[i + 1:]), [ln.strip() for ln in fill if _is_inst(ln.strip())]
 
 
 def _is_inst(s):
@@ -142,10 +181,14 @@ def variant_kernel(ck, variant):
     os.makedirs(GEN, exist_ok=True)
     base = os.path.join(GEN, f"{ck.name}_{ck.hash[:12]}_{variant}")
     asm0 = ck.asm["amdgcn"]
+    added = []
     if variant == "full":
         v, asm, gone, hsaco = ck, asm0, [], ck.kernel
     else:
         asm, gone = strip(asm0, variant)
+        added = []
+        if variant in FILLS_LDS:
+            asm, added = insert_fill(asm, ck.metadata.shared)
         hsaco = HIPBackend.make_hsaco(asm, {}, types.SimpleNamespace(arch=arch))
         v = copy.copy(ck)
         v.asm = copy.copy(ck.asm)
@@ -164,14 +207,21 @@ def variant_kernel(ck, variant):
     # align the two code objects: every difference must be a deletion, and the deleted instructions must be
     # exactly the deleted lines (identical lines elsewhere, e.g. the prologue's copies of the loop's loads,
     # make a first-occurrence match ambiguous)
+    if added:  # added code moves the alignment padding (s_nop) after it: compare without the padding
+        d0 = [x for x in d0 if x[0] != "s_nop"]
+        d1 = [x for x in d1 if x[0] != "s_nop"]
     sm = difflib.SequenceMatcher(None, d0, d1, autojunk=False)
     ops = sm.get_opcodes()
     removed = [d0[i] for tag, i1, i2, _, _ in ops if tag == "delete" for i in range(i1, i2)]
-    only_deletions = all(tag in ("equal", "delete") for tag, *_ in ops)
-    same = only_deletions and collections.Counter(removed) == collections.Counter(deleted)
+    inserted = [d1[j] for tag, _, _, j1, j2 in ops if tag == "insert" for j in range(j1, j2)]
+    only_deletions = all(tag in ("equal", "delete") or (added and tag == "insert") for tag, *_ in ops)
+    # an added LDS fill must appear as one run of exactly its instructions (opcodes compared)
+    fill_ok = [re.sub(r"_e(32|64)$", "", o) for o, _ in inserted] == [a.split()[0] for a in added]
+    same = only_deletions and fill_ok and collections.Counter(removed) == collections.Counter(deleted)
     expect = d1 if same else None
     unmatched = sum((collections.Counter(deleted) - collections.Counter(removed)).values())
     rep = dict(variant=variant, kernel=ck.name, hash=ck.hash, arch=arch, deleted_lines=len(gone),
+               added_lines=len(added), added=added, lds_bytes=int(ck.metadata.shared),
                deleted=[f"{n}: {t}" for n, t in gone], source_counts=counts(source_insts(asm)),
                source_counts_full=counts(source_insts(asm0)),
                code_object_counts=counts([f"{o} {r}" for o, r in d1]),

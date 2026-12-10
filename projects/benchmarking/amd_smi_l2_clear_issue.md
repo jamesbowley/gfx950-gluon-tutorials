@@ -82,3 +82,18 @@ Walks more than 2x slower than typical:
 
 - Don't poll `amd-smi list`. Cache its output: it only changes when GPUs are repartitioned.
 - For occupancy, use `amd-smi process --json`, or read `/sys/class/kfd/kfd/proc` directly. Neither opens `/dev/kfd`.
+
+## Update, 2026-12-10: AMD SMI 26.5.0, amdgpu 6.19.14
+
+Retested on the same MI355X node with ROCm 7.14, AMD SMI 26.5.0 and amdgpu 6.19.14
+(`mre/blog_disrupt.py`, results in `mre/results/blog/checks/clock/disruption.md`). The probe now reports
+every walk over 1.3 times the median, so a suspension without an L2 clear also shows.
+
+- `amd-smi list`, `metric`, `version` and `process` disturbed 0 of 10 trials each, and none of them
+  appeared in `/sys/class/kfd/kfd/proc`. `amd-smi monitor -w 1` disturbed nothing at its start, while
+  running or at its exit. Polling `amd-smi metric` once a second during a GEMM no longer stretches
+  any replay (longest 222.6 us per dispatch polling, 224.6 us quiet).
+- A torch process that opens another GPU and exits still disturbs every trial (10 of 10, walks up to
+  3.6 times the median). The driver behaviour is unchanged; AMD SMI no longer triggers it.
+
+So on AMD SMI 26.5.0 the `amd-smi` part of this issue is fixed. The "other GPU jobs ending" part remains.
