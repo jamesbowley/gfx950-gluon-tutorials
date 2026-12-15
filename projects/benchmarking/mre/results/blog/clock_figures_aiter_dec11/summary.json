@@ -1,0 +1,356 @@
+{
+ "runs": {
+  "strip_free": {
+   "label": "free",
+   "gpu": "0000:65:00.0",
+   "clock_state": {
+    "perf_level": "auto",
+    "od_sclk_min_mhz": 500,
+    "od_sclk_max_mhz": 2400,
+    "pp_dpm_sclk": "0: 500Mhz \n1: 1665Mhz *\n2: 2400Mhz",
+    "pp_dpm_fclk": "0: 1250Mhz",
+    "pp_dpm_mclk": "0: 2000Mhz *",
+    "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+   },
+   "clock_state_end": {
+    "perf_level": "auto",
+    "od_sclk_min_mhz": 500,
+    "od_sclk_max_mhz": 2400,
+    "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+    "pp_dpm_fclk": "0: 1250Mhz",
+    "pp_dpm_mclk": "0: 2000Mhz *",
+    "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+   },
+   "res": {
+    "gemm_pb": {
+     "cond": "gemm_pb",
+     "rounds": 4,
+     "us": 188.46026899017528,
+     "clk_mhz": 1662.1929746053627,
+     "clk_slowest_mhz": 1603.3169536576775,
+     "fclk_mhz": 1499.9951171875,
+     "uclk_mhz": 1999.99609375,
+     "socket_w": 1400.9717836805153,
+     "xcd_w": 817.9801906594979,
+     "hbm_w": 112.58634494261983,
+     "ppt": 1.0,
+     "socket_c": 66.00655002032678,
+     "dram_gbps": 890.2734235870337,
+     "cycles": 313257.33510770625,
+     "cycles_slowest": 302161.5443628343,
+     "us_vs_base_pct": 0.0,
+     "us_vs_base_ci": 0.0,
+     "cycles_vs_base_pct": 0.0,
+     "cycles_vs_base_ci": 0.0,
+     "cycles_slowest_vs_base_pct": 0.0,
+     "cycles_slowest_vs_base_ci": 0.0,
+     "ref": "gemm_pb"
+    },
+    "gemm_pb_relu": {
+     "cond": "gemm_pb_relu",
+     "rounds": 4,
+     "us": 166.61764085568242,
+     "clk_mhz": 1881.4564232962343,
+     "clk_slowest_mhz": 1837.9558763466255,
+     "fclk_mhz": 1499.9951171875,
+     "uclk_mhz": 1999.99609375,
+     "socket_w": 1397.5737172545328,
+     "xcd_w": 836.276779538117,
+     "hbm_w": 117.35793262349281,
+     "ppt": 0.9198234420740443,
+     "socket_c": 66.24762413540107,
+     "dram_gbps": 1006.9396920612377,
+     "cycles": 313483.8306223888,
+     "cycles_slowest": 306235.8721137131,
+     "us_vs_base_pct": -11.589878875432145,
+     "us_vs_base_ci": 0.22701921491996382,
+     "cycles_vs_base_pct": 0.07253391266419662,
+     "cycles_vs_base_ci": 0.10612779843486478,
+     "cycles_slowest_vs_base_pct": 1.348938569421415,
+     "cycles_slowest_vs_base_ci": 0.39793163321858455,
+     "ref": "gemm_pb"
+    },
+    "gemm_pb_loop_no_global": {
+     "cond": "gemm_pb_loop_no_global",
+     "rounds": 4,
+     "us": 164.86902349034534,
+     "clk_mhz": 1855.5760468730246,
+     "clk_slowest_mhz": 1793.995808082604,
+     "fclk_mhz": 1499.9951171875,
+     "uclk_mhz": 1999.99609375,
+     "socket_w": 1358.6919588175438,
+     "xcd_w": 927.5026774246196,
+     "hbm_w": 59.14746712586793,
+     "ppt": 0.435612294564506,
+     "socket_c": 70.94945756011784,
+     "dram_gbps": 216.25021289830676,
+     "cycles": 305927.01086003083,
+     "cycles_slowest": 295774.33702435193,
+     "us_vs_base_pct": -12.51764491239873,
+     "us_vs_base_ci": 0.33184891098021685,
+     "cycles_vs_base_pct": -2.3399923592052145,
+     "cycles_vs_base_ci": 0.4244926451216355,
+     "cycles_slowest_vs_base_pct": -2.1133949125708344,
+     "cycles_slowest_vs_base_ci": 0.4767434356274039,
+     "ref": "gemm_pb"
+    }
+   },
+   "ablate": {
+    "loop_no_global": {
+     "variant": "loop_no_global",
+     "kernel": "_gemm_a16w16_compute_bound_kernel",
+     "hash": "76e62e1dbded8bf9d0c5fc9075545a51c19c2aa09e1e8fc9dd5f68d1da209604",
+     "arch": "gfx950",
+     "deleted_lines": 32,
+     "added_lines": 0,
+     "added": [],
+     "lds_bytes": 135040,
+     "source_counts": {
+      "total": 2315,
+      "s_waitcnt": 67,
+      "buffer_load": 32,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "s_nop": 123,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "source_counts_full": {
+      "total": 2347,
+      "s_waitcnt": 67,
+      "buffer_load": 64,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "s_nop": 123,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "code_object_counts": {
+      "total": 2638,
+      "s_waitcnt": 67,
+      "s_nop": 447,
+      "buffer_load": 32,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "code_object_counts_full": {
+      "total": 2670,
+      "s_waitcnt": 67,
+      "s_nop": 447,
+      "buffer_load": 64,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "isa_check": {
+      "identical_apart_from_deleted": true,
+      "unmatched_deletions": 0,
+      "code_object_instructions": 2638,
+      "full_instructions": 2670
+     },
+     "files": {
+      "amdgcn": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/timing_common/_gen/ablate/_gemm_a16w16_compute_bound_kernel_76e62e1dbded_loop_no_global.amdgcn",
+      "hsaco": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/timing_common/_gen/ablate/_gemm_a16w16_compute_bound_kernel_76e62e1dbded_loop_no_global.hsaco"
+     }
+    }
+   }
+  },
+  "strip_sclk2080": {
+   "label": "sclk2080",
+   "gpu": "0000:65:00.0",
+   "clock_state": {
+    "perf_level": "manual",
+    "od_sclk_min_mhz": 500,
+    "od_sclk_max_mhz": 2080,
+    "pp_dpm_sclk": "0: 500Mhz \n1: 1511Mhz *\n2: 2400Mhz",
+    "pp_dpm_fclk": "0: 1250Mhz",
+    "pp_dpm_mclk": "0: 2000Mhz *",
+    "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2080Mhz"
+   },
+   "clock_state_end": {
+    "perf_level": "manual",
+    "od_sclk_min_mhz": 500,
+    "od_sclk_max_mhz": 2080,
+    "pp_dpm_sclk": "0: 500Mhz \n1: 2081Mhz *\n2: 2400Mhz",
+    "pp_dpm_fclk": "0: 1250Mhz",
+    "pp_dpm_mclk": "0: 2000Mhz *",
+    "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2080Mhz"
+   },
+   "res": {
+    "gemm_pb": {
+     "cond": "gemm_pb",
+     "rounds": 4,
+     "us": 189.05998092978467,
+     "clk_mhz": 1649.1943410423933,
+     "clk_slowest_mhz": 1580.8660829794312,
+     "fclk_mhz": 1499.9951171875,
+     "uclk_mhz": 1999.99609375,
+     "socket_w": 1399.989345625974,
+     "xcd_w": 825.766976010664,
+     "hbm_w": 112.05656850467851,
+     "ppt": 0.9900074943792156,
+     "socket_c": 63.77088228254867,
+     "dram_gbps": 887.4152581270528,
+     "cycles": 311796.6506669837,
+     "cycles_slowest": 298878.51150063466,
+     "us_vs_base_pct": 0.0,
+     "us_vs_base_ci": 0.0,
+     "cycles_vs_base_pct": 0.0,
+     "cycles_vs_base_ci": 0.0,
+     "cycles_slowest_vs_base_pct": 0.0,
+     "cycles_slowest_vs_base_ci": 0.0,
+     "ref": "gemm_pb"
+    },
+    "gemm_pb_relu": {
+     "cond": "gemm_pb_relu",
+     "rounds": 4,
+     "us": 181.11634305339456,
+     "clk_mhz": 1707.5303394387881,
+     "clk_slowest_mhz": 1665.4978457147595,
+     "fclk_mhz": 1499.9951171875,
+     "uclk_mhz": 1999.99609375,
+     "socket_w": 1176.8343762330453,
+     "xcd_w": 674.1968904799905,
+     "hbm_w": 113.7439159169601,
+     "ppt": 0.00037476580063781754,
+     "socket_c": 57.55316698503666,
+     "dram_gbps": 926.3665347303019,
+     "cycles": 309261.6507318748,
+     "cycles_slowest": 301648.87917916395,
+     "us_vs_base_pct": -4.2016744193878575,
+     "us_vs_base_ci": 0.507343172376671,
+     "cycles_vs_base_pct": -0.8129330276692381,
+     "cycles_vs_base_ci": 0.5113332784237035,
+     "cycles_slowest_vs_base_pct": 0.9290094367347512,
+     "cycles_slowest_vs_base_ci": 0.9258205031203744,
+     "ref": "gemm_pb"
+    },
+    "gemm_pb_loop_no_global": {
+     "cond": "gemm_pb_loop_no_global",
+     "rounds": 4,
+     "us": 185.28262749069387,
+     "clk_mhz": 1649.9645020700025,
+     "clk_slowest_mhz": 1597.8446582849554,
+     "fclk_mhz": 1499.9951171875,
+     "uclk_mhz": 1999.99609375,
+     "socket_w": 1057.8763031367164,
+     "xcd_w": 704.9923068336639,
+     "hbm_w": 57.87688703742364,
+     "ppt": 0.0,
+     "socket_c": 60.318528751724166,
+     "dram_gbps": 192.4366944165855,
+     "cycles": 305709.7582099045,
+     "cycles_slowest": 296052.8566090064,
+     "us_vs_base_pct": -1.9975270516716659,
+     "us_vs_base_ci": 0.8177501968081506,
+     "cycles_vs_base_pct": -1.9516330015292238,
+     "cycles_vs_base_ci": 0.8356587064430709,
+     "cycles_slowest_vs_base_pct": -0.9438627535878208,
+     "cycles_slowest_vs_base_ci": 1.3003043063611122,
+     "ref": "gemm_pb"
+    }
+   },
+   "ablate": {
+    "loop_no_global": {
+     "variant": "loop_no_global",
+     "kernel": "_gemm_a16w16_compute_bound_kernel",
+     "hash": "76e62e1dbded8bf9d0c5fc9075545a51c19c2aa09e1e8fc9dd5f68d1da209604",
+     "arch": "gfx950",
+     "deleted_lines": 32,
+     "added_lines": 0,
+     "added": [],
+     "lds_bytes": 135040,
+     "source_counts": {
+      "total": 2315,
+      "s_waitcnt": 67,
+      "buffer_load": 32,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "s_nop": 123,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "source_counts_full": {
+      "total": 2347,
+      "s_waitcnt": 67,
+      "buffer_load": 64,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "s_nop": 123,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "code_object_counts": {
+      "total": 2638,
+      "s_waitcnt": 67,
+      "s_nop": 447,
+      "buffer_load": 32,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "code_object_counts_full": {
+      "total": 2670,
+      "s_waitcnt": 67,
+      "s_nop": 447,
+      "buffer_load": 64,
+      "s_barrier": 30,
+      "ds_read": 160,
+      "v_mfma": 512,
+      "ds_write": 32,
+      "buffer_store": 32
+     },
+     "isa_check": {
+      "identical_apart_from_deleted": true,
+      "unmatched_deletions": 0,
+      "code_object_instructions": 2638,
+      "full_instructions": 2670
+     },
+     "files": {
+      "amdgcn": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/timing_common/_gen/ablate/_gemm_a16w16_compute_bound_kernel_76e62e1dbded_loop_no_global.amdgcn",
+      "hsaco": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/timing_common/_gen/ablate/_gemm_a16w16_compute_bound_kernel_76e62e1dbded_loop_no_global.hsaco"
+     }
+    }
+   }
+  }
+ },
+ "matched": [
+  {
+   "cond": "gemm_pb_relu",
+   "ref": "gemm_pb",
+   "label": "sclk2080",
+   "us": 181.11634305339456,
+   "clk": 1665.4978457147595,
+   "ref_us": 188.46026899017528,
+   "ref_clk": 1603.3169536576775,
+   "at_ref_clock_us": 188.14051612877083,
+   "pct": -0.16966592646703305,
+   "fclk": 1499.9951171875,
+   "ref_fclk": 1499.9951171875
+  },
+  {
+   "cond": "gemm_pb_loop_no_global",
+   "ref": "gemm_pb",
+   "label": "sclk2080",
+   "us": 185.28262749069387,
+   "clk": 1597.8446582849554,
+   "ref_us": 188.46026899017528,
+   "ref_clk": 1603.3169536576775,
+   "at_ref_clock_us": 184.65023770478783,
+   "pct": -2.0216628713323526,
+   "fclk": 1499.9951171875,
+   "ref_fclk": 1499.9951171875
+  }
+ ]
+}

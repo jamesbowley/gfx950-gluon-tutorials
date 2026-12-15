@@ -1,0 +1,488 @@
+{
+ "exp": "interleave",
+ "group": "both",
+ "tag": "ratios",
+ "mode": "quick",
+ "seed": 0,
+ "block_s": 3.0,
+ "rounds": 5,
+ "rocprof": [
+  "--kernel-trace",
+  "--selected-regions",
+  "--output-format",
+  "csv"
+ ],
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_dec12",
+ "bdf": "0000:65:00.0",
+ "_wall_proc": 1797056460.3322923,
+ "gpu": {
+  "bdf": "0000:65:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 2,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519010993",
+  "unique_id": "c78319b2accbda03",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "0",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 1715Mhz *\n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 54.7392578125
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "423439c7fdc0bde39c5cebb150d5f305cae7fec7bc6a55ed348115dc22bd4f3e",
+  "diff_bytes": 48924,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "pid": 120811,
+ "wall_proc": 1797056460.3322923,
+ "conds": [
+  {
+   "name": "power",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 189.3986314535141
+  },
+  {
+   "name": "glm",
+   "kind": "graph",
+   "n": 576,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "glm": 1
+   },
+   "dispatches_per_replay": 576,
+   "us_estimate": 7.46525161796146
+  },
+  {
+   "name": "read",
+   "kind": "graph",
+   "n": 352,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "read": 1
+   },
+   "dispatches_per_replay": 352,
+   "us_estimate": 11.706888675689697
+  },
+  {
+   "name": "v9",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "v9": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 191.35862588882446
+  },
+  {
+   "name": "power_repeat",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 189.3986314535141
+  },
+  {
+   "name": "glm_3_1",
+   "kind": "graph",
+   "n": 256,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "glm": 1
+   },
+   "dispatches_per_replay": 256,
+   "us_estimate": 141.91113412380219
+  },
+  {
+   "name": "glm_2_1",
+   "kind": "graph",
+   "n": 192,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "glm": 1
+   },
+   "dispatches_per_replay": 192,
+   "us_estimate": 126.30595763524373
+  },
+  {
+   "name": "glm_1_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 99.1777703166008
+  },
+  {
+   "name": "glm_1_2",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 2
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 71.10000153382619
+  },
+  {
+   "name": "glm_1_3",
+   "kind": "graph",
+   "n": 256,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 3
+   },
+   "dispatches_per_replay": 256,
+   "us_estimate": 53.085941821336746
+  },
+  {
+   "name": "glm_1_4",
+   "kind": "graph",
+   "n": 160,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 4
+   },
+   "dispatches_per_replay": 160,
+   "us_estimate": 45.57726979255676
+  },
+  {
+   "name": "glm_1_8",
+   "kind": "graph",
+   "n": 288,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 8
+   },
+   "dispatches_per_replay": 288,
+   "us_estimate": 28.510583771599663
+  },
+  {
+   "name": "glm_1_16",
+   "kind": "graph",
+   "n": 544,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 16
+   },
+   "dispatches_per_replay": 544,
+   "us_estimate": 18.384079722797168
+  },
+  {
+   "name": "glm_1_26",
+   "kind": "graph",
+   "n": 864,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 26
+   },
+   "dispatches_per_replay": 864,
+   "us_estimate": 14.274667810510707
+  },
+  {
+   "name": "read_3_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "read": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 142.88833737373352
+  },
+  {
+   "name": "read_2_1",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "read": 1
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 128.97618611653647
+  },
+  {
+   "name": "read_1_1",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 1
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 99.79245066642761
+  },
+  {
+   "name": "read_1_2",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 2
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 71.28125925858815
+  },
+  {
+   "name": "read_1_3",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 3
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 55.72846159338951
+  },
+  {
+   "name": "read_1_4",
+   "kind": "graph",
+   "n": 160,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 4
+   },
+   "dispatches_per_replay": 160,
+   "us_estimate": 47.679781913757324
+  },
+  {
+   "name": "read_1_8",
+   "kind": "graph",
+   "n": 288,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 8
+   },
+   "dispatches_per_replay": 288,
+   "us_estimate": 31.627966297997368
+  },
+  {
+   "name": "read_1_16",
+   "kind": "graph",
+   "n": 544,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 16
+   },
+   "dispatches_per_replay": 544,
+   "us_estimate": 22.30446829515345
+  },
+  {
+   "name": "v9_3_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "v9": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 186.93391978740692
+  },
+  {
+   "name": "v9_2_1",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "v9": 1
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 186.53359015782675
+  },
+  {
+   "name": "v9_1_1",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 1
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 188.33298981189728
+  },
+  {
+   "name": "v9_1_2",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 2
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 187.4348521232605
+  },
+  {
+   "name": "v9_1_3",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 3
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 187.74861097335815
+  }
+ ],
+ "warm": {
+  "settled": true,
+  "rounds": 2,
+  "seconds": 162.35736677,
+  "checks": [
+   {
+    "t_s": 81.17139072999998,
+    "W_s": 10.0,
+    "k": 1,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 162.35671434999676,
+    "W_s": 33.0,
+    "k": 1,
+    "diff_pct": 0.121089516677797,
+    "ppt": 0.8519992116479023
+   }
+  ],
+  "ppt": 0.8519992116479023
+ },
+ "t_ref_ns": 129518161384834,
+ "wall_start": 1797056470.101473,
+ "wall_end": 1797057038.4673722,
+ "entries": 62902,
+ "blocks": 189,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:65:00.0"
+ },
+ "clock_state_end": {
+  "perf_level": "auto",
+  "od_sclk_min_mhz": 500,
+  "od_sclk_max_mhz": 2400,
+  "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+  "pp_dpm_fclk": "0: 1250Mhz",
+  "pp_dpm_mclk": "0: 2000Mhz *",
+  "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+ },
+ "socket_c_end": 42.9443359375,
+ "skip_s": 1.0,
+ "prefixes": {
+  "power": "_gemm_a16w16_compute_bound_kernel",
+  "glm": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+  "read": "read_nb_kernel",
+  "v9": "v9_beyond_hotloop"
+ },
+ "quick": {
+  "power": 189.23311720088728,
+  "glm": 7.373510388585157,
+  "read": 11.740038407288937,
+  "v9": 189.2783298983781,
+  "power_repeat": 188.97476447083997,
+  "glm_3_1": 142.9378009835879,
+  "glm_2_1": 127.71002780724089,
+  "glm_1_1": 97.33981914826447,
+  "glm_1_2": 67.11291589733585,
+  "glm_1_3": 51.63336704191105,
+  "glm_1_4": 42.581592992074405,
+  "glm_1_8": 26.965800350064114,
+  "glm_1_16": 17.760318737582004,
+  "glm_1_26": 13.903559614231568,
+  "read_3_1": 144.02336158440215,
+  "read_2_1": 129.0766805661945,
+  "read_1_1": 98.8324391821071,
+  "read_1_2": 70.03459088272372,
+  "read_1_3": 55.346311576898096,
+  "read_1_4": 46.54631816884425,
+  "read_1_8": 31.051543300394776,
+  "read_1_16": 22.0061109835733,
+  "v9_3_1": 189.12962730448447,
+  "v9_2_1": 188.96577627196544,
+  "v9_1_1": 188.90690360275954,
+  "v9_1_2": 189.17842118249186,
+  "v9_1_3": 189.11048592989846
+ }
+}

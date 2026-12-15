@@ -206,6 +206,7 @@ def compact_pm(raw_path, out_path, t_ref_ns):
         socket_w=e("SocketEnergyAcc"), xcd_w=e("XcdEnergyAcc"), aid_w=e("AidEnergyAcc"), hbm_w=e("HbmEnergyAcc"),
         clk_mhz=(np.diff(f("GfxclkFrequencyAcc"), axis=0) / pm.FIX / dcnt[:, None]).astype(np.float32),
         busy_min=(np.diff(f("GfxBusyAcc"), axis=0) / pm.FIX / dcnt[:, None]).min(axis=1).astype(np.float32),
+        busy_xcd=(np.diff(f("GfxBusyAcc"), axis=0) / pm.FIX / dcnt[:, None]).astype(np.float16),
         ppt_frac=(np.diff(f("PptResidencyAcc")) / dcnt).astype(np.float32),
         dram_gbps=(np.diff(f("DramBandwidthAcc")) / pm.FIX / dcnt).astype(np.float32),
         ppt0_limit_mhz=lim_tick.astype(np.float32),
@@ -225,7 +226,8 @@ def compact_pm(raw_path, out_path, t_ref_ns):
 
 def load_pm(path):
     """Per-window arrays of a compacted sampler file. t_s: window end, s since the run's t_ref;
-    socket/xcd/aid/hbm W; clk_mhz [n, 8]; busy_min (least busy XCD, %); ppt_frac (fraction of ticks
+    socket/xcd/aid/hbm W; clk_mhz [n, 8]; busy_min (least busy XCD, %); busy_xcd [n, 8] (%, files
+    written since 2026-12-12); ppt_frac (fraction of ticks
     at the PPT limit); socket_c, hbm_max_c, xcd_c [n, 8], aid_c [n, 4], hbm_c [n, 8] (degC, NaN where
     not valid); limit_w (socket power limit). Files written since 2026-11-29 also hold every other
     table field: raw_<name> (int64, the table's units, one row per window) where it varied, and

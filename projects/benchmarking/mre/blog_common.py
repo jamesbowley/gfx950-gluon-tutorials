@@ -170,13 +170,35 @@ def graph_cond(name, launchers, n=None, meta=None):
                 meta=dict(meta or {}, dispatches_per_replay=d, us_estimate=t), keep=launchers)
 
 
-def kernel_cond(name, kernel, seed=0, min_copies=None, **overrides):
+# AITER model tuning CSVs for gfx950: 256 output tiles, one K partition.
+MODEL_KERNELS = {
+    "llama405b_m64": dict(kind="flydsl_gemm", M=64, N=16384, K=2048, dtype="bfloat16",
+                          config=dict(block_m=64, block_n=64, block_k=64, stages=7, split_k=1,
+                                      m_waves=2, n_waves=2, k_waves=2, group_m=0),
+                          label="Llama 405B GEMM 64x16384x2048, BF16, AITER FlyDSL"),
+    "glm5_m64": dict(kind="flydsl_gemm", M=64, N=4096, K=2048, dtype="bfloat16",
+                     config=dict(block_m=32, block_n=32, block_k=64, stages=8, split_k=1,
+                                 m_waves=2, n_waves=2, k_waves=1, group_m=0),
+                     label="GLM-5 GEMM 64x4096x2048, BF16, AITER FlyDSL"),
+    "qwen35_m64": dict(kind="flydsl_gemm", M=64, N=4096, K=512, dtype="bfloat16",
+                       config=dict(block_m=32, block_n=32, block_k=64, stages=9, split_k=1,
+                                   m_waves=1, n_waves=2, k_waves=1, group_m=0),
+                       label="Qwen3.5-397B GEMM 64x4096x512, BF16, AITER FlyDSL"),
+}
+def kernel_spec(name):
+    return MODEL_KERNELS[name] if name in MODEL_KERNELS else sc.KERNELS[name]
+
+
+def kernel_cond(name, kernel, seed=0, min_copies=None, post_init=None, **overrides):
     """(graph condition, ring info) of one stop_common kernel; overrides: spec keys such as fill, dtype,
-    kind, variants. min_copies: the ring's floor instead of rotation.MIN_COPIES."""
+    kind, variants. min_copies: the ring's floor instead of rotation.MIN_COPIES. post_init runs once after
+    ring initialization and before any graph-sizing launches."""
     from timing_common import rotation
-    spec = dict(sc.KERNELS[kernel], **overrides)
+    spec = dict(kernel_spec(kernel), **overrides)
     kw = {} if min_copies is None else dict(min_copies=min_copies)
     launchers, info = rotation.build(spec, seed=seed, **kw)
+    if post_init is not None:
+        post_init()
     meta = dict(kernel=kernel, ring=ring_info(info), **{k: v for k, v in overrides.items() if k != "variants"})
     return graph_cond(name, launchers, meta=meta), info
 
@@ -652,15 +674,17 @@ def summarize_groups(out, title, groups, intro=(), label="condition", extra=None
             L += [gspec["label"], ""]
         for m in quick:
             rows = block_rows(*load(out, m["tag"]))
-            res = paired(rows, base, [c for c in gspec["conds"] if any(r["cond"] == c for r in rows)])
+            names = [c for c in gspec["conds"] if any(r["cond"] == c for r in rows)]
+            run_base = base if base in names else names[0]
+            res = paired(rows, run_base, names)
             w = m["warm"]
             L += [f"Run `{m['tag']}` on {m['gpu']['bdf']} (amd-smi {m['gpu']['amd_smi_index']}): warm-up "
                   f"{'settled' if w['settled'] else 'NOT settled'} after {w['seconds'] or 0:.0f} s ({w['rounds']} rounds, "
                   f"PPT {w['ppt'] or 0:.2f}), then {m['rounds']} measured rounds of {m['block_s']:g} s blocks.", ""]
-            L += table(res, base, label)
+            L += table(res, run_base, label)
             L.append("")
             fig = os.path.join(out, f"fig_{g}.png" if len(quick) == 1 else f"fig_{g}_{m['tag']}.png")
-            plot(res, base, fig, f"{title}: {g}")
+            plot(res, run_base, fig, f"{title}: {g}")
             L += [f"![{g}]({os.path.basename(fig)})", ""]
             summ.setdefault(g, {})[m["tag"]] = res
             if extra:

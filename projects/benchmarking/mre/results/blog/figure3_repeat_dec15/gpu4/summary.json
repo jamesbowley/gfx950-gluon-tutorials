@@ -1,0 +1,52 @@
+{
+ "gemm_pb": {
+  "gemm_pb": {
+   "rotating": {
+    "cond": "rotating",
+    "rounds": 4,
+    "us": 186.78694563668785,
+    "clk_mhz": 1693.8033024293716,
+    "clk_slowest_mhz": 1599.6509880852866,
+    "fclk_mhz": 1499.9951171875,
+    "uclk_mhz": 1999.99609375,
+    "socket_w": 1400.3856931820656,
+    "xcd_w": 797.7810326516069,
+    "hbm_w": 114.97400676213036,
+    "ppt": 0.999438061938062,
+    "socket_c": 68.96867054601223,
+    "dram_gbps": 898.3164696651563,
+    "cycles": 316380.34537011734,
+    "cycles_slowest": 298793.9221491604,
+    "us_vs_base_pct": 0.0,
+    "us_vs_base_ci": 0.0,
+    "cycles_vs_base_pct": 0.0,
+    "cycles_vs_base_ci": 0.0,
+    "cycles_slowest_vs_base_pct": 0.0,
+    "cycles_slowest_vs_base_ci": 0.0
+   },
+   "one_set": {
+    "cond": "one_set",
+    "rounds": 4,
+    "us": 178.81615994984097,
+    "clk_mhz": 1741.8901396373026,
+    "clk_slowest_mhz": 1659.2914095164392,
+    "fclk_mhz": 1499.9951171875,
+    "uclk_mhz": 1999.99609375,
+    "socket_w": 1400.2917590194718,
+    "xcd_w": 857.4537631668924,
+    "hbm_w": 58.9949574278098,
+    "ppt": 0.9991255465041687,
+    "socket_c": 70.90591763891288,
+    "dram_gbps": 152.9087040163974,
+    "cycles": 311478.1058244347,
+    "cycles_slowest": 296708.11808748863,
+    "us_vs_base_pct": -4.267236543745467,
+    "us_vs_base_ci": 0.23137383810792325,
+    "cycles_vs_base_pct": -1.5491245524657278,
+    "cycles_vs_base_ci": 0.3869130344932134,
+    "cycles_slowest_vs_base_pct": -0.6976919814319166,
+    "cycles_slowest_vs_base_ci": 0.34388412468945295
+   }
+  }
+ }
+}

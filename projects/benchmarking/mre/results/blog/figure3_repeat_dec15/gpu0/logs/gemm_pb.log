@@ -1,0 +1,1 @@
+/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_warm.py --worker {"exp": "warm", "group": "gemm_pb", "block_s": 5.0, "scale": 1.0, "seed": 0, "tag": "gemm_pb", "conds": ["rotating", "one_set"], "mode": "quick", "rounds": 4, "out": "results/blog/figure3_repeat_dec15/gpu0", "bdf": "0000:05:00.0", "_wall_proc": 1797331873.4683287}

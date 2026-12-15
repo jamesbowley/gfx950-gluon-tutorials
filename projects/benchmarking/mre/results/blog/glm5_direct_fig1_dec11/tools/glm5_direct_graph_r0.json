@@ -1,0 +1,248 @@
+{
+ "exp": "tools",
+ "block_s": 5.0,
+ "scale": 1.0,
+ "group": "glm5_direct",
+ "proc": "graph",
+ "conds": [
+  {
+   "name": "graph",
+   "kind": "graph",
+   "n": 576,
+   "gap_s": null,
+   "probe_n": null,
+   "kernel": "glm5_m64",
+   "ring": {
+    "kernel": "flydsl_gemm",
+    "name": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+    "grid": 256,
+    "flops": 1073741824,
+    "bytes": 17563648,
+    "dtype": "torch.bfloat16",
+    "config": {
+     "block_m": 32,
+     "block_n": 32,
+     "block_k": 64,
+     "stages": 8,
+     "split_k": 1,
+     "m_waves": 2,
+     "n_waves": 2,
+     "k_waves": 1,
+     "group_m": 0
+    },
+    "rule": "per_tensor",
+    "rule_text": "per tensor: n = pow2(ceil(512 MiB / s) + 1), at least 32, at most 2048; one copy under 1 MiB",
+    "copies": {
+     "A": 1,
+     "B": 64,
+     "C": 1
+    },
+    "tensor_bytes": {
+     "A": 262144,
+     "B": 16777216,
+     "C": 524288
+    },
+    "period": 64,
+    "ring_bytes": 1074528256,
+    "fill": "randn",
+    "min_copies": 32,
+    "data_ptrs": {
+     "A": [
+      140617082470400
+     ],
+     "B": [
+      140616635777024,
+      140616616902656,
+      140616598028288,
+      140616579153920,
+      140616560279552,
+      140616541405184,
+      140616522530816,
+      140616503656448,
+      140616484782080,
+      140616465907712,
+      140616447033344,
+      140616428158976,
+      140616409284608,
+      140616390410240,
+      140616371535872,
+      140616352661504,
+      140616333787136,
+      140616314912768,
+      140616296038400,
+      140616277164032,
+      140616258289664,
+      140616239415296,
+      140616220540928,
+      140616201666560,
+      140616182792192,
+      140616163917824,
+      140616145043456,
+      140616126169088,
+      140616107294720,
+      140616088420352,
+      140616069545984,
+      140616050671616,
+      140616031797248,
+      140616012922880,
+      140615994048512,
+      140615975174144,
+      140615956299776,
+      140615937425408,
+      140615918551040,
+      140615899676672,
+      140615880802304,
+      140615861927936,
+      140615843053568,
+      140615824179200,
+      140615805304832,
+      140615786430464,
+      140615767556096,
+      140615748681728,
+      140615729807360,
+      140615710932992,
+      140615692058624,
+      140615673184256,
+      140615654309888,
+      140615635435520,
+      140615616561152,
+      140615597686784,
+      140615578812416,
+      140615559938048,
+      140615541063680,
+      140615522189312,
+      140615503314944,
+      140615484440576,
+      140615465566208,
+      140615446691840
+     ],
+     "C": [
+      140617082732544
+     ]
+    }
+   },
+   "dispatches_per_replay": 576,
+   "us_estimate": 7.47302919626236
+  }
+ ],
+ "mode": "full",
+ "tag": "glm5_direct_graph_r0",
+ "rounds": 8,
+ "rep": 0,
+ "seed": 0,
+ "rocprof": null,
+ "out": "results/blog/glm5_direct_fig1_dec11/tools",
+ "bdf": "0000:75:00.0",
+ "_wall_proc": 1797018454.534971,
+ "gpu": {
+  "bdf": "0000:75:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 3,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519009163",
+  "unique_id": "ab25eff7c0dda9d8",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "0",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 2315Mhz *\n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 39.4794921875
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "423439c7fdc0bde39c5cebb150d5f305cae7fec7bc6a55ed348115dc22bd4f3e",
+  "diff_bytes": 48924,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "pid": 90335,
+ "wall_proc": 1797018454.534971,
+ "warm": {
+  "settled": true,
+  "rounds": 4,
+  "seconds": 20.007505172,
+  "checks": [
+   {
+    "t_s": 5.0012194409937365,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 10.003517261997331,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.001799280287884846
+   },
+   {
+    "t_s": 15.005209887996898,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0018994301709487154
+   },
+   {
+    "t_s": 20.007066938007483,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": 0.05793272436260821,
+    "ppt": 0.0017994001999333555
+   }
+  ],
+  "ppt": 0.0017994001999333555
+ },
+ "t_ref_ns": 91508348531003,
+ "wall_start": 1797018460.2886302,
+ "wall_end": 1797018520.3329306,
+ "entries": 14127,
+ "blocks": 12,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:75:00.0"
+ },
+ "clock_state_end": {
+  "perf_level": "auto",
+  "od_sclk_min_mhz": 500,
+  "od_sclk_max_mhz": 2400,
+  "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+  "pp_dpm_fclk": "0: 1250Mhz",
+  "pp_dpm_mclk": "0: 2000Mhz *",
+  "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+ },
+ "socket_c_end": 43.7431640625,
+ "skip_s": 1.0,
+ "kernel": "glm5_m64",
+ "kernel_name": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+ "bytes": 17563648,
+ "flops": 1073741824,
+ "n_per_call": 13381,
+ "us_estimate": 7.47302919626236,
+ "whole_run": {},
+ "quick": {
+  "graph": 7.376911208969444
+ }
+}

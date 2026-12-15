@@ -1,0 +1,2 @@
+/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_warm.py --worker {"exp": "warm", "group": "glm5_m64", "block_s": 5.0, "scale": 1.0, "seed": 0, "tag": "glm5_m64", "conds": ["rotating", "one_set"], "mode": "quick", "rounds": 4, "out": "results/blog/figure3_repeat_dec15/gpu5", "bdf": "0000:95:00.0", "_wall_proc": 1797330467.7093294}
+[aiter] import [module_aiter_core] under /home/jbowley/repos/aiter/aiter/jit/module_aiter_core.so

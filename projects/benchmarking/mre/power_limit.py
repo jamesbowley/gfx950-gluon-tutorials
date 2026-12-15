@@ -113,10 +113,12 @@ def wait_deep_idle(bdf, below=DEEP_MHZ, hold_s=DEEP_HOLD_S, max_s=DEEP_MAX_S, po
             return dict(reached=False, waited_s=now - t0, wakes=int(wakes))
 
 
-def chain(ops, max_inflight=MAX_INFLIGHT):
+def chain(ops, max_inflight=MAX_INFLIGHT, *, audit_queue=False):
     """ops: dict(kind="run", graphs, seconds) replays the graphs in turn for `seconds` of host time,
     ending on a whole turn; dict(kind="idle", seconds) waits for the GPU, then sleeps. An event
-    follows every replay and every idle, so the spans (us) tile the chain; seg: op of each span."""
+    follows every replay and every idle, so the spans (us) tile the chain; seg: op of each span.
+    Optional busy: 1 if the previous replay was unfinished before submission, 0 if finished,
+    -1 for the first replay, the idle interval and the first replay after idle."""
     import torch
     ev = lambda: torch.cuda.Event(enable_timing=True)
     prev = ev()
@@ -125,6 +127,8 @@ def chain(ops, max_inflight=MAX_INFLIGHT):
     us, seg, host = [], [], []
     pend = collections.deque()
     idle_host_s = {}
+    busy = []
+    after_replay = False
 
     def drain(keep):
         while len(pend) > keep:
@@ -144,12 +148,18 @@ def chain(ops, max_inflight=MAX_INFLIGHT):
             idle_host_s[k] = (time.monotonic_ns() - t) / 1e9
             pend.append((prev, e, k))
             prev = e
+            if audit_queue:
+                busy.append(-1)
+                after_replay = False
             continue
         gs = op["graphs"]
         reps = op.get("replays")
         t_stop = time.monotonic_ns() + int(op.get("seconds", 0) * 1e9)
         i = 0
         while i == 0 or i % len(gs) or (i < reps if reps else time.monotonic_ns() < t_stop):
+            if audit_queue:
+                busy.append(int(not prev.query()) if after_replay else -1)
+                after_replay = True
             gs[i % len(gs)].replay()
             e = ev()
             e.record()
@@ -158,8 +168,11 @@ def chain(ops, max_inflight=MAX_INFLIGHT):
             i += 1
             drain(max_inflight)
     drain(0)
-    return dict(us=np.array(us), seg=np.array(seg, dtype=np.int32), t0_ns=t0,
-                host_ns=np.array(host, dtype=np.int64), idle_host_s=idle_host_s)
+    result = dict(us=np.array(us), seg=np.array(seg, dtype=np.int32), t0_ns=t0,
+                  host_ns=np.array(host, dtype=np.int64), idle_host_s=idle_host_s)
+    if audit_queue:
+        result["busy"] = np.array(busy, dtype=np.int8)
+    return result
 
 
 _KEEP = []  # the launchers hold the tensors their graphs use
@@ -1061,46 +1074,49 @@ def fig_compare(out_old, out_new, gaps, path, lo=-12.0, hi=60.0, labels=("PMFW 0
     plt.close(fig)
 
 
-def fig_compare2(out_old, out_new, gaps, path, lo=-12.0, hi=60.0, labels=("PMFW 04.86.11.02", "PMFW 04.86.18.00")):
-    """Old and new firmware for a few gaps (mean of the runs of each): socket power (1 ms, left axis)
-    and clock (right axis) in one panel with the limiter ticks, TFLOPS of each replay below."""
+def fig_compare2(outs, gaps, path, lo=-12.0, hi=60.0, labels=("PMFW 04.86.11.02", "PMFW 04.86.18.00"),
+                 what="firmware"):
+    """Several sets of runs (firmware or settings) for a few gaps (mean of the runs of each): socket
+    power (1 ms, left axis) and clock (right axis) in one panel with the limiter ticks, TFLOPS of each
+    replay below."""
     import matplotlib.pyplot as plt
     grid = np.arange(lo, hi, 0.25)
-    cols = ("tab:blue", "tab:orange")
+    cols = ("tab:blue", "tab:orange", "tab:green", "tab:red")
+    tick_y = lambda k: 170 - 50 * k
     fig, axs = plt.subplots(2, len(gaps), figsize=(9.5 * len(gaps), 8.5), sharex=True, sharey="row", squeeze=False,
                             gridspec_kw=dict(height_ratios=[1.5, 1]))
     twins = []
     for j, g in enumerate(gaps):
         a, b = axs[0, j], axs[0, j].twinx()
         twins.append(b)
-        for k, (out, lab, col) in enumerate(zip((out_old, out_new), labels, cols)):
+        for k, (out, lab, col) in enumerate(zip(outs, labels, cols)):
             vs = [view_own(out, t) for t in tags_in(out, f"gap{g:g}_r*")]
             ref_tf = np.mean([FLOP / (v["ref_us"] * 1e-6) / 1e12 for v in vs])
             a.plot(grid, _mean_trace(vs, grid, "w"), color=col, lw=1.4)
             b.plot(grid, _mean_trace(vs, grid, "clk"), color=col, lw=1.4, ls=(0, (2, 1.5)), alpha=0.9)
             ppt = _mean_trace(vs, grid[::4], "ppt")
             on = ppt > 0.5
-            a.plot(grid[::4][on], np.full(on.sum(), 140 - 80 * k), "|", color=col, ms=7)
+            a.plot(grid[::4][on], np.full(on.sum(), tick_y(k)), "|", color=col, ms=7)
             axs[1, j].plot(grid, _mean_trace(vs, grid, "tf"), color=col, lw=1.5,
                            label=f"{lab} (steady {ref_tf:.0f} TFLOPS, dashed)")
             axs[1, j].axhline(ref_tf, color=col, ls="--", lw=0.9)
-        idle = np.mean([view_own(out_new, t)["idle_s"] for t in tags_in(out_new, f"gap{g:g}_r*")]) * 1e3
+        idle = np.mean([view_own(outs[-1], t)["idle_s"] for t in tags_in(outs[-1], f"gap{g:g}_r*")]) * 1e3
         for x in axs[:, j]:
             x.axvspan(max(-idle, lo), 0, color="0.88", lw=0)
             x.grid(alpha=0.3)
         a.axhline(1400, color="k", ls="--", lw=0.8)
         a.set(ylim=(0, 1800), ylabel="socket power (W, solid)",
-              title=f"after 30 s of gemm_pb and a {_gl(g)} gap (grey): mean of 3 runs per firmware")
+              title=f"after 30 s of gemm_pb and a {_gl(g)} gap (grey): mean of 3 runs per {what}")
         b.set(ylim=(0, 2700))
         b.set_ylabel("clock (MHz, mean of XCDs, dotted)")
         axs[1, j].set(ylabel="TFLOPS (each replay)", xlabel="time since the first dispatch after the gap (ms)")
         a.tick_params(labelleft=True)
         axs[1, j].tick_params(labelleft=True)
     L2 = plt.Line2D
-    h = [L2([], [], color=cols[0], lw=2, label=labels[0]), L2([], [], color=cols[1], lw=2, label=labels[1]),
-         L2([], [], color="0.3", lw=1.4, label="solid: socket power (1 ms, left axis)"),
+    h = [L2([], [], color=c, lw=2, label=lab) for c, lab in zip(cols, labels)]
+    h += [L2([], [], color="0.3", lw=1.4, label="solid: socket power (1 ms, left axis)"),
          L2([], [], color="0.3", lw=1.4, ls=(0, (2, 1.5)), label="dotted: clock (right axis)"),
-         L2([], [], color="0.3", ls="", marker="|", ms=7, label="ticks: limiter on in most runs (top row old, bottom new)"),
+         L2([], [], color="0.3", ls="", marker="|", ms=7, label="ticks: limiter on in most runs (one row each, top to bottom)"),
          L2([], [], color="k", ls="--", lw=0.8, label="power limit (1,400 W)")]
     axs[0, 0].legend(handles=h, fontsize=7.5, loc="center right", bbox_to_anchor=(1.0, 0.4))
     axs[1, 0].legend(fontsize=7.5, loc="lower right")
@@ -1136,6 +1152,7 @@ def main():
     ap.add_argument("--scale", type=float, default=1.0, help="multiplies the long durations (dry runs)")
     ap.add_argument("--cool-max", type=float, default=COOL_MAX_S)
     ap.add_argument("--only", choices=["cold", "gap", "fill"])
+    ap.add_argument("--gaps", type=float, nargs="+", help="with --only gap: just these gaps (s)")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--existing", action="store_true")
@@ -1151,6 +1168,8 @@ def main():
     specs = specs_for(a.reps_scale, a.scale, a.cool_max, FILLS)
     if a.only:
         specs = [s for s in specs if s["kind"] == a.only]
+    if a.gaps:
+        specs = [s for s in specs if s["kind"] == "gap" and any(math.isclose(s["gap"], g) for g in a.gaps)]
     sc.run_specs(__file__, specs, a.out, describe=describe)
     summary(a.out)
 

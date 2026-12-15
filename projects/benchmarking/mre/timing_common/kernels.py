@@ -227,12 +227,15 @@ def make_null(twin, write=False, device="cuda"):
 # ---------------------------------------------------------------------------------------
 # skinny GEMM: AITER's gfx950 Gluon compute-bound a16w16 kernel (a port of tutorial v9)
 # ---------------------------------------------------------------------------------------
-def _load_aiter_gemm(hinted=False, split_b=False):
+def _load_aiter_gemm(hinted=False, split_b=False, masked=False):
     """Load the AITER kernel file by path. aiter is not installed as a package here, and the
     only aiter import the file needs (the tile config lookup) is unused when a tile is given.
     hinted: the copy with LOAD_CACHE / STORE_CACHE parameters (timing_common.hinted); split_b:
-    with LOAD_CACHE_B for the loads of B as well."""
-    name = "e1_aiter_gemm_a16w16" + ("_hinted" if hinted else "") + ("_b" if split_b else "")
+    with LOAD_CACHE_B for the loads of B as well. masked: the copy that zero-fills the rows of a
+    ragged M tile instead of clamping them (timing_common.masked)."""
+    assert not (masked and hinted), "masked and hinted copies are separate"
+    name = ("e1_aiter_gemm_a16w16" + ("_hinted" if hinted else "") + ("_b" if split_b else "")
+            + ("_masked" if masked else ""))
     if name in sys.modules:
         return sys.modules[name]
     stub_names = ["aiter", "aiter.ops", "aiter.ops.triton", "aiter.ops.triton.utils",
@@ -251,6 +254,9 @@ def _load_aiter_gemm(hinted=False, split_b=False):
         from timing_common import hinted as h
         path = h.generate(AITER_GEMM, "_gemm_a16w16_compute_bound_kernel",
                           "gemm_a16w16_hinted_b.py" if split_b else "gemm_a16w16_hinted.py", split_b=split_b)
+    if masked:
+        from timing_common import masked as mk
+        path = mk.generate(AITER_GEMM)
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
@@ -259,15 +265,17 @@ def _load_aiter_gemm(hinted=False, split_b=False):
 
 
 def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.float16, hints=None, pad=0,
-                x=None, w=None, group_size_m=None, schedule=None, y=None):
+                x=None, w=None, group_size_m=None, schedule=None, y=None, variants=(), masked=False):
     """hints: (load, store) cache modifiers, or (load A, load B, store); None runs the original
     kernel. pad: extra elements per
     row of x and w (leading dimension K + pad), e.g. 128 so the row stride is not a multiple of
     512 bytes (the L2 channel hotspotting of the MI300/MI350 workload optimization guide).
     x, w: (M, K) and (N, K) views to use instead of fresh allocations (pad is then ignored);
     y: an (M, N) output to write instead of a fresh allocation.
-    group_size_m, schedule: GROUP_SIZE_M and schedule_hint ("" for none) instead of AITER's."""
-    g = _load_aiter_gemm(hinted=hints is not None, split_b=hints is not None and len(hints) == 3)
+    group_size_m, schedule: GROUP_SIZE_M and schedule_hint ("" for none) instead of AITER's.
+    variants: AMDGCN ablations of this exact AITER kernel, launched on the same tensors.
+    masked: zero-fill the rows of a ragged last M tile instead of clamping them (timing_common.masked)."""
+    g = _load_aiter_gemm(hinted=hints is not None, split_b=hints is not None and len(hints) == 3, masked=masked)
     bm, bn = tile
     if x is None:
         x = torch.randn((M, K + pad), device=device, dtype=dtype)[:, :K]
@@ -306,6 +314,9 @@ def make_skinny(K, M=64, N=65536, tile=(64, 256), device="cuda", dtype=torch.flo
     info = dict(kernel="skinny", name="_gemm_a16w16_compute_bound_kernel",
                 bytes=(M * K + N * K + M * N) * 2, flops=2 * M * N * K, size=f"K{K}",
                 grid=grid_mn, tensors=(x, w, y))
+    if variants:
+        from timing_common import ablate
+        info["variants"] = {v: ablate.launcher(kern, args, kw, (grid_mn, 1), v) for v in variants}
     return launch, check, info
 
 

@@ -1,0 +1,139 @@
+{
+ "exp": "tools",
+ "block_s": 5.0,
+ "scale": 1.0,
+ "group": "glm5_m64",
+ "proc": "cudagraph",
+ "conds": [
+  {
+   "name": "cudagraph",
+   "kind": "call",
+   "n": 1,
+   "gap_s": null,
+   "probe_n": null,
+   "kernel": "glm5_m64",
+   "method": "cudagraph",
+   "n_per_call": 13342
+  }
+ ],
+ "mode": "full",
+ "tag": "glm5_m64_cudagraph_r1",
+ "rounds": 8,
+ "rep": 1,
+ "seed": 1,
+ "rocprof": null,
+ "out": "results/blog/model64_dec11/tools",
+ "bdf": "0000:05:00.0",
+ "_wall_proc": 1797007214.7254708,
+ "gpu": {
+  "bdf": "0000:05:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 0,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519011278",
+  "unique_id": "b2a401fa40d87949",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "0",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 2331Mhz *\n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 41.6201171875
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "459a384f9d03e112bc5590c1aa54ab3310a9055c6fe38fca7008d4ec72f9ba0b",
+  "diff_bytes": 46449,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "pid": 69468,
+ "wall_proc": 1797007214.7254708,
+ "warm": {
+  "settled": true,
+  "rounds": 4,
+  "seconds": 20.070693535,
+  "checks": [
+   {
+    "t_s": 5.029800271993736,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 10.048942744993838,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.0003984857541342897
+   },
+   {
+    "t_s": 15.065684536006302,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": null,
+    "ppt": 0.001096054204862495
+   },
+   {
+    "t_s": 20.069705119996797,
+    "W_s": 10.0,
+    "k": 2,
+    "diff_pct": 0.08415225606002164,
+    "ppt": 0.0011968085106382979
+   }
+  ],
+  "ppt": 0.0011968085106382979
+ },
+ "t_ref_ns": 80268625746926,
+ "wall_start": 1797007220.5657992,
+ "wall_end": 1797007280.8156445,
+ "entries": 15390,
+ "blocks": 12,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:05:00.0"
+ },
+ "clock_state_end": {
+  "perf_level": "auto",
+  "od_sclk_min_mhz": 500,
+  "od_sclk_max_mhz": 2400,
+  "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+  "pp_dpm_fclk": "0: 1250Mhz",
+  "pp_dpm_mclk": "0: 2000Mhz *",
+  "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+ },
+ "socket_c_end": 43.5673828125,
+ "skip_s": 1.0,
+ "kernel": "glm5_m64",
+ "kernel_name": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+ "bytes": 17563648,
+ "flops": 1073741824,
+ "n_per_call": 13342,
+ "us_estimate": 7.495390872160594,
+ "whole_run": {},
+ "quick": {
+  "cudagraph": 5.974008070897378
+ }
+}

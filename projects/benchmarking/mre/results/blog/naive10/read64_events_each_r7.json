@@ -1,0 +1,107 @@
+{
+ "exp": "naive",
+ "group": "read64",
+ "method": "events_each",
+ "proc": "events_each",
+ "mode": "naive",
+ "rep": 7,
+ "seed": 7,
+ "tag": "read64_events_each_r7",
+ "rocprof": null,
+ "n": 8514,
+ "idle_s": 60.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/naive10",
+ "bdf": "0000:e5:00.0",
+ "_wall_proc": 1797317815.8047771,
+ "gpu": {
+  "bdf": "0000:e5:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 6,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519008884",
+  "unique_id": "aee6943a34abc4a7",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "1",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 39.91015625
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "0a5ced4359743f497acd8a1b43fbb895a8b6c6ede7ce119fc92314f112d04f05",
+  "diff_bytes": 50602,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/stop_common.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:e5:00.0"
+ },
+ "kernel_name": "read_kernel",
+ "info": {
+  "kernel": "read",
+  "name": "read_kernel",
+  "bytes": 67108864,
+  "flops": 0,
+  "size": "64MiB"
+ },
+ "result": {
+  "us": 12.545962231432801,
+  "samples": 8514,
+  "median_us": 12.280000373721123,
+  "min_us": 11.920000426471233,
+  "max_us": 65.52000343799591,
+  "whole_us": 18.244276703146102
+ },
+ "window_s": [
+  0.222539689,
+  0.388027536
+ ],
+ "pm": {
+  "socket_w": 578.8937668398203,
+  "xcd_w": 187.0345034541854,
+  "hbm_w": 49.519173679581606,
+  "ppt": 0.0,
+  "clk_mhz": 2389.9310949854103,
+  "clk_slowest_mhz": 2377.5466632153616,
+  "socket_c": 39.5240140248494,
+  "xcd_c": 28.03614457831325,
+  "hbm_c": 28.156626506024097,
+  "limit_w": 1400.0,
+  "dram_gbps": 1.8010930440512047,
+  "fclk_mhz": 1499.9951171875,
+  "uclk_mhz": 1999.99609375,
+  "aid_w": 192.60660300197372,
+  "busy_min": 93.34431475903614,
+  "ppt_limit_mhz": 2399.990234375,
+  "windows": 166
+ },
+ "socket_c_start": 39.3798828125,
+ "conds": [
+  "events_each"
+ ]
+}

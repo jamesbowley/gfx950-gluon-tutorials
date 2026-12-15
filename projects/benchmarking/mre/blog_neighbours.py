@@ -38,6 +38,7 @@ TARGETS = ["gemm_pb", "gemm_lp", "read64", "skinny64_nt"]
 SPIN = [90, 75, 50, 25]
 GAPS = dict(gap10us=10e-6, gap100us=100e-6, gap1ms=1e-3, gap20ms=20e-3)
 CONDS = ["none"] + [f"spin{d}" for d in SPIN] + ["read50", "v9_50"] + list(GAPS)
+MODEL_NEIGHBOURS = {f"{k}_50": k for k in bc.MODEL_KERNELS}
 TRACE_S = 0.3
 ROCPROF = ["--kernel-trace", "--selected-regions", "--output-format", "csv"]
 GROUPS = {k: dict(kernel=k, conds=CONDS, baseline="none", label=sc.KERNELS[k]["label"] + ".") for k in TARGETS}
@@ -108,6 +109,16 @@ def mixed(name, target, t_t, nb, t_n, share):
 
 def build(spec):
     k = spec["group"]
+    # Load FlyDSL from the real AITER package before the Gluon file-by-path
+    # loader can install placeholder modules under aiter.ops.
+    model_rings = {}
+    if any(c in MODEL_NEIGHBOURS for c in spec["conds"]):
+        from timing_common import rotation
+        for c in spec["conds"]:
+            if c in MODEL_NEIGHBOURS:
+                model_rings[c] = rotation.build(
+                    bc.MODEL_KERNELS[MODEL_NEIGHBOURS[c]], seed=spec["seed"] + 50)
+        sc.flush_read()
     tgt, info = bc.kernel_cond("none", k, seed=spec["seed"])
     target = tgt.keep
     t_t = estimate(target)
@@ -130,6 +141,12 @@ def build(spec):
                 from timing_common import rotation
                 v9, _ = rotation.build(dict(kind="square", M=4096, N=4096, K=8192), seed=spec["seed"] + 50)
             conds.append(mixed(c, target, t_t, v9, estimate(v9), 0.5))
+        elif c in MODEL_NEIGHBOURS:
+            nb, nb_info = model_rings[c]
+            cond = mixed(c, target, t_t, nb, estimate(nb), 0.5)
+            cond.meta["neighbor_prefix"] = nb_info["name"]
+            cond.meta["neighbor_ring"] = bc.ring_info(nb_info)
+            conds.append(cond)
         else:
             state = dict(i=0)
 
@@ -144,7 +161,12 @@ def build(spec):
 def specs(a):
     out = []
     for k in (a.groups.split(",") if a.groups else TARGETS):
-        conds = [c for c in CONDS if not a.conds or c in a.conds.split(",")]
+        conds = CONDS if not a.conds else a.conds.split(",")
+        unknown = set(conds) - set(CONDS) - set(MODEL_NEIGHBOURS)
+        if unknown:
+            raise ValueError(f"unknown neighbour conditions: {sorted(unknown)}")
+        if "none" not in conds:
+            raise ValueError("the paired comparison requires the none baseline")
         out.append(dict(exp="neighbours", group=k, tag=f"{k}{a.suffix}", conds=conds, mode="quick", rounds=a.rounds,
                         block_s=a.block_s, scale=a.scale, seed=a.seed, rocprof=ROCPROF, trace_s=TRACE_S))
     return out
@@ -182,6 +204,10 @@ def classify(st, name, conds):
     spin's length, or the gaps between target dispatches."""
     names = {n for n, _, _ in st}
     tgt = [(s, e) for n, s, e in st if n.startswith(name)]
+    for c in conds:
+        prefix = c.get("neighbor_prefix")
+        if prefix and any(n.startswith(prefix) for n in names):
+            return c["name"]
     if any(n.startswith("v9_beyond_hotloop") for n in names):
         return "v9_50"
     if any(n.startswith("read_nb_kernel") for n in names):

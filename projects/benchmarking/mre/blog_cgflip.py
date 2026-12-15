@@ -10,7 +10,7 @@ Per shape, one process, the paired-block protocol of blog_common, every conditio
 (the hinted copy, so default and .cg differ only in LOAD_CACHE):
   recipe_def, recipe_cg          the per-tensor rotating ring as a graph of at least 4 ms (baseline: recipe_def)
   dobench_def, dobench_cg        triton.testing.do_bench as shipped (one set of inputs, a 256 MB cache.zero_())
-  readflush_def, readflush_cg    the same with the flush replaced by a 512 MiB read
+  readflush_def, readflush_cg    the same with the flush replaced by a read (512 MiB by default)
 HBM bytes per dispatch (recipe only): the firmware's DRAM rate times the time per dispatch.
 
     HIP_VISIBLE_DEVICES=0 python3 blog_cgflip.py --groups sq2048     # about 5 min a shape -> results/blog/cgflip/
@@ -19,7 +19,7 @@ HBM bytes per dispatch (recipe only): the firmware's DRAM rate times the time pe
 
 import blog_common as bc
 import stop_common as sc
-from blog_dobench import flush_as
+from blog_dobench import add_read_flush_arg, flush_as, read_flush_spec
 
 SHAPES = {
     "pb": (4096, 4096, 8192, (256, 256)),
@@ -47,7 +47,8 @@ def build(spec):
     rings, infos = {}, {}
     for h, hints in HINTS.items():
         rings[h], infos[h] = bc.kernel_cond(f"recipe_{h}", g["kernel"], seed=spec["seed"], hints=hints)
-    read_launch, _, rinfo = kernels.make_read(sc.FLUSH_BYTES)
+    read_mib = spec.get("read_flush_mib", sc.FLUSH_BYTES // sc.MIB)
+    read_launch, _, rinfo = kernels.make_read(read_mib * sc.MIB)
     conds = []
     for c in spec["conds"]:
         method, h = c.split("_")
@@ -62,7 +63,8 @@ def build(spec):
                 return tt.do_bench(one, return_mode="all")
         conds.append(bc.Cond(c, call=call, n=1, meta=dict(kernel=g["kernel"], method=method, hint=h),
                              keep=(rings[h].keep, rinfo)))
-    return conds, dict(kernel=g["kernel"], flops=infos["def"].get("flops", 0), bytes=infos["def"]["bytes"])
+    return conds, dict(kernel=g["kernel"], flops=infos["def"].get("flops", 0), bytes=infos["def"]["bytes"],
+                       read_flush_mib=read_mib)
 
 
 def extra(g, m, res):
@@ -76,7 +78,8 @@ def extra(g, m, res):
         rows.append([method, f"{a['us']:.3f}", f"{b['us']:.3f}", f"{100 * (b['us'] / a['us'] - 1):+.2f}",
                      f"{hbm(a):.2f}" if method == "recipe" else "", f"{hbm(b):.2f}" if method == "recipe" else "",
                      f"{a['clk_mhz']:.0f} / {b['clk_mhz']:.0f}"])
-    return (["**.cg against default loads, by method.** HBM/D: HBM bytes per dispatch over the bytes the kernel "
+    return ([f"Per-call read flush: {m.get('read_flush_mib', sc.FLUSH_BYTES // sc.MIB)} MiB.", "",
+             "**.cg against default loads, by method.** HBM/D: HBM bytes per dispatch over the bytes the kernel "
              "touches (recipe only; under do_bench the flush's own traffic is in the counter).", ""]
             + sc.md_table(["method", "default us", ".cg us", ".cg vs default %", "HBM/D default", "HBM/D .cg",
                            "clock MHz default / .cg"], rows) + [""])
@@ -86,4 +89,5 @@ if __name__ == "__main__":
     bc.main(__file__, "cgflip", GROUPS, build, "Does do_bench's writing flush favour .cg loads? (MI355X)",
             intro=["do_bench's times are per kernel (one event pair each); the recipe's are the event span of a 4 ms "
                    "graph replay divided by its dispatches. Every condition runs AITER's kernel with LOAD_CACHE set "
-                   "('' for default, '.cg')."], label="condition", extra=extra)
+                   "('' for default, '.cg')."], label="condition", extra=extra,
+            add_args=add_read_flush_arg, spec_hook=read_flush_spec)

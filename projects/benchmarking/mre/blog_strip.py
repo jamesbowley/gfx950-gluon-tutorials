@@ -6,9 +6,13 @@ paired-block protocol of blog_common over:
   v9_no_global         every load from global memory deleted; the MFMAs read stale LDS (timing_common.ablate)
   v9_no_global_rand    the same loads deleted, and LDS filled with pseudo-random FP16 values at kernel entry
   v9_full_fill         the real kernel with the same LDS fill added: what the fill costs
+  v9_loop_no_global    only the hot-loop global-to-LDS loads deleted; opt in via --conds
   gemm_pb              AITER's GEMM, 4096 x 4096 x 8192, random normal inputs
   gemm_pb_relu         the same on normal data with the negatives set to zero (about half zeros)
   gemm_pb_binary       the same on data that is 0 or 1 at random
+  gemm_pb_loop_no_global  AITER's hot-loop global-to-LDS loads deleted; uses gemm_pb's tensors and baseline
+  gemm_pb_loop_no_lds     AITER's hot-loop LDS reads deleted (the loads still run); same tensors and baseline
+  gemm_pb_no_lds          every LDS read before AITER's epilogue deleted; same tensors and baseline
 
 Run `free` first (the default clock). The summary then scales every capped or held run of a variant to the
 clock its reference reached in the free run: time x its slowest XCD's clock / the reference's free clock.
@@ -27,21 +31,51 @@ import stop_common as sc
 VARIANTS = ["no_global", "no_global_rand", "full_fill"]
 FILLS = dict(gemm_pb="randn", gemm_pb_relu="relu", gemm_pb_binary="binary")
 CONDS = ["v9_full"] + [f"v9_{v}" for v in VARIANTS] + list(FILLS)
+AITER_VARIANTS = dict(gemm_pb_loop_no_global="loop_no_global", gemm_pb_loop_no_lds="loop_no_lds",
+                      gemm_pb_no_lds="no_lds")
+EXTRA_CONDS = ["v9_loop_no_global"] + list(AITER_VARIANTS)
 # the random-LDS kernel is compared with the real kernel carrying the same fill, so the fill's cost cancels
-REFS = dict(gemm_pb_relu="gemm_pb", gemm_pb_binary="gemm_pb", v9_no_global="v9_full", v9_full_fill="v9_full",
-            v9_no_global_rand="v9_full_fill")
+REFS = dict(gemm_pb_relu="gemm_pb", gemm_pb_binary="gemm_pb", **{c: "gemm_pb" for c in AITER_VARIANTS},
+            v9_no_global="v9_full", v9_full_fill="v9_full",
+            v9_no_global_rand="v9_full_fill", v9_loop_no_global="v9_full")
 
 
 def build(spec):
     from timing_common import ablate, rotation
     conds = []
-    for i, c in enumerate(spec["conds"]):
+    selected = spec["conds"]
+    aiter_variants = [c for c in AITER_VARIANTS if c in selected]
+    post_init = None
+    if init_read_mib := spec.get("init_read_mib", 0):
+        import torch
+        from timing_common import kernels
+
+        # Prepare independent scratch before initializing any benchmark tensors.
+        read, _, _ = kernels.make_read(init_read_mib * sc.MIB)
+
+        def post_init():
+            read()
+            torch.cuda.synchronize()
+
+    for i, c in enumerate(selected):
         if c in FILLS:
-            conds.append(bc.kernel_cond(c, "gemm_pb", seed=spec["seed"] * 100 + i, fill=FILLS[c])[0])
+            # In the shared-baseline run, post-ReLU sees the same draws before clamping to zero.
+            seed_offset = selected.index("gemm_pb") if aiter_variants and c == "gemm_pb_relu" else i
+            variants = tuple(AITER_VARIANTS[v] for v in aiter_variants) if c == "gemm_pb" else ()
+            cond, info = bc.kernel_cond(c, "gemm_pb", seed=spec["seed"] * 100 + seed_offset,
+                                        fill=FILLS[c], variants=variants, post_init=post_init)
+            conds.append(cond)
+            for v in aiter_variants if variants else ():
+                # Every graph uses the same ring and the same AITER code object before ablation.
+                conds.append(bc.graph_cond(v, info["variant_launchers"][AITER_VARIANTS[v]],
+                                           meta=dict(cond.meta, variant=AITER_VARIANTS[v])))
     v9 = [c for c in spec["conds"] if c.startswith("v9_")]
     if v9:
-        launchers, info = rotation.build(dict(kind="square", M=4096, N=4096, K=8192, variants=VARIANTS),
+        variants = [c[3:] for c in v9 if c != "v9_full"]
+        launchers, info = rotation.build(dict(kind="square", M=4096, N=4096, K=8192, variants=variants),
                                          seed=spec["seed"] * 100 + 50)
+        if post_init is not None:
+            post_init()
         for c in v9:
             ls = launchers if c == "v9_full" else info["variant_launchers"][c[3:]]
             conds.append(bc.graph_cond(c, ls, meta=dict(kernel="v9_beyond_hotloop", variant=c[3:], ring=bc.ring_info(info))))
@@ -62,19 +96,21 @@ def summary(out):
             r = bc.paired(rows, ref, [ref, c["name"]])
             res[c["name"]] = dict(r[c["name"]], ref=ref)
         per[m["tag"]] = dict(label=m["label"], gpu=m["gpu"]["bdf"], clock_state=m["gpu"]["clock_state"],
-                             clock_state_end=m["clock_state_end"], res=res, ablate=m.get("ablate"))
+                             clock_state_end=m["clock_state_end"], res=res, ablate=m.get("ablate"),
+                             init_read_mib=m.get("init_read_mib", 0))
     free = next((v for v in per.values() if v["label"] == "free"), None)
     L = ["# Kernels you won't run, at the real kernel's clock (MI355X)", "",
          "Each clock mode set by hand before its run; the state found in sysfs is listed per run. Conditions "
          "interleaved in shuffled 5 s blocks after a warm-up on the same mix. Clocks are the slowest XCD's. "
          "'vs ref': v9_no_global and v9_full_fill against v9_full, v9_no_global_rand against v9_full_fill (the real "
-         "kernel with the same LDS fill, so the fill's cost cancels), each input against gemm_pb (random normal), "
+         "kernel with the same LDS fill, so the fill's cost cancels), each AITER variant against gemm_pb (random normal), "
          "paired within rounds of the same run.", "", bc.CAVEAT, "", "## Runs", ""]
-    L += sc.md_table(["run", "label", "GPU", "perf level", "OD_SCLK max MHz (start / end)"],
+    L += sc.md_table(["run", "label", "GPU", "perf level", "OD_SCLK max MHz (start / end)", "Setup read MiB"],
                      [[t, v["label"], v["gpu"], v["clock_state"]["perf_level"],
-                       f"{v['clock_state']['od_sclk_max_mhz']} / {v['clock_state_end']['od_sclk_max_mhz']}"]
+                       f"{v['clock_state']['od_sclk_max_mhz']} / {v['clock_state_end']['od_sclk_max_mhz']}",
+                       v["init_read_mib"]]
                       for t, v in per.items()])
-    for c in CONDS:
+    for c in CONDS + EXTRA_CONDS:
         rows = []
         for t, v in per.items():
             d = v["res"].get(c)
@@ -138,17 +174,30 @@ def main():
         return
     ap = bc.arg_parser("strip")
     ap.add_argument("--label", help="the clock mode set by hand, e.g. free, sclk1600, det1700")
+    ap.add_argument("--init-read-mib", type=int, default=0,
+                    help="one read of this size after initializing each unique rotating ring (0: no read)")
     a = ap.parse_args()
     if not a.summary:
         assert a.label, "--label names the clock mode you set"
+        if a.init_read_mib < 0:
+            ap.error("--init-read-mib must be nonnegative")
         bdf = sc.visible_bdf()
         st = bc.clock_state(bdf)
         print(f"{bdf}: perf level {st['perf_level']}, OD_SCLK {st['od_sclk_min_mhz']} to {st['od_sclk_max_mhz']} MHz",
               flush=True)
-        conds = [c for c in CONDS if not a.conds or c in a.conds.split(",")]
+        conds = CONDS
+        if a.conds:
+            requested = set(a.conds.split(","))
+            available = CONDS + EXTRA_CONDS
+            if unknown := requested.difference(available):
+                ap.error(f"unknown conditions: {', '.join(sorted(unknown))}")
+            conds = [c for c in available if c in requested]
+        if any(c in AITER_VARIANTS for c in conds) and ("gemm_pb" not in conds
+                                                         or any(c.startswith("v9_") for c in conds)):
+            ap.error("the AITER variants require gemm_pb and must run separately from the tutorial v9 ablations")
         bc.run_specs(__file__, [dict(exp="strip", group="strip", label=a.label, tag=f"strip_{a.label}{a.suffix}",
                                      conds=conds, mode="quick", rounds=a.rounds, block_s=a.block_s, scale=a.scale,
-                                     seed=a.seed)], a.out)
+                                     seed=a.seed, init_read_mib=a.init_read_mib)], a.out)
     summary(a.out)
 
 

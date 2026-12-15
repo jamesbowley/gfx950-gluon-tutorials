@@ -1,0 +1,357 @@
+{
+ "exp": "interleave",
+ "group": "both",
+ "grouped": true,
+ "tag": "ratios",
+ "mode": "quick",
+ "seed": 0,
+ "block_s": 3.0,
+ "rounds": 5,
+ "rocprof": [
+  "--kernel-trace",
+  "--selected-regions",
+  "--output-format",
+  "csv"
+ ],
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_groups_dec12",
+ "bdf": "0000:65:00.0",
+ "_wall_proc": 1797057058.8850348,
+ "gpu": {
+  "bdf": "0000:65:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 2,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519010993",
+  "unique_id": "c78319b2accbda03",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "0",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 1701Mhz *\n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 54.0283203125
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "0a5ced4359743f497acd8a1b43fbb895a8b6c6ede7ce119fc92314f112d04f05",
+  "diff_bytes": 50602,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/stop_common.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "pid": 122846,
+ "wall_proc": 1797057058.8850348,
+ "conds": [
+  {
+   "name": "power",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 190.16006588935852
+  },
+  {
+   "name": "glm",
+   "kind": "graph",
+   "n": 576,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "glm": 1
+   },
+   "dispatches_per_replay": 576,
+   "us_estimate": 7.474842170874278
+  },
+  {
+   "name": "read",
+   "kind": "graph",
+   "n": 352,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "read": 1
+   },
+   "dispatches_per_replay": 352,
+   "us_estimate": 11.672014539892023
+  },
+  {
+   "name": "v9",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "v9": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 188.43378126621246
+  },
+  {
+   "name": "power_repeat",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 190.16006588935852
+  },
+  {
+   "name": "glm_1_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 99.97569024562836
+  },
+  {
+   "name": "glm_2_2",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "glm": 2
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 99.08474236726761
+  },
+  {
+   "name": "glm_3_3",
+   "kind": "graph",
+   "n": 384,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "glm": 3
+   },
+   "dispatches_per_replay": 384,
+   "us_estimate": 96.91045681635539
+  },
+  {
+   "name": "glm_4_4",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 4,
+    "glm": 4
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 98.84598106145859
+  },
+  {
+   "name": "read_1_1",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 1
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 99.94631260633469
+  },
+  {
+   "name": "read_2_2",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "read": 2
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 100.76818615198135
+  },
+  {
+   "name": "read_3_3",
+   "kind": "graph",
+   "n": 192,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "read": 3
+   },
+   "dispatches_per_replay": 192,
+   "us_estimate": 99.65234994888306
+  },
+  {
+   "name": "read_4_4",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 4,
+    "read": 4
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 100.40131211280823
+  },
+  {
+   "name": "v9_1_1",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 1
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 188.71067464351654
+  },
+  {
+   "name": "v9_2_2",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "v9": 2
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 190.8556967973709
+  },
+  {
+   "name": "v9_3_3",
+   "kind": "graph",
+   "n": 192,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "v9": 3
+   },
+   "dispatches_per_replay": 192,
+   "us_estimate": 186.85734272003174
+  },
+  {
+   "name": "v9_4_4",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 4,
+    "v9": 4
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 188.08256089687347
+  }
+ ],
+ "warm": {
+  "settled": true,
+  "rounds": 3,
+  "seconds": 153.263787876,
+  "checks": [
+   {
+    "t_s": 51.07148604300164,
+    "W_s": 10.0,
+    "k": 1,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 102.17700613099441,
+    "W_s": 33.0,
+    "k": 1,
+    "diff_pct": 0.4179330666504555,
+    "ppt": 0.8832162495352524
+   },
+   {
+    "t_s": 153.26337475200125,
+    "W_s": 33.0,
+    "k": 1,
+    "diff_pct": 0.0886759367942358,
+    "ppt": 0.8831456056054097
+   }
+  ],
+  "ppt": 0.8831456056054097
+ },
+ "t_ref_ns": 130115530650177,
+ "wall_start": 1797057067.4707243,
+ "wall_end": 1797057476.233069,
+ "entries": 48776,
+ "blocks": 136,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:65:00.0"
+ },
+ "clock_state_end": {
+  "perf_level": "auto",
+  "od_sclk_min_mhz": 500,
+  "od_sclk_max_mhz": 2400,
+  "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+  "pp_dpm_fclk": "0: 1250Mhz",
+  "pp_dpm_mclk": "0: 2000Mhz *",
+  "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+ },
+ "socket_c_end": 42.93359375,
+ "skip_s": 1.0,
+ "prefixes": {
+  "power": "_gemm_a16w16_compute_bound_kernel",
+  "glm": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+  "read": "read_nb_kernel",
+  "v9": "v9_beyond_hotloop"
+ },
+ "quick": {
+  "power": 189.39252799223001,
+  "glm": 7.34771092913213,
+  "read": 11.668372762727456,
+  "v9": 189.79735045822866,
+  "power_repeat": 188.90992141439398,
+  "glm_1_1": 97.23872240326753,
+  "glm_2_2": 97.42554092780435,
+  "glm_3_3": 97.42926013195651,
+  "glm_4_4": 97.3381094547487,
+  "read_1_1": 98.88483094365147,
+  "read_2_2": 99.68580849549059,
+  "read_3_3": 99.93705212688789,
+  "read_4_4": 99.901653379805,
+  "v9_1_1": 189.63715701746128,
+  "v9_2_2": 189.77083154756176,
+  "v9_3_3": 189.78332832595947,
+  "v9_4_4": 189.15074235309552
+ }
+}

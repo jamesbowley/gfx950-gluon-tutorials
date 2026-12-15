@@ -1,0 +1,35 @@
+rocprofv3 --kernel-trace --selected-regions --output-format csv -d results/blog/glm5_direct_fig1_dec11/tools/traces/glm5_direct_trace_r0 -o glm5_direct_trace_r0 -- /opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_tools.py --worker {"exp": "tools", "block_s": 5.0, "scale": 1.0, "group": "glm5_direct", "proc": "trace", "conds": ["trace"], "mode": "full", "tag": "glm5_direct_trace_r0", "rounds": 8, "rep": 0, "seed": 0, "rocprof": ["--kernel-trace", "--selected-regions", "--output-format", "csv"], "out": "results/blog/glm5_direct_fig1_dec11/tools", "bdf": "0000:75:00.0", "_wall_proc": 1797018715.8098772}
+W1211 19:51:55.926471   93633 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:55.926527   93633 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000323 sec
+W1211 19:51:55.926697   93633 simple_timer.cpp:55] [rocprofv3] '/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_tools.py --worker {"exp": "tools", "block_s": 5.0, "scale": 1.0, "group": "glm5_direct", "proc": "trace", "conds": ["trace"], "mode": "full", "tag": "glm5_direct_trace_r0", "rounds": 8, "rep": 0, "seed": 0, "rocprof": ["--kernel-trace", "--selected-regions", "--output-format", "csv"], "out": "results/blog/glm5_direct_fig1_dec11/tools", "bdf": "0000:75:00.0", "_wall_proc": 1797018715.8098772}' ::     0.000000 sec
+W1211 19:51:56.949166   93633 tool.cpp:3082] HSA version 1.21.0 initialized (instance=0)
+W1211 19:51:57.899105   93798 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:57.899165   93798 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000383 sec
+W1211 19:51:57.899305   93798 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/bin/hipconfig --version' ::     0.000000 sec
+W1211 19:51:57.994510   93801 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:57.995101   93801 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000858 sec
+W1211 19:51:57.995252   93801 simple_timer.cpp:55] [rocprofv3] 'sh -c -- /opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1211 19:51:58.089373   93804 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:58.089430   93804 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000357 sec
+W1211 19:51:58.089565   93804 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1211 19:51:58.166257   93804 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:58.166309   93804 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000330 sec
+W1211 19:51:58.166470   93804 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1211 19:51:58.240671   93804 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:58.240726   93804 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000327 sec
+W1211 19:51:58.240859   93804 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1211 19:51:58.241981   93804 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.001122 sec
+W1211 19:51:58.242688   93804 simple_timer.cpp:55] [rocprofv3] output generation ::     0.000642 sec
+W1211 19:51:58.242745   93804 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.000741 sec
+W1211 19:51:58.246539   93798 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/bin/hipconfig --version' ::     0.347233 sec
+W1211 19:51:58.247356   93798 simple_timer.cpp:55] [rocprofv3] output generation ::     0.000747 sec
+W1211 19:51:58.247409   93798 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.000834 sec
+[aiter] import [module_aiter_core] under /home/jbowley/repos/aiter/aiter/jit/module_aiter_core.so
+W1211 19:51:58.803454   93823 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1211 19:51:58.803507   93823 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000314 sec
+W1211 19:51:58.803675   93823 simple_timer.cpp:55] [rocprofv3] '/bin/sh /sbin/ldconfig -p' ::     0.000000 sec
+W1211 19:53:51.859644   93633 simple_timer.cpp:55] [rocprofv3] '/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_tools.py --worker {"exp": "tools", "block_s": 5.0, "scale": 1.0, "group": "glm5_direct", "proc": "trace", "conds": ["trace"], "mode": "full", "tag": "glm5_direct_trace_r0", "rounds": 8, "rep": 0, "seed": 0, "rocprof": ["--kernel-trace", "--selected-regions", "--output-format", "csv"], "out": "results/blog/glm5_direct_fig1_dec11/tools", "bdf": "0000:75:00.0", "_wall_proc": 1797018715.8098772}' ::   115.932945 sec
+E1211 19:53:51.970871   93633 output_stream.cpp:111] Opened result file: results/blog/glm5_direct_fig1_dec11/tools/traces/glm5_direct_trace_r0/glm5_direct_trace_r0_kernel_trace.csv
+E1211 19:54:07.479415   93633 output_stream.cpp:111] Opened result file: results/blog/glm5_direct_fig1_dec11/tools/traces/glm5_direct_trace_r0/glm5_direct_trace_r0_agent_info.csv
+W1211 19:54:07.661993   93633 simple_timer.cpp:55] [rocprofv3] output generation ::    15.697573 sec
+W1211 19:54:07.664527   93633 simple_timer.cpp:55] [rocprofv3] tool finalization ::    15.700171 sec

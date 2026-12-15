@@ -1,0 +1,491 @@
+{
+ "exp": "interleave",
+ "group": "both",
+ "grouped": false,
+ "tag": "ratios",
+ "mode": "quick",
+ "seed": 0,
+ "block_s": 3.0,
+ "rounds": 5,
+ "include_v9": true,
+ "rocprof": [
+  "--kernel-trace",
+  "--selected-regions",
+  "--output-format",
+  "csv"
+ ],
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_dec12_repeat_0806",
+ "bdf": "0000:65:00.0",
+ "_wall_proc": 1797062784.5028574,
+ "gpu": {
+  "bdf": "0000:65:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 2,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519010993",
+  "unique_id": "c78319b2accbda03",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "0",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 1674Mhz *\n2: 2400Mhz",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 54.876953125
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "0a5ced4359743f497acd8a1b43fbb895a8b6c6ede7ce119fc92314f112d04f05",
+  "diff_bytes": 50602,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/stop_common.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "pid": 159208,
+ "wall_proc": 1797062784.5028574,
+ "conds": [
+  {
+   "name": "power",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 191.79359078407288
+  },
+  {
+   "name": "glm",
+   "kind": "graph",
+   "n": 576,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "glm": 1
+   },
+   "dispatches_per_replay": 576,
+   "us_estimate": 7.504138681623671
+  },
+  {
+   "name": "read",
+   "kind": "graph",
+   "n": 352,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "read": 1
+   },
+   "dispatches_per_replay": 352,
+   "us_estimate": 11.647224426269531
+  },
+  {
+   "name": "v9",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "v9": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 189.7960603237152
+  },
+  {
+   "name": "power_repeat",
+   "kind": "graph",
+   "n": 32,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1
+   },
+   "dispatches_per_replay": 32,
+   "us_estimate": 191.79359078407288
+  },
+  {
+   "name": "glm_3_1",
+   "kind": "graph",
+   "n": 256,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "glm": 1
+   },
+   "dispatches_per_replay": 256,
+   "us_estimate": 141.31097495555878
+  },
+  {
+   "name": "glm_2_1",
+   "kind": "graph",
+   "n": 192,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "glm": 1
+   },
+   "dispatches_per_replay": 192,
+   "us_estimate": 127.78449058532715
+  },
+  {
+   "name": "glm_1_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 98.2799381017685
+  },
+  {
+   "name": "glm_1_2",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 2
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 71.35415573914845
+  },
+  {
+   "name": "glm_1_3",
+   "kind": "graph",
+   "n": 256,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 3
+   },
+   "dispatches_per_replay": 256,
+   "us_estimate": 53.062804043293
+  },
+  {
+   "name": "glm_1_4",
+   "kind": "graph",
+   "n": 160,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 4
+   },
+   "dispatches_per_replay": 160,
+   "us_estimate": 45.68201303482056
+  },
+  {
+   "name": "glm_1_8",
+   "kind": "graph",
+   "n": 288,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 8
+   },
+   "dispatches_per_replay": 288,
+   "us_estimate": 27.992380989922417
+  },
+  {
+   "name": "glm_1_16",
+   "kind": "graph",
+   "n": 544,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 16
+   },
+   "dispatches_per_replay": 544,
+   "us_estimate": 18.375987515730017
+  },
+  {
+   "name": "glm_1_26",
+   "kind": "graph",
+   "n": 864,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "glm": 26
+   },
+   "dispatches_per_replay": 864,
+   "us_estimate": 14.313786118118852
+  },
+  {
+   "name": "read_3_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "read": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 143.10643076896667
+  },
+  {
+   "name": "read_2_1",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "read": 1
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 128.82657845815024
+  },
+  {
+   "name": "read_1_1",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 1
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 100.01680999994278
+  },
+  {
+   "name": "read_1_2",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 2
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 70.29832402865092
+  },
+  {
+   "name": "read_1_3",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 3
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 55.795006453990936
+  },
+  {
+   "name": "read_1_4",
+   "kind": "graph",
+   "n": 160,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 4
+   },
+   "dispatches_per_replay": 160,
+   "us_estimate": 47.52902388572693
+  },
+  {
+   "name": "read_1_8",
+   "kind": "graph",
+   "n": 288,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 8
+   },
+   "dispatches_per_replay": 288,
+   "us_estimate": 31.631016068988377
+  },
+  {
+   "name": "read_1_16",
+   "kind": "graph",
+   "n": 544,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "read": 16
+   },
+   "dispatches_per_replay": 544,
+   "us_estimate": 22.24740561316995
+  },
+  {
+   "name": "v9_3_1",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 3,
+    "v9": 1
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 186.4745020866394
+  },
+  {
+   "name": "v9_2_1",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 2,
+    "v9": 1
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 186.09108527501425
+  },
+  {
+   "name": "v9_1_1",
+   "kind": "graph",
+   "n": 64,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 1
+   },
+   "dispatches_per_replay": 64,
+   "us_estimate": 186.26169860363007
+  },
+  {
+   "name": "v9_1_2",
+   "kind": "graph",
+   "n": 96,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 2
+   },
+   "dispatches_per_replay": 96,
+   "us_estimate": 186.3306760787964
+  },
+  {
+   "name": "v9_1_3",
+   "kind": "graph",
+   "n": 128,
+   "gap_s": null,
+   "probe_n": null,
+   "counts": {
+    "power": 1,
+    "v9": 3
+   },
+   "dispatches_per_replay": 128,
+   "us_estimate": 187.00669705867767
+  }
+ ],
+ "warm": {
+  "settled": true,
+  "rounds": 2,
+  "seconds": 162.329127707,
+  "checks": [
+   {
+    "t_s": 81.15094347999548,
+    "W_s": 10.0,
+    "k": 1,
+    "diff_pct": null,
+    "ppt": 0.0
+   },
+   {
+    "t_s": 162.3286385750107,
+    "W_s": 33.0,
+    "k": 1,
+    "diff_pct": 0.06174784554644486,
+    "ppt": 0.8570337427469725
+   }
+  ],
+  "ppt": 0.8570337427469725
+ },
+ "t_ref_ns": 135842222325721,
+ "wall_start": 1797062794.1623693,
+ "wall_end": 1797063362.4338744,
+ "entries": 62983,
+ "blocks": 189,
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:65:00.0"
+ },
+ "clock_state_end": {
+  "perf_level": "auto",
+  "od_sclk_min_mhz": 500,
+  "od_sclk_max_mhz": 2400,
+  "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+  "pp_dpm_fclk": "0: 1250Mhz",
+  "pp_dpm_mclk": "0: 2000Mhz *",
+  "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+ },
+ "socket_c_end": 42.7490234375,
+ "skip_s": 1.0,
+ "prefixes": {
+  "power": "_gemm_a16w16_compute_bound_kernel",
+  "glm": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+  "read": "read_nb_kernel",
+  "v9": "v9_beyond_hotloop"
+ },
+ "quick": {
+  "power": 189.0283968550126,
+  "glm": 7.332444288661806,
+  "read": 11.675618091861267,
+  "v9": 189.32654764047268,
+  "power_repeat": 189.20519106047703,
+  "glm_3_1": 143.04513575667042,
+  "glm_2_1": 127.8766501223904,
+  "glm_1_1": 97.4194543205634,
+  "glm_1_2": 67.06712037509536,
+  "glm_1_3": 51.61194317432209,
+  "glm_1_4": 42.6249516915155,
+  "glm_1_8": 26.929647506801746,
+  "glm_1_16": 17.718888678407755,
+  "glm_1_26": 13.87273311747391,
+  "read_3_1": 144.0482300282117,
+  "read_2_1": 129.27916517937518,
+  "read_1_1": 98.98563249603878,
+  "read_1_2": 70.02551315382867,
+  "read_1_3": 55.305449120861525,
+  "read_1_4": 46.37001095657406,
+  "read_1_8": 30.841609992124752,
+  "read_1_16": 21.90755922467641,
+  "v9_3_1": 189.0686557374217,
+  "v9_2_1": 189.67586951252161,
+  "v9_1_1": 189.35362212091277,
+  "v9_1_2": 189.56143744444495,
+  "v9_1_3": 189.31320621247636
+ }
+}

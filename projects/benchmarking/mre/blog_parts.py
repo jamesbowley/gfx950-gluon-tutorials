@@ -96,6 +96,62 @@ def summary(out):
     print("\n".join(L))
 
 
+def _per_gpu(out):
+    """{kernel: {bdf: dict(us, clk, slowest, w, ppt)}}: the mean over a GPU's processes (the recipe's
+    one-process gemm_pb from the dobench group as 'gemm_pb (one process)')."""
+    acc = {}
+    for m in bc.runs(out):
+        rws = [r for r in bc.block_rows(*bc.load(out, m["tag"])) if r["round"] >= 0]
+        for c, u in m["quick"].items():
+            k = "gemm_pb (one process)" if m["group"] == "dobench" else m["group"]
+            if m["group"] == "dobench" and c != "recipe":
+                continue
+            rc = [r for r in rws if r["cond"] == c] or rws
+            acc.setdefault(k, {}).setdefault(m["gpu"]["bdf"], []).append(
+                dict(us=u, **{f: np.mean([r[f] for r in rc]) for f in ("clk_mhz", "clk_slowest_mhz", "socket_w", "ppt")}))
+    return {k: {b: {f: float(np.mean([x[f] for x in v])) for f in v[0]} for b, v in per.items()} for k, per in acc.items()}
+
+
+def compare(old, new, path, labels=("8 Dec, PMFW 04.86.11.02", "11 Dec, PMFW 04.86.18.00, changed settings")):
+    """Per kernel and GPU, the time per dispatch of two runs of this script side by side (figure) and a
+    table (path with .md)."""
+    import matplotlib.pyplot as plt
+    a, b = _per_gpu(old), _per_gpu(new)
+    ks = [k for k in KERNELS + ["gemm_pb (one process)"] if k in a and k in b]
+    fig, axs = plt.subplots(1, len(ks), figsize=(4.2 * len(ks), 4.6), squeeze=False)
+    L = [f"# Per-GPU kernel times: {labels[0]} against {labels[1]}", "",
+         f"`{old}` against `{new}`. Mean over each GPU's processes; change: + is slower.", ""]
+    for ax, k in zip(axs[0], ks):
+        gpus = sorted(set(a[k]) & set(b[k]))
+        x = np.arange(len(gpus))
+        ua, ub = np.array([a[k][g]["us"] for g in gpus]), np.array([b[k][g]["us"] for g in gpus])
+        ax.bar(x - 0.2, ua, 0.4, color="tab:blue", label=labels[0])
+        ax.bar(x + 0.2, ub, 0.4, color="tab:green", label=labels[1])
+        d = 100 * (ub / ua - 1)
+        for xi, u, di in zip(x, np.maximum(ua, ub), d):
+            ax.text(xi, u, f"{di:+.1f}", ha="center", va="bottom", fontsize=7)
+        lo, hi = min(ua.min(), ub.min()), max(ua.max(), ub.max())
+        ax.set(ylim=(lo - 0.06 * hi, hi * 1.04), xticks=x, ylabel="time per dispatch (us)",
+               title=f"{k}\nmean change {d.mean():+.2f}% (labels: % per GPU)")
+        ax.set_xticklabels([g.split(":")[1] for g in gpus])
+        ax.set_xlabel("GPU (PCI bus)")
+        ax.grid(axis="y", alpha=0.3)
+        L += [f"## {k}: mean change {d.mean():+.2f}%", ""]
+        L += sc.md_table(["GPU", "us before", "us now", "change %", "clock MHz before / now",
+                          "slowest XCD MHz before / now", "socket W before / now", "PPT before / now"],
+                         [[g, f"{a[k][g]['us']:.3f}", f"{b[k][g]['us']:.3f}", f"{di:+.2f}",
+                           f"{a[k][g]['clk_mhz']:.0f} / {b[k][g]['clk_mhz']:.0f}",
+                           f"{a[k][g]['clk_slowest_mhz']:.0f} / {b[k][g]['clk_slowest_mhz']:.0f}",
+                           f"{a[k][g]['socket_w']:.0f} / {b[k][g]['socket_w']:.0f}",
+                           f"{a[k][g]['ppt']:.2f} / {b[k][g]['ppt']:.2f}"] for g, di in zip(gpus, d)]) + [""]
+    axs[0, 0].legend(fontsize=7.5, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+    open(os.path.splitext(path)[0] + ".md", "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def main():
     spec = sc.worker_spec()
     if spec is not None:
@@ -106,7 +162,10 @@ def main():
     ap.add_argument("--gpus", help="HIP indices: one instance per GPU, all at once")
     ap.add_argument("--procs", type=int, default=PROCS)
     ap.add_argument("--one", action="store_true", help="(internal) run this GPU's specs")
+    ap.add_argument("--compare", metavar="OLD", help="plot OLD's per-GPU times against --out's (compare_<OLD>.png)")
     a = ap.parse_args()
+    if a.compare:
+        return compare(a.compare, a.out, os.path.join(a.out, f"compare_{os.path.basename(a.compare.rstrip('/'))}.png"))
     if a.gpus:
         args = [x for x in sys.argv[1:] if not x.startswith("--gpus") and x != a.gpus]
         ps = []

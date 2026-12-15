@@ -46,6 +46,8 @@ KERNELS = {
     "read64": dict(kernel="read64", overrides={}),
     "skinny64": dict(kernel="skinny64", overrides={}),
     "gemm_pb": dict(kernel="gemm_pb", overrides={}),
+    **{k: dict(kernel=k, overrides={}) for k in bc.MODEL_KERNELS},
+    "glm5_direct": dict(kernel="glm5_m64", overrides={}),
 }
 METHODS = ["graph", "dobench", "cudagraph", "proton", "events_each", "events_loop", "trace"]
 PROCS = dict(main=["graph", "dobench", "cudagraph", "events_each", "events_loop"], proton=["graph", "proton"],
@@ -56,7 +58,7 @@ LABELS = dict(graph="graph replay (reference)", dobench="do_bench", cudagraph="d
 CALL_S = 0.1
 ROCPROF = ["--kernel-trace", "--selected-regions", "--output-format", "csv"]
 GROUPS = {g: dict(kernel=k["kernel"], conds=METHODS, baseline="graph",
-                  label=k["overrides"].get("label", sc.KERNELS[k["kernel"]]["label"]) + ".")
+                  label=k["overrides"].get("label", bc.kernel_spec(k["kernel"])["label"]) + ".")
           for g, k in KERNELS.items()}
 
 
@@ -73,14 +75,45 @@ def proton_preinit():
     proton.finalize(proton.start(os.path.join(d, "p"), context="shadow", data="tree"))
 
 
+def direct_glm5_launch(wrapper):
+    """Bind the compiled split-K=1 kernel once, outside all timers."""
+    from functools import partial
+    import importlib
+    from unittest.mock import patch
+    import torch
+
+    gfx = importlib.import_module("aiter.ops.flydsl.kernels.gemm_a16w16_gfx950")
+    original = gfx.run_cached
+    captured = []
+
+    def bind(*args, **kw):
+        compiled = original(*args, **kw)
+        captured.append((compiled, kw["dispatch_args"]))
+        return compiled
+
+    with patch.object(gfx, "run_cached", bind):
+        wrapper()
+    (compiled, args), = captured
+    assert args[-3] == 1 and args[-1] == torch.cuda.current_stream()
+    fixed = partial(compiled, *args)
+    # do_bench_cudagraph creates its own warmup and capture streams. Preserve
+    # its actual stream; split-K=1 does not use the two scratch buffers.
+    prefix = partial(compiled, *args[:-1])
+    return fixed, lambda: prefix(torch.cuda.current_stream())
+
+
 def build(spec):
     if "proton" in spec["conds"]:
         proton_preinit()
     import torch
     import triton.testing as tt
     k = KERNELS[spec["group"]]
-    graph, info = bc.kernel_cond("graph", k["kernel"], seed=spec["seed"], **k["overrides"])
+    post_init = sc.flush_read if k["kernel"] in bc.MODEL_KERNELS else None
+    graph, info = bc.kernel_cond("graph", k["kernel"], seed=spec["seed"], post_init=post_init, **k["overrides"])
     one = graph.keep[0]
+    graph_one = one
+    if spec["group"] == "glm5_direct":
+        one, graph_one = direct_glm5_launch(one)
     est_us = float(graph.meta["us_estimate"])
     n = max(1, int(round(CALL_S * 1e6 / est_us)))
     Ev = lambda: torch.cuda.Event(enable_timing=True)
@@ -129,7 +162,7 @@ def build(spec):
         return [w]
 
     calls = dict(dobench=lambda: tt.do_bench(one, return_mode="all"),
-                 cudagraph=lambda: tt.do_bench_cudagraph(one, return_mode="all"),
+                 cudagraph=lambda: tt.do_bench_cudagraph(graph_one, return_mode="all"),
                  proton=lambda: tt.do_bench_proton(one, return_mode="all"),
                  events_each=events_each, events_loop=events_loop, trace=trace)
     conds = []
@@ -147,7 +180,7 @@ def build(spec):
 # the specs
 # ---------------------------------------------------------------------------------------
 def specs(a):
-    groups = a.groups.split(",") if a.groups else list(KERNELS)
+    groups = a.groups.split(",") if a.groups else [g for g, k in KERNELS.items() if k["kernel"] not in bc.MODEL_KERNELS]
     base = dict(exp="tools", block_s=a.block_s, scale=a.scale)
     out = []
     if not a.full:
@@ -158,7 +191,7 @@ def specs(a):
                                 rounds=a.rounds, seed=a.seed, rocprof=ROCPROF if p == "trace" else None))
         return out
     meths = a.conds.split(",") if a.conds else METHODS
-    for r in range(a.reps):
+    for r in range(a.rep_start, a.rep_start + a.reps):
         block = [dict(base, group=g, proc=c, conds=[c], mode="full", tag=f"{g}_{c}_r{r}{a.suffix}", rounds=a.rounds_full,
                       rep=r, seed=a.seed + r, rocprof=ROCPROF if c == "trace" else None)
                  for g in groups for c in meths]
@@ -346,7 +379,8 @@ def summary(out):
         L += sc.md_table(["method", "runs", "us", "SD between runs %", "vs graph % (95%)", "verdict"], tab) + [""]
         means = {c: float(np.mean(v)) for c, v in vals.items() if v and np.isfinite(np.mean(v))}
         med = float(np.median(list(means.values())))
-        full_rows[g] = {c: dict(us=u, pct_of_median=100 * u / med) for c, u in means.items()}
+        full_rows[g] = {c: dict(us=u, pct_of_median=100 * u / med, runs=len(vals[c]))
+                        for c, u in means.items()}
         full_rows[g]["_spread_pct"] = 100 * (max(means.values()) / min(means.values()) - 1)
         full_rows[g]["_median_us"] = med
         whole = [whole_stats(m, "events_each") for m in ms if cond_names(m)[0] == "events_each"]
@@ -387,6 +421,44 @@ def smoke():
         torch.cuda.empty_cache()
 
 
+def compare(old, new, path, labels=("8-9 Dec, PMFW 04.86.11.02", "11 Dec, PMFW 04.86.18.00, changed settings")):
+    """Per kernel and method, each method's own time (quick mode, summary.json) of two runs side by side
+    (figure) and a table (path with .md)."""
+    import matplotlib.pyplot as plt
+    a = json.load(open(os.path.join(old, "summary.json")))["quick"]
+    b = json.load(open(os.path.join(new, "summary.json")))["quick"]
+    ks = [k for k in KERNELS if k in a and k in b]
+    fig, axs = plt.subplots(1, len(ks), figsize=(4.6 * len(ks), 4.8), squeeze=False)
+    L = [f"# The timing methods: {labels[0]} against {labels[1]}", "",
+         f"`{old}` against `{new}`. Quick mode, each method's own time; change: + is slower.", ""]
+    for ax, k in zip(axs[0], ks):
+        ms = [m for m in METHODS if m in a[k] and m in b[k]]
+        x = np.arange(len(ms))
+        ua, ub = np.array([a[k][m]["us"] for m in ms]), np.array([b[k][m]["us"] for m in ms])
+        ax.bar(x - 0.2, ua, 0.4, color="tab:blue", label=labels[0])
+        ax.bar(x + 0.2, ub, 0.4, color="tab:green", label=labels[1])
+        d = 100 * (ub / ua - 1)
+        for xi, u, di in zip(x, np.maximum(ua, ub), d):
+            ax.text(xi, u, f"{di:+.1f}", ha="center", va="bottom", fontsize=7)
+        ax.set(xticks=x, ylabel="us per kernel (each method's own)", ylim=(0, 1.12 * max(ua.max(), ub.max())),
+               title=f"{GROUPS[k]['label'].rstrip('.')}\ngraph replay {d[0]:+.2f}% (labels: % per method)")
+        ax.set_xticklabels([LABELS[m].replace(" (reference)", "") for m in ms], rotation=40, ha="right", fontsize=7.5)
+        ax.grid(axis="y", alpha=0.3)
+        L += [f"## {k}: graph replay {d[0]:+.2f}%", ""]
+        L += sc.md_table(["method", "us before", "us now", "change %", "clock MHz before / now",
+                          "socket W before / now", "PPT before / now"],
+                         [[LABELS[m], f"{a[k][m]['us']:.3f}", f"{b[k][m]['us']:.3f}", f"{di:+.2f}",
+                           f"{a[k][m]['clk_mhz']:.0f} / {b[k][m]['clk_mhz']:.0f}",
+                           f"{a[k][m]['socket_w']:.0f} / {b[k][m]['socket_w']:.0f}",
+                           f"{a[k][m]['ppt']:.2f} / {b[k][m]['ppt']:.2f}"] for m, di in zip(ms, d)]) + [""]
+    axs[0, 0].legend(fontsize=7.5, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+    open(os.path.splitext(path)[0] + ".md", "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def main():
     spec = sc.worker_spec()
     if spec is not None:
@@ -395,13 +467,19 @@ def main():
         return
     ap = bc.arg_parser("tools")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--rep-start", type=int, default=0, help="first repeat index (for sharding full runs)")
+    ap.add_argument("--run-only", action="store_true", help="leave aggregation for a later --summary run")
+    ap.add_argument("--compare", metavar="OLD", help="plot OLD's quick-mode times against --out's (compare_<OLD>.png)")
     a = ap.parse_args()
+    if a.compare:
+        return compare(a.compare, a.out, os.path.join(a.out, f"compare_{os.path.basename(a.compare.rstrip('/'))}.png"))
     if a.smoke:
         smoke()
         return
     if not a.summary:
         bc.run_specs(__file__, specs(a), a.out)
-    summary(a.out)
+    if not a.run_only:
+        summary(a.out)
 
 
 if __name__ == "__main__":

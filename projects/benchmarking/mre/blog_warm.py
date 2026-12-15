@@ -2,9 +2,8 @@
 
 Per kernel, in one process with the paired-block protocol of blog_common (baseline rotating):
   rotating   the per-tensor rotating ring (512 MiB between two uses of a copy) as a 4 ms graph
-  one_set    the same graph shape on the ring's first set of buffers only, so from the second dispatch on its
-             data can come from the caches
-The firmware's HBM traffic per dispatch shows where the data came from.
+  one_set    a separately sized graph on the ring's first set of buffers only
+Estimate HBM bytes per dispatch from the firmware's bandwidth and the event time per dispatch.
 
     HIP_VISIBLE_DEVICES=7 python3 blog_warm.py          # ~6 min -> results/blog/warm/
     python3 blog_warm.py --summary
@@ -14,13 +13,18 @@ import blog_common as bc
 import stop_common as sc
 
 KERNELS = ["gemm_pb", "gemm_lp", "read64"]
-GROUPS = {k: dict(kernel=k, conds=["rotating", "one_set"], baseline="rotating", label=sc.KERNELS[k]["label"] + ".")
-          for k in KERNELS}
+GROUPS = {k: dict(kernel=k, conds=["rotating", "one_set"], baseline="rotating", label=bc.kernel_spec(k)["label"] + ".")
+          for k in [*KERNELS, *bc.MODEL_KERNELS]}
+GROUPS["read1m"] = dict(GROUPS["read64"], label="1 MiB read.", overrides=dict(nbytes=sc.MIB))
 
 
 def build(spec):
     k = spec["group"]
-    rot, info = bc.kernel_cond("rotating", k, seed=spec["seed"])
+    post_init = sc.flush_read if k in bc.MODEL_KERNELS else None
+    group = GROUPS[k]
+    rot, info = bc.kernel_cond("rotating", group["kernel"], seed=spec["seed"], post_init=post_init,
+                               **group.get("overrides", {}))
+    rot.meta["kernel"] = k
     conds = []
     for c in spec["conds"]:
         if c == "rotating":
@@ -44,6 +48,6 @@ def extra(g, m, res):
 
 if __name__ == "__main__":
     bc.main(__file__, "warm", GROUPS, build, "A warm cache against a rotating ring (MI355X)",
-            intro=["one_set replays the same graph on one set of buffers. HBM bytes per dispatch over the bytes the "
-                   "kernel moves: about 1 when every byte comes from HBM, lower when the caches serve it."],
-            label="condition", extra=extra)
+            intro=["one_set replays on the first set of buffers. Estimated HBM bytes per dispatch are the measured "
+                   "GPU-wide HBM bandwidth times the mean time per dispatch, not a per-kernel counter."],
+            label="condition", extra=extra, add_args=lambda p: p.set_defaults(groups=",".join(KERNELS)))

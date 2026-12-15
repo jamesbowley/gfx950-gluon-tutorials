@@ -1,0 +1,118 @@
+{
+ "exp": "naive",
+ "group": "glm5_direct",
+ "method": "dobench",
+ "proc": "dobench",
+ "mode": "naive",
+ "rep": 9,
+ "seed": 9,
+ "tag": "glm5_direct_dobench_r9",
+ "rocprof": null,
+ "n": 13534,
+ "idle_s": 60.0,
+ "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/naive10",
+ "bdf": "0000:f5:00.0",
+ "_wall_proc": 1797318969.5059702,
+ "gpu": {
+  "bdf": "0000:f5:00.0",
+  "hip_visible_devices": null,
+  "amd_smi_index": 7,
+  "product": "AMD Instinct MI355 OAM",
+  "serial": "692519010840",
+  "unique_id": "7ec180eaa50861a1",
+  "vbios": "113-M355-01-1K1-040C",
+  "vbios_build": "00193069",
+  "power_cap_w": 1400.0,
+  "numa_node": "1",
+  "clock_state": {
+   "perf_level": "auto",
+   "od_sclk_min_mhz": 500,
+   "od_sclk_max_mhz": 2400,
+   "pp_dpm_sclk": "0: 500Mhz \n1: 2400Mhz *",
+   "pp_dpm_fclk": "0: 1250Mhz",
+   "pp_dpm_mclk": "0: 2000Mhz *",
+   "pp_od_clk_voltage": "OD_SCLK:\n0: 500Mhz\n1: 2400Mhz"
+  },
+  "socket_c": 41.34765625
+ },
+ "git": {
+  "commit": "5235fed9a3cf7d8cc28ba0eb91ab5abea99781d4",
+  "diff_sha256": "0a5ced4359743f497acd8a1b43fbb895a8b6c6ede7ce119fc92314f112d04f05",
+  "diff_bytes": 50602,
+  "modified": [
+   " M projects/benchmarking/mre/blog_cgflip.py",
+   " M projects/benchmarking/mre/blog_common.py",
+   " M projects/benchmarking/mre/blog_dobench.py",
+   " M projects/benchmarking/mre/blog_neighbours.py",
+   " M projects/benchmarking/mre/blog_parts.py",
+   " M projects/benchmarking/mre/blog_strip.py",
+   " M projects/benchmarking/mre/blog_tools.py",
+   " M projects/benchmarking/mre/blog_warm.py",
+   " M projects/benchmarking/mre/power_limit.py",
+   " M projects/benchmarking/mre/stop_common.py",
+   " M projects/benchmarking/mre/timing_common/kernels.py",
+   " M projects/benchmarking/mre/timing_common/rotation.py"
+  ]
+ },
+ "env": {
+  "host": "smci355-ccs-aus-m01-29",
+  "torch": "2.13.0+rocm7.14.0",
+  "triton": "3.9.0",
+  "gpu": "AMD Instinct MI355X",
+  "bdf": "0000:f5:00.0"
+ },
+ "kernel_name": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+ "info": {
+  "kernel": "flydsl_gemm",
+  "name": "hgemm_bf16_t32x32x64x8_ks1_w2x2x1_gm0_bias0_lnt_pft",
+  "grid": 256,
+  "flops": 1073741824,
+  "bytes": 17563648,
+  "dtype": "torch.bfloat16",
+  "config": {
+   "block_m": 32,
+   "block_n": 32,
+   "block_k": 64,
+   "stages": 8,
+   "split_k": 1,
+   "m_waves": 2,
+   "n_waves": 2,
+   "k_waves": 1,
+   "group_m": 0
+  }
+ },
+ "result": {
+  "us": 12.326985551665947,
+  "samples": 1723,
+  "median_us": 12.120000086724758,
+  "min_us": 9.279999881982803,
+  "max_us": 20.880000665783882
+ },
+ "window_s": [
+  1.47e-06,
+  0.103604196
+ ],
+ "pm": {
+  "socket_w": 748.6583281296951,
+  "xcd_w": 224.71683252774753,
+  "hbm_w": 197.03410764840933,
+  "ppt": 0.0,
+  "clk_mhz": 2244.655284001277,
+  "clk_slowest_mhz": 1874.1941293569712,
+  "socket_c": 41.14533879206731,
+  "xcd_c": 28.721153846153847,
+  "hbm_c": 34.84615384615385,
+  "limit_w": 1400.0,
+  "dram_gbps": 3555.8732065054087,
+  "fclk_mhz": 1499.9951171875,
+  "uclk_mhz": 1999.99609375,
+  "aid_w": 195.57618324573224,
+  "busy_min": 93.18960336538461,
+  "ppt_limit_mhz": 2399.990234375,
+  "windows": 104
+ },
+ "socket_c_start": 40.7880859375,
+ "conds": [
+  "dobench"
+ ]
+}

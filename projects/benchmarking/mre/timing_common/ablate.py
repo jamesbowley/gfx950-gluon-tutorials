@@ -19,6 +19,8 @@ Variants:
                     tiles, so the loop's MFMAs read real data (MI450's "no loop loads")
   loop_mfma_only    the main loop's async copies and LDS reads deleted (the loop's operand registers are
                     then not refilled: they hold whatever they held)
+  loop_no_lds       only the main loop's LDS reads deleted: the async copies still run, and the loop's
+                    MFMAs reuse the operand registers the prologue filled with the real first tiles
   no_global_rand    no_global, plus a fill of the workgroup's LDS with pseudo-random finite FP16 values at
                     kernel entry (lds_fill): the same loads deleted as no_global, but the MFMAs read
                     random operands instead of stale ones.
@@ -49,10 +51,10 @@ import types
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.path.join(HERE, "_gen", "ablate")
 VARIANTS = ("full", "reassembled", "no_global", "no_lds", "mfma_only", "loop_no_global", "loop_mfma_only",
-            "no_global_rand", "full_fill")
+            "loop_no_lds", "no_global_rand", "full_fill")
 DELETES = dict(full=(), reassembled=(), no_global=("global",), no_lds=("lds",), mfma_only=("global", "lds"),
                loop_no_global=("loop_global",), loop_mfma_only=("loop_global", "loop_lds"),
-               no_global_rand=("global",), full_fill=())
+               loop_no_lds=("loop_lds",), no_global_rand=("global",), full_fill=())
 FILLS_LDS = ("no_global_rand", "full_fill")
 _ENTRY = re.compile(r"^\.LBB0_0:")
 _LOOP = re.compile(r"^(\.LBB\d+_\d+):.*Loop Header")

@@ -1,0 +1,35 @@
+rocprofv3 --kernel-trace --selected-regions --output-format csv -d /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_below_limit_dec14_repeat/traces/ratios -o ratios -- /opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_interleave.py --worker {"exp": "interleave", "group": "both", "grouped": false, "tag": "ratios", "mode": "quick", "seed": 0, "block_s": 3.0, "rounds": 5, "include_v9": false, "below_limit": true, "rocprof": ["--kernel-trace", "--selected-regions", "--output-format", "csv"], "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_below_limit_dec14_repeat", "bdf": "0000:65:00.0", "_wall_proc": 1797260782.186875}
+W1214 15:06:22.309918  230734 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:22.309978  230734 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000335 sec
+W1214 15:06:22.310166  230734 simple_timer.cpp:55] [rocprofv3] '/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_interleave.py --worker {"exp": "interleave", "group": "both", "grouped": false, "tag": "ratios", "mode": "quick", "seed": 0, "block_s": 3.0, "rounds": 5, "include_v9": false, "below_limit": true, "rocprof": ["--kernel-trace", "--selected-regions", "--output-format", "csv"], "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_below_limit_dec14_repeat", "bdf": "0000:65:00.0", "_wall_proc": 1797260782.186875}' ::     0.000000 sec
+W1214 15:06:23.318737  230734 tool.cpp:3082] HSA version 1.21.0 initialized (instance=0)
+W1214 15:06:24.272454  230983 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:24.272514  230983 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000318 sec
+W1214 15:06:24.272699  230983 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/bin/hipconfig --version' ::     0.000000 sec
+W1214 15:06:24.366473  230999 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:24.366533  230999 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000344 sec
+W1214 15:06:24.366719  230999 simple_timer.cpp:55] [rocprofv3] 'sh -c -- /opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1214 15:06:24.461848  231002 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:24.461907  231002 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000335 sec
+W1214 15:06:24.462047  231002 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1214 15:06:24.558063  231002 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:24.558118  231002 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000349 sec
+W1214 15:06:24.558253  231002 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1214 15:06:24.634892  231002 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:24.634946  231002 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000323 sec
+W1214 15:06:24.635121  231002 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.000000 sec
+W1214 15:06:24.636327  231002 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/llvm/bin/clang++ --version' ::     0.001206 sec
+W1214 15:06:24.637086  231002 simple_timer.cpp:55] [rocprofv3] output generation ::     0.000678 sec
+W1214 15:06:24.637148  231002 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.000788 sec
+W1214 15:06:24.641379  230983 simple_timer.cpp:55] [rocprofv3] '/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/bin/hipconfig --version' ::     0.368680 sec
+W1214 15:06:24.642212  230983 simple_timer.cpp:55] [rocprofv3] output generation ::     0.000754 sec
+W1214 15:06:24.642272  230983 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.000858 sec
+[aiter] import [module_aiter_core] under /home/jbowley/repos/aiter/aiter/jit/module_aiter_core.so
+W1214 15:06:25.196641  231021 tool.cpp:3035] rocprofv3 is only recording profiling data within regions of code surrounded by roctxProfilerResume(0)/roctxProfilerPause
+W1214 15:06:25.196697  231021 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.000315 sec
+W1214 15:06:25.196880  231021 simple_timer.cpp:55] [rocprofv3] '/bin/sh /sbin/ldconfig -p' ::     0.000000 sec
+W1214 15:09:20.740737  230734 simple_timer.cpp:55] [rocprofv3] '/opt/venv/bin/python3 /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/blog_interleave.py --worker {"exp": "interleave", "group": "both", "grouped": false, "tag": "ratios", "mode": "quick", "seed": 0, "block_s": 3.0, "rounds": 5, "include_v9": false, "below_limit": true, "rocprof": ["--kernel-trace", "--selected-regions", "--output-format", "csv"], "out": "/home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_below_limit_dec14_repeat", "bdf": "0000:65:00.0", "_wall_proc": 1797260782.186875}' ::   178.430570 sec
+E1214 15:09:20.760683  230734 output_stream.cpp:111] Opened result file: /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_below_limit_dec14_repeat/traces/ratios/ratios_kernel_trace.csv
+E1214 15:09:22.572825  230734 output_stream.cpp:111] Opened result file: /home/jbowley/repos/gfx950-gluon-tutorials/projects/benchmarking/mre/results/blog/interleave_below_limit_dec14_repeat/traces/ratios/ratios_agent_info.csv
+W1214 15:09:22.591272  230734 simple_timer.cpp:55] [rocprofv3] output generation ::     1.836518 sec
+W1214 15:09:22.593869  230734 simple_timer.cpp:55] [rocprofv3] tool finalization ::     1.839138 sec

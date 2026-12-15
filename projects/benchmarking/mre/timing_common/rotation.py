@@ -42,12 +42,36 @@ def copies(nbytes, min_copies=MIN_COPIES, cap=CAP):
 
 FILLS = ("randn", "zeros", "ones", "trig", "uniform", "hpl")
 EXTRA_FILLS = ("binary", "relu")  # blog_fills_sparse.py; not part of blog_fills.py's sweep
+# blog_fills_model.py: activation statistics of real layers, and the padding rows of a ragged (MoE) GEMM
+RELU_SHIFT = dict(relu90=1.2815516, relu97=1.8807936)   # the normal quantiles that leave 10% and 3% nonzero
+RELU2_SHIFT = dict(relu2_50=0.0, relu2_90=1.2815516)    # squared ReLU (Nemotron-H, Nemotron-4), same zeros
+PAD_FRAC = dict(pad25z=0.25, pad50z=0.5, pad25r=0.25, pad50r=0.5)
+PAD_ROWS = 256   # gemm_pb's tile height: the padding is the last rows of every tile, as at an expert's end
+MODEL_FILLS = tuple(RELU_SHIFT) + tuple(RELU2_SHIFT) + ("swiglu",) + tuple(PAD_FRAC)
 
 
 def fill(name, shape, dtype, how, device="cuda"):
     """A new tensor initialised as `how`: randn (normal), zeros, ones, trig (hipBLASLt's trig_float:
     sin of the element index for every tensor but B, cos for B), uniform (-1 to 1) or hpl (-0.5 to 0.5,
-    hipBLASLt's hpl). Seed it first for the random ones."""
+    hipBLASLt's hpl). Seed it first for the random ones. "a/b" fills A as a and every other tensor as b."""
+    if "/" in how:
+        how = how.split("/")[0 if name == "A" else 1]
+    if how in RELU_SHIFT:   # a ReLU whose pre-activations sit below zero, as in a trained network
+        return (torch.randn(shape, device=device, dtype=torch.float32) - RELU_SHIFT[how]).clamp_(min=0).to(dtype)
+    if how in RELU2_SHIFT:
+        return (torch.randn(shape, device=device, dtype=torch.float32) - RELU2_SHIFT[how]).clamp_(min=0).square_().to(dtype)
+    if how == "swiglu":     # silu(gate) * up on normal pre-activations: few exact zeros, many small values
+        g, u = torch.randn((2, *shape), device=device, dtype=torch.float32)
+        return (torch.nn.functional.silu(g) * u).to(dtype)
+    if how in PAD_FRAC:     # z: padding rows read as zeros (masked loads); r: they repeat the tile's first rows
+        x = torch.randn(shape, device=device, dtype=dtype)
+        t = x.view(-1, PAD_ROWS, shape[-1])
+        v = PAD_ROWS - int(PAD_ROWS * PAD_FRAC[how])
+        if how.endswith("z"):
+            t[:, v:].zero_()
+        else:
+            t[:, v:].copy_(t[:, :PAD_ROWS - v])
+        return x
     if how == "randn":
         return torch.randn(shape, device=device, dtype=dtype)
     if how == "zeros":
@@ -64,12 +88,12 @@ def fill(name, shape, dtype, how, device="cuda"):
         return torch.randint(0, 2, shape, device=device).to(dtype)
     if how == "relu":    # normal with the negatives set to zero, as after a ReLU (about half zeros)
         return torch.randn(shape, device=device, dtype=dtype).clamp_(min=0)
-    raise ValueError(f"fill {how!r}, expected one of {FILLS + EXTRA_FILLS}")
+    raise ValueError(f"fill {how!r}, expected one of {FILLS + EXTRA_FILLS + MODEL_FILLS}")
 
 
 def tensors_of(spec):
     """{name: (shape, dtype, filled)} of one dispatch of a stop_common.KERNELS entry."""
-    if spec["kind"] in ("gemm", "square"):
+    if spec["kind"] in ("gemm", "square", "flydsl_gemm"):
         M, N, K = spec["M"], spec["N"], spec["K"]
         dt = getattr(torch, spec.get("dtype", "float16"))
         return dict(A=((M, K), dt, True), B=((N, K), dt, True), C=((M, N), dt, False))
@@ -82,10 +106,46 @@ def launch_of(spec, t):
     """(launch, check, info) of one dispatch on the tensors t."""
     if spec["kind"] == "gemm":
         return kernels.make_skinny(spec["K"], M=spec["M"], N=spec["N"], tile=spec["tile"], hints=spec.get("hints"),
-                                   x=t["A"], w=t["B"], y=t["C"])
+                                   x=t["A"], w=t["B"], y=t["C"], variants=spec.get("variants", ()),
+                                   masked=spec.get("masked", False))
     if spec["kind"] == "square":
         return kernels.make_square(spec["K"], M=spec["M"], N=spec["N"], a=t["A"], b=t["B"].T, c=t["C"],
                                    variants=spec.get("variants", ()))
+    if spec["kind"] == "flydsl_gemm":
+        from aiter.ops.flydsl.gemm_kernels import flydsl_hgemm
+        from aiter.ops.flydsl.kernels.gemm_a16w16_gfx950 import (
+            GEMM_A16W16_DTYPE_BF16,
+            make_gemm_a16w16_gfx950_kernel_name,
+            make_gemm_a16w16_gfx950_param,
+        )
+
+        a, b, y = t["A"], t["B"], t["C"]
+        cfg = spec["config"]
+        assert a.dtype == b.dtype == y.dtype == torch.bfloat16
+        param = make_gemm_a16w16_gfx950_param(
+            **cfg, a_is_transposed=False, b_is_transposed=True, has_bias=False,
+            in_dtype_id=GEMM_A16W16_DTYPE_BF16, out_dtype_id=GEMM_A16W16_DTYPE_BF16,
+            use_half_tile_interleaved=False,
+        )
+        name = make_gemm_a16w16_gfx950_kernel_name(param)
+
+        def launch():
+            return flydsl_hgemm(a, b, out=y, **cfg)
+
+        def check():
+            y.fill_(float("nan"))
+            launch()
+            ref = a.float() @ b.float().T
+            torch.testing.assert_close(y.float(), ref, rtol=0.02, atol=0.75)
+            relative_l2 = ((y.float() - ref).norm() / ref.norm()).item()
+            assert relative_l2 < 0.005, relative_l2
+
+        m, k = a.shape
+        n = b.shape[0]
+        grid = math.ceil(m / cfg["block_m"]) * math.ceil(n / cfg["block_n"]) * cfg["split_k"]
+        return launch, check, dict(kernel="flydsl_gemm", name=name, grid=grid, flops=2 * m * n * k,
+                                   bytes=sum(v.numel() * v.element_size() for v in (a, b, y)),
+                                   dtype=str(a.dtype), config=cfg, tensors=(a, b, y))
     return kernels.make_read(spec["nbytes"], x=t["x"], out=t["out"])
 
 
