@@ -5,7 +5,7 @@
 #           then clock accuracy once lanes B and C are done (it needs no other GPU context on the node)
 #   lane B, 0000:85:00.0 (HIP 5): settling (start states), then the gemm_pb_bf16 bursts again
 #   lane C, 0000:65:00.0 (HIP 2): .cg reversal (--full), bursts gemm_pb_bf16 and gemm_lp_bf16, allocation (two processes)
-# Job 10 (eight GPUs) is not here: it needs the whole node, so it is started by hand.
+#   job 10, all eight GPUs: blog_parts.py on gemm_pb_bf16, after the three lanes, when every GPU looks idle
 # Before every step: the GPU looks idle in sysfs and 20 GB are free (blog_common.py; no amd-smi). Node loggers run
 # throughout. Resumes: a finished step (<name>.done) is skipped, and the scripts skip their finished runs.
 # FW_EXPECT: the PMFW every lane GPU must report (endnote [c]: 04.86.18.00); ALLOW_FW=1 runs on whatever is there.
@@ -90,5 +90,9 @@ laneA & PA=$!
 laneB & PB=$!
 laneC & PC=$!
 wait $PA $PB $PC
+# job 10, the whole node: every GPU idle first
+ALL=0000:05:00.0,0000:15:00.0,0000:65:00.0,0000:75:00.0,0000:85:00.0,0000:95:00.0,0000:e5:00.0,0000:f5:00.0
+step BLOG_NODE=1 $ALL parts python3 blog_parts.py --gpus 0,1,2,3,4,5,6,7 --kernels gemm_pb_bf16 \
+  --dobench-kernel gemm_pb_bf16 --out results/blog/parts_bf16_$D
 echo "chain end $(date -u +%FT%TZ)" >> $T
 echo "CHAIN DONE ($(date -u +%T))" > $L/chain_done.txt
