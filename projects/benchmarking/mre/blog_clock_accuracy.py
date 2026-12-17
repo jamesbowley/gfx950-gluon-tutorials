@@ -23,6 +23,7 @@ Conditions (one after another, each WARM_S then MEASURE_S, graph replay back to 
                            shader clock
   pb_gaps                  bursts of 4 GEMMs, each after a 1 ms spin on one workgroup (a mostly idle GPU)
   pb_neighbour             each GEMM followed by 64 MiB reads, about half the time
+Each also as <name>_bf16 on gemm_pb_bf16 or gemm_lp_bf16 (BF16 A, B and C; only when named in --only).
 Before them, `overhead`: the stamped kernel against the original, alternating 2 s blocks, events per replay.
 
     HIP_VISIBLE_DEVICES=2 python3 blog_clock_accuracy.py --bdf 0000:65:00.0     # ~15 min -> results/blog/checks/clock/
@@ -63,6 +64,7 @@ CONDS = {
     "pb_gaps": dict(kernel="gemm_pb", fill="randn", spin_us=1000.0, burst=4),
     "pb_neighbour": dict(kernel="gemm_pb", fill="randn", read_share=0.5),
 }
+CONDS.update({f"{n}_bf16": dict(c, kernel=c["kernel"] + "_bf16") for n, c in list(CONDS.items())})
 NW = 6  # stamp words per workgroup: memtime start, realtime start, memtime end, realtime end, xcc, unused
 
 STAMP_HELPERS = '''
@@ -134,6 +136,7 @@ def build_ring(kernel, fill, mod):
     spec = sc.KERNELS[kernel]
     M, N, K = spec["M"], spec["N"], spec["K"]
     bm, bn = spec["tile"]
+    dt = getattr(torch, spec.get("dtype", "float16"))
     shapes = dict(A=(M, K), B=(N, K), C=(M, N))
     counts = {k: rotation.copies(math.prod(s) * 2) for k, s in shapes.items()}
     period = max(counts.values())
@@ -142,8 +145,8 @@ def build_ring(kernel, fill, mod):
         t[name] = []
         for c in range(counts[name]):
             torch.manual_seed(1009 * list(shapes).index(name) + c)
-            t[name].append(rotation.fill(name, s, torch.float16, fill) if name != "C"
-                           else torch.empty(s, device="cuda", dtype=torch.float16))
+            t[name].append(rotation.fill(name, s, dt, fill) if name != "C"
+                           else torch.empty(s, device="cuda", dtype=dt))
     grid = triton.cdiv(M, bm) * triton.cdiv(N, bn)
     stamps = torch.zeros((period, grid, NW), device="cuda", dtype=torch.int64)
     kern = mod._gemm_a16w16_compute_bound_kernel
@@ -172,7 +175,7 @@ def build_ring(kernel, fill, mod):
     xcc = st[:, 4]
     assert set(np.unique(xcc)) <= set(range(8)) and len(np.unique(xcc)) == 8, f"XCC ids {np.unique(xcc)}"
     sc.flush_read()
-    info = dict(kernel=kernel, fill=fill, label=spec["label"], copies=counts, period=period, grid=grid,
+    info = dict(kernel=kernel, fill=fill, label=spec["label"], dtype=str(dt), copies=counts, period=period, grid=grid,
                 xcc_counts=np.bincount(xcc, minlength=8).tolist())
     return stamped, plain, stamps, t, info
 
@@ -375,11 +378,11 @@ def run_cond(name, cond, bdf, mod, warm_s, smi):
     return meta
 
 
-def overhead(mod, blocks=10, block_s=2.0):
+def overhead(mod, kernels=("gemm_pb", "gemm_lp"), blocks=10, block_s=2.0):
     """Stamped against the original kernel on the same tensors: events per replay, alternating blocks."""
     import torch
     res = {}
-    for kernel in ("gemm_pb", "gemm_lp"):
+    for kernel in kernels:
         stamped, plain, stamps, tensors, info = build_ring(kernel, "randn", mod)
         gs, gp = capture(stamped), capture(plain)
         per = {"stamped": [], "plain": []}
@@ -427,7 +430,8 @@ def run(bdf, smi, only):
     res.setdefault("conds", {})
     try:
         if "overhead" in only and "overhead" not in res:
-            res["overhead"] = overhead(mod)
+            res["overhead"] = overhead(mod, tuple(dict.fromkeys(CONDS[n]["kernel"] for n in only if n in CONDS))
+                                       or ("gemm_pb", "gemm_lp"))
             sc.save_json(path, res)
         first = True
         for name, cond in CONDS.items():
@@ -595,12 +599,15 @@ def summary():
 
 
 def main():
+    global OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--bdf", default="0000:65:00.0")
     ap.add_argument("--smi", action="store_true", help="also poll amd-smi metric every 5 s")
-    ap.add_argument("--only", default=",".join(["overhead", *CONDS]))
+    ap.add_argument("--only", default=",".join(["overhead", *(n for n in CONDS if not n.endswith("_bf16"))]))
+    ap.add_argument("--out", default=OUT, help="results directory (an accuracy.json in it makes finished parts skip)")
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
+    OUT = os.path.abspath(a.out)
     if a.summary:
         summary()
     else:

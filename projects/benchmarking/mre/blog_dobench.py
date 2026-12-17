@@ -22,7 +22,7 @@ import stop_common as sc
 
 METHODS = ["recipe", "dobench", "dobench_readflush", "dobench_noflush", "cudagraph"]
 GROUPS = {k: dict(kernel=k, conds=METHODS, baseline="recipe", label=sc.KERNELS[k]["label"] + ".")
-          for k in ("gemm_pb", "skinny64", "read64", "gemm_short")}
+          for k in ("gemm_pb", "skinny64", "read64", "gemm_short", "skinny64_bf16", "gemm_pb_bf16")}
 
 
 def add_read_flush_arg(parser):

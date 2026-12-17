@@ -13,6 +13,8 @@ paired-block protocol of blog_common over:
   gemm_pb_loop_no_global  AITER's hot-loop global-to-LDS loads deleted; uses gemm_pb's tensors and baseline
   gemm_pb_loop_no_lds     AITER's hot-loop LDS reads deleted (the loads still run); same tensors and baseline
   gemm_pb_no_lds          every LDS read before AITER's epilogue deleted; same tensors and baseline
+  gemm_pb_reassembled     AITER's code object disassembled and reassembled with nothing deleted: the control
+--dtype bfloat16 runs the AITER conditions in BF16; the v9 conditions stay FP16.
 
 Run `free` first (the default clock). The summary then scales every capped or held run of a variant to the
 clock its reference reached in the free run: time x its slowest XCD's clock / the reference's free clock.
@@ -32,7 +34,7 @@ VARIANTS = ["no_global", "no_global_rand", "full_fill"]
 FILLS = dict(gemm_pb="randn", gemm_pb_relu="relu", gemm_pb_binary="binary")
 CONDS = ["v9_full"] + [f"v9_{v}" for v in VARIANTS] + list(FILLS)
 AITER_VARIANTS = dict(gemm_pb_loop_no_global="loop_no_global", gemm_pb_loop_no_lds="loop_no_lds",
-                      gemm_pb_no_lds="no_lds")
+                      gemm_pb_no_lds="no_lds", gemm_pb_reassembled="reassembled")
 EXTRA_CONDS = ["v9_loop_no_global"] + list(AITER_VARIANTS)
 # the random-LDS kernel is compared with the real kernel carrying the same fill, so the fill's cost cancels
 REFS = dict(gemm_pb_relu="gemm_pb", gemm_pb_binary="gemm_pb", **{c: "gemm_pb" for c in AITER_VARIANTS},
@@ -63,7 +65,8 @@ def build(spec):
             seed_offset = selected.index("gemm_pb") if aiter_variants and c == "gemm_pb_relu" else i
             variants = tuple(AITER_VARIANTS[v] for v in aiter_variants) if c == "gemm_pb" else ()
             cond, info = bc.kernel_cond(c, "gemm_pb", seed=spec["seed"] * 100 + seed_offset,
-                                        fill=FILLS[c], variants=variants, post_init=post_init)
+                                        fill=FILLS[c], variants=variants, post_init=post_init,
+                                        dtype=spec.get("dtype", "float16"))
             conds.append(cond)
             for v in aiter_variants if variants else ():
                 # Every graph uses the same ring and the same AITER code object before ablation.
@@ -176,6 +179,7 @@ def main():
     ap.add_argument("--label", help="the clock mode set by hand, e.g. free, sclk1600, det1700")
     ap.add_argument("--init-read-mib", type=int, default=0,
                     help="one read of this size after initializing each unique rotating ring (0: no read)")
+    ap.add_argument("--dtype", default="float16", choices=["float16", "bfloat16"], help="AITER GEMM data type")
     a = ap.parse_args()
     if not a.summary:
         assert a.label, "--label names the clock mode you set"
@@ -197,7 +201,7 @@ def main():
             ap.error("the AITER variants require gemm_pb and must run separately from the tutorial v9 ablations")
         bc.run_specs(__file__, [dict(exp="strip", group="strip", label=a.label, tag=f"strip_{a.label}{a.suffix}",
                                      conds=conds, mode="quick", rounds=a.rounds, block_s=a.block_s, scale=a.scale,
-                                     seed=a.seed, init_read_mib=a.init_read_mib)], a.out)
+                                     seed=a.seed, init_read_mib=a.init_read_mib, dtype=a.dtype)], a.out)
     summary(a.out)
 
 

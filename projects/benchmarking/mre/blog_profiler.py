@@ -27,7 +27,7 @@ import numpy as np
 import blog_common as bc
 import stop_common as sc
 
-KERNELS = ["gemm_pb", "gemm_lp", "read64", "skinny64"]
+KERNELS = ["gemm_pb", "gemm_lp", "read64", "skinny64", "gemm_pb_bf16", "gemm_lp_bf16"]
 METHODS = ["recipe", "trace", "pmc1", "pmc8", "att"]
 TRACE_S = 2.0
 ATT_N = 10

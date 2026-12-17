@@ -54,6 +54,13 @@ KERNELS = {
                         label="GEMM M=64, N=65536, K=8192, 64x256 tile, .cg loads of B"),
     "read1g": dict(kind="read", nbytes=2 ** 30, label="1 GiB read"),
     "read64": dict(kind="read", nbytes=64 * MIB, label="64 MiB read"),
+    # BF16 A, B and C (FP32 accumulation); gemm_pb_bf16 matches blog_warm's and blog_naive's groups of that name
+    "gemm_pb_bf16": dict(kind="gemm", M=4096, N=4096, K=8192, tile=(256, 256), dtype="bfloat16",
+                         label="GEMM 4096x4096x8192, 256x256 tile (power-bound), BF16"),
+    "gemm_lp_bf16": dict(kind="gemm", M=2048, N=2048, K=8192, tile=(256, 256), dtype="bfloat16",
+                         label="GEMM 2048x2048x8192, 256x256 tile (64 tiles), BF16"),
+    "skinny64_bf16": dict(kind="gemm", M=64, N=65536, K=8192, tile=(64, 256), dtype="bfloat16",
+                          label="GEMM M=64, N=65536, K=8192, 64x256 tile, BF16"),
 }
 
 OFFSET_WINDOWS = [(0.05, 1.0), (1.0, 10.0), (10.0, 60.0)]  # s since the start of timing
@@ -103,7 +110,8 @@ def build(name, seed=0, rule="per_tensor"):
         torch.manual_seed(1000 * seed + s)
         if spec["kind"] == "gemm":
             launch, check, inf = kernels.make_skinny(spec["K"], M=spec["M"], N=spec["N"], tile=spec["tile"],
-                                                     hints=spec.get("hints"))
+                                                     hints=spec.get("hints"),
+                                                     dtype=getattr(torch, spec.get("dtype", "float16")))
         else:
             launch, check, inf = kernels.make_read(spec["nbytes"])
         if s == 0:

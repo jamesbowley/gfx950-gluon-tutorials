@@ -38,7 +38,7 @@ import blog_common as bc
 import stop_common as sc
 
 OUT = os.path.join(bc.ROOT, "gemmgap")
-TARGETS = ["gemm_pb", "gemm_lp"]
+TARGETS = ["gemm_pb", "gemm_lp", "gemm_pb_bf16", "gemm_lp_bf16"]
 BURST = 4
 GAPS_US = dict(g10us=10.0, g100us=100.0, g1ms=1000.0, g5ms=5000.0, g20ms=20000.0)
 ROUNDS = 4
@@ -95,6 +95,7 @@ def build_ring(target, mod):
     spec = sc.KERNELS[target]
     M, N, K = spec["M"], spec["N"], spec["K"]
     bm, bn = spec["tile"]
+    dt = getattr(torch, spec.get("dtype", "float16"))
     shapes = dict(A=(M, K), B=(N, K), C=(M, N))
     counts = {k: rotation.copies(math.prod(s) * 2) for k, s in shapes.items()}
     period = max(counts.values())
@@ -103,8 +104,8 @@ def build_ring(target, mod):
         t[name] = []
         for c in range(counts[name]):
             torch.manual_seed(1009 * list(shapes).index(name) + c)
-            t[name].append(rotation.fill(name, s, torch.float16, "randn") if name != "C"
-                           else torch.empty(s, device="cuda", dtype=torch.float16))
+            t[name].append(rotation.fill(name, s, dt, "randn") if name != "C"
+                           else torch.empty(s, device="cuda", dtype=dt))
     grid = triton.cdiv(M, bm) * triton.cdiv(N, bn)
     stamps = torch.zeros((period, grid, 2), device="cuda", dtype=torch.int64)
     kern = mod._gemm_a16w16_compute_bound_kernel
@@ -132,7 +133,7 @@ def build_ring(target, mod):
     st = stamps[0].cpu().numpy()
     assert (st[:, 1] > st[:, 0]).all() and (st[:, 0] > 0).all(), "stamps not written"
     sc.flush_read()
-    info = dict(target=target, label=spec["label"], copies=counts, period=period, grid=grid,
+    info = dict(target=target, label=spec["label"], dtype=str(dt), copies=counts, period=period, grid=grid,
                 tensor_bytes={k: math.prod(s) * 2 for k, s in shapes.items()})
     return stamped, plain, stamps, t, info
 
@@ -315,12 +316,12 @@ def summary():
     print("\n".join(L))
 
 
-def smoke():
-    """Build gemm_pb's ring, check the stamped kernel, and print one replay of b2b and of g5ms by the stamps."""
+def smoke(target="gemm_pb"):
+    """Build target's ring, check the stamped kernel, and print one replay of b2b and of g5ms by the stamps."""
     import torch
     from blog_neighbours import spin_launch
     mod = stamped_module()
-    stamped, plain, stamps, keep, info = build_ring("gemm_pb", mod)
+    stamped, plain, stamps, keep, info = build_ring(target, mod)
     print(info)
     for f in stamped:
         f()
@@ -351,7 +352,7 @@ def main():
         OUT = os.path.join(bc.ROOT, a.out)
     os.makedirs(OUT, exist_ok=True)
     if a.smoke:
-        smoke()
+        smoke(a.target or "gemm_pb")
         return
     if a.target:
         run(a.target, sc.visible_bdf())

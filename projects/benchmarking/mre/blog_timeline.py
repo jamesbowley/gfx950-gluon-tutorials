@@ -27,7 +27,7 @@ def capture(directory):
     from timing_common import graph_time
 
     read, _ = inputs("read1m")
-    gemm, _ = inputs("gemm_pb")
+    gemm, _ = inputs("gemm_pb_bf16")
     read()
     gemm()
     graph = graph_time._graph([read], PER_REPLAY)

@@ -19,13 +19,18 @@ Variants:
                     tiles, so the loop's MFMAs read real data (MI450's "no loop loads")
   loop_mfma_only    the main loop's async copies and LDS reads deleted (the loop's operand registers are
                     then not refilled: they hold whatever they held)
-  loop_no_lds       only the main loop's LDS reads deleted: the async copies still run, and the loop's
-                    MFMAs reuse the operand registers the prologue filled with the real first tiles
+  loop_no_lds       only the main loop's LDS reads deleted. The prologue may not define all operands.
+  seed_full         first-tile VGPR setup control with normal LDS reads
+  seed_repeat       remove loop LDS reads, repeat BF16 values taken from the first tile
+  seed_zero         same instructions as seed_repeat, with zero rather than pass-through masks
+  seed_finite, seed_nan   identical setup except the exponent bits in 90/128 operand VGPRs
+  seed_repeat_tail, seed_zero_tail   also remove operand reads after the loop, keeping the epilogue
+  count_nonzero_<variant>   untimed BF16 control: aggregate counts of loop operand classes in C
   no_global_rand    no_global, plus a fill of the workgroup's LDS with pseudo-random finite FP16 values at
                     kernel entry (lds_fill): the same loads deleted as no_global, but the MFMAs read
                     random operands instead of stale ones.
   full_fill         the full kernel with the same LDS fill added (its loads then overwrite it): the control
-                    that measures what the fill costs. These two are the only variants with instructions added.
+                    that measures what the fill costs.
 
     launch = ablate.launcher(kern, args, kw, grid, "mfma_only")   # kern: the JIT function
     ablate.report()     # {variant: deleted lines, opcode counts, ISA check} of everything built
@@ -56,6 +61,8 @@ DELETES = dict(full=(), reassembled=(), no_global=("global",), no_lds=("lds",), 
                loop_no_global=("loop_global",), loop_mfma_only=("loop_global", "loop_lds"),
                loop_no_lds=("loop_lds",), no_global_rand=("global",), full_fill=())
 FILLS_LDS = ("no_global_rand", "full_fill")
+SEEDS = ("seed_full", "seed_repeat", "seed_zero", "seed_repeat_tail", "seed_zero_tail", "seed_finite", "seed_nan")
+OPERAND_BINARY = "96fd6e17ccd74f60d0af2c0b29e6acfafe92485a686619282c45b298ecf3b850"
 _ENTRY = re.compile(r"^\.LBB0_0:")
 _LOOP = re.compile(r"^(\.LBB\d+_\d+):.*Loop Header")
 COUNTED = ("v_mfma", "ds_read", "ds_write", "buffer_load", "buffer_store", "s_waitcnt", "s_barrier", "s_nop")
@@ -78,8 +85,7 @@ def loop_range(lines):
 
 
 def strip(asm, variant):
-    """(edited AMDGCN, deleted lines as (line number, text)). The loop_ kinds delete only inside the main
-    loop, so the prologue still fills LDS and the operand registers with the real input tiles."""
+    """(edited AMDGCN, deleted lines as (line number, text)). The loop_ kinds keep the prologue."""
     kinds = DELETES[variant]
     lines = asm.split("\n")
     end = next((i for i, ln in enumerate(lines) if _DSW.match(ln)), len(lines))
@@ -94,6 +100,74 @@ def strip(asm, variant):
         else:
             keep.append(ln)
     return "\n".join(keep), gone
+
+
+def seed_operands(asm, variant, kernel_hash):
+    """Controls for one archived gfx950 BF16 binary. Do not guess at register liveness on a new build."""
+    if kernel_hash != OPERAND_BINARY:
+        raise ValueError("operand register map is specific to the December BF16 gemm_pb binary")
+    lines = asm.split("\n")
+    lo, hi = loop_range(lines)
+    end = next(i for i, ln in enumerate(lines) if _DSW.match(ln))
+    reads = [i for i, ln in enumerate(lines[:end]) if _LDS.match(ln)]
+    assert len(reads) == 128 and sum(i < lo for i in reads) == 16 and sum(lo < i < hi for i in reads) == 64
+    # The prologue's 16 ds_read_b128 instructions fill v40:71 and v72:103. Reuse the
+    # respective panels for v136:167 and v104:135, then mask the original registers
+    # in place. No global addresses, accumulators or loop counters use this range.
+    mask = "0" if "zero" in variant else "-1"
+    # Pair 128-bit chunks by LDS offset order, not register number: the B-right
+    # layout interleaves the two K halves (v136, v144, v140, v152, ...).
+    def chunks(indices):
+        return [int(re.search(r"ds_read_b128 v\[(\d+):", lines[i])[1]) for i in indices]
+
+    srcs = chunks(reads[:16])
+    dsts = chunks(reads[24:32]) + chunks(reads[16:24])
+    pairs = [(dst + i, src + i) for dst, src in zip(dsts, srcs) for i in range(4)]
+    pairs += [(i, i) for i in range(40, 104)]
+    assert sorted(dst for dst, _ in pairs) == list(range(40, 168))
+    setup = ["s_waitcnt lgkmcnt(0)"]
+    for dst, src in pairs:
+        if variant in ("seed_finite", "seed_nan") and (dst - 40) * 73 % 128 < 90:
+            # Synthetic 70.3125% fraction, NOT a reconstruction of the stale values.
+            # In both controls set the high fraction bit. In the NaN case also
+            # set all eight exponent bits. Both masks encode as 32-bit literals.
+            bits = "0x7fc07fc0" if variant == "seed_nan" else "0x00400040"
+            setup.append(f"v_or_b32 v{dst}, {bits}, v{src}")
+        else:
+            setup.append(f"v_and_b32 v{dst}, {mask}, v{src}")
+    stop = end if variant.endswith("_tail") else hi
+    remove = {i for i in reads if lo < i < stop and variant != "seed_full"}
+    gone = [(i + 1, lines[i].strip()) for i in sorted(remove)]
+    kept = [ln for i, ln in enumerate(lines) if i not in remove]
+    kept[lo:lo] = ["\t" + inst for inst in setup]
+    return "\n".join(kept), gone, setup
+
+
+def count_nonzero(asm):
+    """Untimed diagnostic after the loop. Only aggregate counts leave the GPU.
+
+    In OPERAND_BINARY, s[6:7] still points to the start of C at loop exit. C must
+    be zeroed before each probe. Count both BF16 halves, ignoring the sign of zero.
+    This is a snapshot of the loop operands, not an instruction-weighted count.
+    """
+    lines = asm.split("\n")
+    lo, hi = loop_range(lines)
+    regs = {i for ln in lines[lo:hi] if "v_mfma_" in ln
+            for start, stop in re.findall(r"v\[(\d+):(\d+)\]", ln) for i in range(int(start), int(stop) + 1)}
+    assert regs == set(range(40, 168))
+    code = ["s_waitcnt vmcnt(0) lgkmcnt(0)", "v_mov_b32 v168, 0", "v_mov_b32 v170, 0", "v_mov_b32 v171, 0"]
+    for reg in sorted(regs):
+        for shift in (0, 16):
+            # Count |bits| != 0, exponent != 0, and exponent == 255 (NaN or infinity).
+            code += [f"v_bfe_u32 v169, v{reg}, {shift}, 15", "v_min_u32 v169, 1, v169",
+                     "v_add_u32 v168, v169, v168", f"v_bfe_u32 v169, v{reg}, {shift + 7}, 8",
+                     "v_min_u32 v172, 1, v169", "v_add_u32 v170, v172, v170",
+                     "v_max_u32 v169, 254, v169", "v_and_b32 v169, 1, v169", "v_add_u32 v171, v169, v171"]
+    for offset, reg in enumerate((168, 170, 171)):
+        code += [f"v_mov_b32 v169, {offset * 4}", f"global_atomic_add v169, v{reg}, s[6:7]"]
+    code += ["s_waitcnt vmcnt(0)", "s_endpgm"]
+    lines[hi + 1:hi + 1] = ["\t" + inst for inst in code]
+    return "\n".join(lines), code
 
 
 def lds_fill(shared_bytes):
@@ -180,6 +254,11 @@ def variant_kernel(ck, variant):
         return _cache[key]
     from triton.backends.amd.compiler import HIPBackend
     arch = ck.metadata.target.arch
+    probe = variant.startswith("count_nonzero_")
+    if probe:
+        if ck.hash != OPERAND_BINARY:
+            raise ValueError("operand probe requires the December BF16 gemm_pb binary")
+        ck = variant_kernel(ck, variant.removeprefix("count_nonzero_"))
     os.makedirs(GEN, exist_ok=True)
     base = os.path.join(GEN, f"{ck.name}_{ck.hash[:12]}_{variant}")
     asm0 = ck.asm["amdgcn"]
@@ -187,8 +266,13 @@ def variant_kernel(ck, variant):
     if variant == "full":
         v, asm, gone, hsaco = ck, asm0, [], ck.kernel
     else:
-        asm, gone = strip(asm0, variant)
-        added = []
+        if probe:
+            asm, added = count_nonzero(asm0)
+            gone = []
+        elif variant in SEEDS:
+            asm, gone, added = seed_operands(asm0, variant, ck.hash)
+        else:
+            asm, gone = strip(asm0, variant)
         if variant in FILLS_LDS:
             asm, added = insert_fill(asm, ck.metadata.shared)
         hsaco = HIPBackend.make_hsaco(asm, {}, types.SimpleNamespace(arch=arch))
@@ -217,7 +301,7 @@ def variant_kernel(ck, variant):
     removed = [d0[i] for tag, i1, i2, _, _ in ops if tag == "delete" for i in range(i1, i2)]
     inserted = [d1[j] for tag, _, _, j1, j2 in ops if tag == "insert" for j in range(j1, j2)]
     only_deletions = all(tag in ("equal", "delete") or (added and tag == "insert") for tag, *_ in ops)
-    # an added LDS fill must appear as one run of exactly its instructions (opcodes compared)
+    # Check the added instructions separately from the deleted ones.
     fill_ok = [re.sub(r"_e(32|64)$", "", o) for o, _ in inserted] == [a.split()[0] for a in added]
     same = only_deletions and fill_ok and collections.Counter(removed) == collections.Counter(deleted)
     expect = d1 if same else None

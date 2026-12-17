@@ -2,7 +2,7 @@
 steady level, so that every (discard, measure) setting can be scored against it (mres/start_state.py).
 
 Conditions (one process per run; the kernel's per-tensor ring and, for the hot ones, a separate
-gemm_pb ring as the heater are built and captured before the sampler starts):
+gemm_pb ring as the heater, gemm_pb_bf16 for a BF16 kernel, are built and captured before the sampler starts):
   cold    the GPU idles until its socket temperature stops falling (up to COOL_MAX_S,
           stop_common.cool_down), then the kernel for its duration
   hot0    HEAT_S of gemm_pb (more than 3 warm-up time constants of about 40 s, so the start does
@@ -26,15 +26,20 @@ import time
 import stop_common as sc
 
 OUT = os.path.join(sc.RESULTS, "startstate")
-KERNELS = dict(gemm_pb=(300.0, 3), gemm_short=(180.0, 2), gemm_lp=(180.0, 2), read1g=(180.0, 2), read64=(300.0, 2))
+KERNELS = dict(gemm_pb=(300.0, 3), gemm_short=(180.0, 2), gemm_lp=(180.0, 2), read1g=(180.0, 2), read64=(300.0, 2),
+               gemm_pb_bf16=(300.0, 3))
 CONDITIONS = ["cold", "hot0", "hot60"]
-HEATER = "gemm_pb"
+HEATER = "gemm_pb"   # gemm_pb_bf16 for the _bf16 kernels (heater_of)
 HEATER_SEED = 99
 HEAT_S = 180.0
 GAP_S = 60.0
 IDLE_S = 1.0
 COOL_MAX_S = 300.0
 REF_S = 10.0     # the heater's last REF_S: its hot level
+
+
+def heater_of(kernel):
+    return HEATER + "_bf16" if kernel.endswith("_bf16") else HEATER
 
 
 def _part(r, k):
@@ -52,9 +57,10 @@ def worker(spec):
     g, n, t = sc.graph(launchers)
     meta = dict(spec, info=info, n=n, us_estimate=t)
     if cond != "cold":
-        hl, hinfo = sc.build(HEATER, seed=HEATER_SEED)
+        heater = heater_of(spec["kernel"])
+        hl, hinfo = sc.build(heater, seed=HEATER_SEED)
         gh, nh, _ = sc.graph(hl)
-        meta.update(heater=HEATER, heater_info=hinfo, n_heat=nh)
+        meta.update(heater=heater, heater_info=hinfo, n_heat=nh)
     torch.cuda.synchronize()
     T, heat_s, gap_s = spec["seconds"] * scale, HEAT_S * scale, GAP_S * scale
     heat = None

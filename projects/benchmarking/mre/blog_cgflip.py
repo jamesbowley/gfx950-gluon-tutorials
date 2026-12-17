@@ -33,11 +33,16 @@ SHAPES = {
 HINTS = {"def": ("", ""), "cg": (".cg", "")}
 CONDS = [f"{m}_{h}" for m in ("recipe", "dobench", "readflush") for h in HINTS]
 
+BF16_SHAPES = ("m512",)
+
 for _s, (_M, _N, _K, _t) in SHAPES.items():
     sc.KERNELS["cgflip_" + _s] = dict(kind="gemm", M=_M, N=_N, K=_K, tile=_t,
                                       label=f"GEMM {_M}x{_N}x{_K}, {_t[0]}x{_t[1]} tile")
+for _s in BF16_SHAPES:
+    sc.KERNELS[f"cgflip_{_s}_bf16"] = dict(sc.KERNELS["cgflip_" + _s], dtype="bfloat16",
+                                           label=sc.KERNELS["cgflip_" + _s]["label"] + ", BF16")
 GROUPS = {s: dict(kernel="cgflip_" + s, conds=CONDS, baseline="recipe_def", label=sc.KERNELS["cgflip_" + s]["label"] + ".")
-          for s in SHAPES}
+          for s in [*SHAPES, *(f"{b}_bf16" for b in BF16_SHAPES)]}
 
 
 def build(spec):

@@ -29,7 +29,7 @@ PROCS = 2
 def build(spec):
     if spec["kernel"] == "dobench":
         import blog_dobench as bd
-        return bd.build(dict(spec, group="gemm_pb", conds=["recipe", "dobench"]))
+        return bd.build(dict(spec, group=spec.get("dobench_kernel", "gemm_pb"), conds=["recipe", "dobench"]))
     c, info = bc.kernel_cond(spec["kernel"], spec["kernel"], seed=spec["seed"])
     return [c], dict(kernel=spec["kernel"])
 
@@ -40,11 +40,11 @@ def specs(a, bdf):
     for p in range(a.procs):
         block = [dict(exp="parts", group=k, kernel=k, tag=f"{k}_b{bus}_p{p}{a.suffix}", conds=[k], mode="quick",
                       rounds=a.rounds, block_s=a.block_s, scale=a.scale, seed=1000 * p + zlib.crc32(bus.encode()) % 997)
-                 for k in KERNELS]
+                 for k in a.kernels.split(",")]
         if p == 0:
             block.append(dict(exp="parts", group="dobench", kernel="dobench", tag=f"dobench_b{bus}{a.suffix}",
                               conds=["recipe", "dobench"], mode="quick", rounds=a.rounds, block_s=a.block_s,
-                              scale=a.scale, seed=7))
+                              scale=a.scale, seed=7, dobench_kernel=a.dobench_kernel))
         random.Random(zlib.crc32(f"{bus}-{p}".encode())).shuffle(block)
         out += block
     return out
@@ -56,7 +56,8 @@ def summary(out):
     for m in ms:
         if m["group"] == "dobench":
             for c, u in m["quick"].items():
-                by.setdefault(f"gemm_pb ({c}, one process)", {}).setdefault(m["gpu"]["bdf"], []).append((u, m))
+                by.setdefault(f"{m.get('dobench_kernel', 'gemm_pb')} ({c}, one process)", {}).setdefault(
+                    m["gpu"]["bdf"], []).append((u, m))
             continue
         by.setdefault(m["group"], {}).setdefault(m["gpu"]["bdf"], []).append((m["quick"][m["group"]], m))
     gpus = sorted({m["gpu"]["bdf"] for m in ms})
@@ -103,7 +104,7 @@ def _per_gpu(out):
     for m in bc.runs(out):
         rws = [r for r in bc.block_rows(*bc.load(out, m["tag"])) if r["round"] >= 0]
         for c, u in m["quick"].items():
-            k = "gemm_pb (one process)" if m["group"] == "dobench" else m["group"]
+            k = f"{m.get('dobench_kernel', 'gemm_pb')} (one process)" if m["group"] == "dobench" else m["group"]
             if m["group"] == "dobench" and c != "recipe":
                 continue
             rc = [r for r in rws if r["cond"] == c] or rws
@@ -117,7 +118,7 @@ def compare(old, new, path, labels=("8 Dec, PMFW 04.86.11.02", "11 Dec, PMFW 04.
     table (path with .md)."""
     import matplotlib.pyplot as plt
     a, b = _per_gpu(old), _per_gpu(new)
-    ks = [k for k in KERNELS + ["gemm_pb (one process)"] if k in a and k in b]
+    ks = [k for k in a if k in b]
     fig, axs = plt.subplots(1, len(ks), figsize=(4.2 * len(ks), 4.6), squeeze=False)
     L = [f"# Per-GPU kernel times: {labels[0]} against {labels[1]}", "",
          f"`{old}` against `{new}`. Mean over each GPU's processes; change: + is slower.", ""]
@@ -161,6 +162,8 @@ def main():
     ap = bc.arg_parser("parts")
     ap.add_argument("--gpus", help="HIP indices: one instance per GPU, all at once")
     ap.add_argument("--procs", type=int, default=PROCS)
+    ap.add_argument("--kernels", default=",".join(KERNELS), help="comma separated stop_common kernels")
+    ap.add_argument("--dobench-kernel", default="gemm_pb", help="the kernel of the extra do_bench process per GPU")
     ap.add_argument("--one", action="store_true", help="(internal) run this GPU's specs")
     ap.add_argument("--compare", metavar="OLD", help="plot OLD's per-GPU times against --out's (compare_<OLD>.png)")
     a = ap.parse_args()

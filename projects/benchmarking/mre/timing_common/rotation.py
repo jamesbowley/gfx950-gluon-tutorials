@@ -17,7 +17,9 @@ left more of a .cg read in L2, not less (rotating_buffer_issue_update.md), and w
 
 Spec keys besides stop_common.KERNELS': kind "square" (the tutorial's v9 kernel, 256x256 tile, with
 spec["variants"]: ablated copies of its code, timing_common.ablate), "dtype" ("float16" or
-"bfloat16"), and "fill", how the inputs are initialised (FILLS; default randn).
+"bfloat16"), "fill", how the inputs are initialised (FILLS; default randn), "rotate_small": rotate
+tensors under SMALL as well, and "fixed": names of tensors that keep one copy whatever their size
+(blog_warm's per-tensor traffic split).
 """
 
 import math
@@ -34,8 +36,8 @@ RULE = (f"per tensor: n = pow2(ceil(512 MiB / s) + 1), at least {MIN_COPIES}, at
         f"one copy under {SMALL // MIB} MiB")
 
 
-def copies(nbytes, min_copies=MIN_COPIES, cap=CAP):
-    if nbytes < SMALL:
+def copies(nbytes, min_copies=MIN_COPIES, cap=CAP, small=SMALL):
+    if nbytes < small:
         return 1
     return min(cap, ring_rule._n(nbytes, min_copies))
 
@@ -156,7 +158,10 @@ def build(spec, seed=0, min_copies=MIN_COPIES, cap=CAP, device="cuda"):
     shapes = tensors_of(spec)
     how = spec.get("fill", "randn")
     nbytes = {k: math.prod(s) * torch.empty((), dtype=d).element_size() for k, (s, d, _) in shapes.items()}
-    counts = {k: copies(nbytes[k], min_copies, cap) for k in shapes}
+    small = 0 if spec.get("rotate_small") else SMALL
+    fixed = set(spec.get("fixed", ()))
+    assert fixed <= set(shapes), f"fixed {sorted(fixed)} not all in {list(shapes)}"
+    counts = {k: 1 if k in fixed else copies(nbytes[k], min_copies, cap, small) for k in shapes}
     made = {k: 0 for k in shapes}
 
     def alloc(name):

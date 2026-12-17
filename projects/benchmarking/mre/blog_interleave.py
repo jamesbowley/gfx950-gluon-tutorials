@@ -25,7 +25,7 @@ def sequence(first, second, a, b):
             for ring, count in ((first, a), (second, b)) for j in range(count)]
 
 
-def build(seed, grouped=False, include_v9=False, below_limit=False):
+def build(seed, grouped=False, include_v9=False, below_limit=False, dtype="float16"):
     from timing_common import rotation
     # Import the real AITER package before the Gluon file-by-path loader.
     glm, gi = rotation.build(bc.MODEL_KERNELS["glm5_m64"], seed=seed + 50)
@@ -42,7 +42,7 @@ def build(seed, grouped=False, include_v9=False, below_limit=False):
             conds.append(bc.graph_cond(f"read_{a}_{b}", sequence(glm, read, a, b),
                                        meta=dict(counts=dict(glm=a, read=b))))
         return conds, dict(prefixes=dict(glm=gi["name"], read="read_nb_kernel"))
-    power, pi = rotation.build(sc.KERNELS["gemm_pb"], seed=seed)
+    power, pi = rotation.build(dict(sc.KERNELS["gemm_pb"], dtype=dtype), seed=seed)
     if include_v9:  # reproduce the original run's allocations and shuffled block order
         v9, vi = rotation.build(dict(kind="square", M=4096, N=4096, K=8192), seed=seed + 50)
     read = bn.read_ring(seed)  # same read implementation and allocations in solo and mixed traces
@@ -72,7 +72,7 @@ def main():
     spec = sc.worker_spec()
     if spec is not None:
         conds, meta = build(spec["seed"], spec.get("grouped", False), spec.get("include_v9", False),
-                            spec.get("below_limit", False))
+                            spec.get("below_limit", False), spec.get("dtype", "float16"))
         bc.measure(spec, conds, extra=meta, tracer=bc.Tracer(), trace_s=0.25)
         return
     ap = argparse.ArgumentParser(description=__doc__)
@@ -82,6 +82,7 @@ def main():
     ap.add_argument("--grouped", action="store_true", help="hold counts equal: 1:1, 2:2, 3:3 and 4:4, in a separate OUT")
     ap.add_argument("--below-limit", action="store_true", help="pair only the GLM-5 skinny GEMM and 64 MiB read")
     ap.add_argument("--include-v9", action="store_true", help="also collect the extra workload in the archived December 12 runs")
+    ap.add_argument("--dtype", default="float16", choices=["float16", "bfloat16"], help="the power-bound GEMM's data type")
     args = ap.parse_args()
     if args.rounds < 2 or args.block_s < 2:
         ap.error("need at least two rounds and two seconds per block for separated trace windows")
@@ -89,11 +90,11 @@ def main():
         ap.error("--below-limit is a separate experiment; do not combine it with --grouped or --include-v9")
     spec = dict(exp="interleave", group="both", grouped=args.grouped, tag="ratios", mode="quick", seed=0,
                 block_s=args.block_s, rounds=args.rounds, include_v9=args.include_v9, below_limit=args.below_limit,
-                rocprof=bn.ROCPROF)
+                dtype=args.dtype, rocprof=bn.ROCPROF)
     metadata = args.out / "ratios.json"
     if metadata.exists():
         old = json.loads(metadata.read_text())
-        if (("v9" in old["prefixes"]) != args.include_v9 or
+        if (("v9" in old["prefixes"]) != args.include_v9 or old.get("dtype", "float16") != args.dtype or
                 any(old.get(k, False) != spec[k] for k in ("below_limit", "grouped", "rounds", "block_s", "seed"))):
             ap.error("OUT already contains a different experiment; use a new directory")
     bc.run_specs(__file__, [spec], str(args.out.resolve()))

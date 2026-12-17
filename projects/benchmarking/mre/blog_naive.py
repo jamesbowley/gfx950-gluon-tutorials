@@ -21,6 +21,11 @@ the rotating graph already captures the kernel once, outside replay timing.
     ROCR_VISIBLE_DEVICES=4 PYTHONPATH=/home/jbowley/repos/aiter python3 blog_naive.py \
         --groups glm5_direct --reps 10 --out results/blog/naive10 --run-only
     python3 blog_naive.py --summary
+
+The known-change test (--known-change): each base group against a partner with 31/32 of its work, in alternating
+fresh processes; read1m's partner is unchanged (the control). One GPU per base group, as in Figure 1:
+    ROCR_VISIBLE_DEVICES=6 python3 blog_naive.py --known-change --groups read64 --reps 10 --out OUT --run-only
+    python3 blog_naive.py --known-change --summary --out OUT          # -> OUT/summary_known.md
 """
 
 import collections
@@ -38,7 +43,24 @@ import stop_common as sc
 
 OUT = os.path.join(bc.ROOT, "naive")
 DEFAULT_GROUPS = ["read1m", "read64", "gemm_pb"]
-GROUPS = [*DEFAULT_GROUPS, "glm5_direct"]
+KERNELS = dict(bt.KERNELS, gemm_pb_bf16=dict(kernel="gemm_pb", overrides=dict(
+    dtype="bfloat16", label="GEMM 4096x4096x8192, 256x256 tile (power-bound), BF16")),
+    skinny64_bf16=dict(kernel="skinny64", overrides=dict(dtype="bfloat16", label="GEMM M=64, N=65536, K=8192, "
+                                                                                 "64x256 tile, BF16")))
+# A loop of a memory-bound kernel sized from its FP16 twin's graph time (same bytes moved).
+LOOP_REF = dict(skinny64_bf16="skinny64")
+# Known change: each partner has 31/32 of its base's work on the same kernel, code path and grid
+# (K a whole number of K tiles; the read keeps its workgroup count). read1m_same is the unchanged control.
+PARTNERS = dict(read1m=("read1m_same", {}), read64=("read64_less", dict(nbytes=62 * sc.MIB)),
+                glm5_direct=("glm5_direct_less", dict(K=1984)), gemm_pb_bf16=("gemm_pb_bf16_less", dict(K=7936)))
+EXPECTED_PCT = dict(read1m=0.0, read64=-3.125, glm5_direct=-3.125, gemm_pb_bf16=-3.125)
+BASE = {}
+for _base, (_name, _extra) in PARTNERS.items():
+    KERNELS[_name] = dict(KERNELS[_base], overrides=dict(KERNELS[_base]["overrides"], **_extra))
+    BASE[_name] = _base
+GROUPS = [*DEFAULT_GROUPS, "glm5_direct", "gemm_pb_bf16", *BASE, "skinny64_bf16"]
+# The BF16 loop size comes from the warmed-up rotating time of the Figure 3 run on the same GPU.
+BF16_REF = os.path.join(bc.ROOT, "figure3_bf16_dec15", "gpu5", "summary.json")
 METHODS = bt.METHODS
 IDLE_BEFORE_S = 60.0
 WARM_S = 25.0
@@ -47,9 +69,16 @@ REPS = 3
 
 
 def loop_n(group):
-    root = os.path.join(bc.ROOT, "glm5_direct_fig1_dec11") if group == "glm5_direct" else bc.ROOT
-    with open(os.path.join(root, "tools", "summary.json")) as f:
-        ref = json.load(f)["full"][group]["graph"]["us"]
+    """A partner uses its base's loop size, so both time the same number of launches."""
+    group = BASE.get(group, group)
+    group = LOOP_REF.get(group, group)
+    if group == "gemm_pb_bf16":
+        with open(BF16_REF) as f:
+            ref = json.load(f)[group][group]["rotating"]["us"]
+    else:
+        root = os.path.join(bc.ROOT, "glm5_direct_fig1_dec11") if group == "glm5_direct" else bc.ROOT
+        with open(os.path.join(root, "tools", "summary.json")) as f:
+            ref = json.load(f)["full"][group]["graph"]["us"]
     return max(1, int(round(bt.CALL_S * 1e6 / ref)))
 
 
@@ -57,7 +86,7 @@ def inputs(group):
     """One set of the kernel's inputs, seeded as the first copy of its rotating ring; (launch, info)."""
     import torch
     from timing_common import rotation
-    k = bt.KERNELS[group]
+    k = KERNELS[group]
     spec = dict(bc.kernel_spec(k["kernel"]), **k["overrides"])
     t = {}
     for i, (name, (shape, dtype, filled)) in enumerate(rotation.tensors_of(spec).items()):
@@ -78,7 +107,7 @@ def naive(spec):
     socket_c_start = sc.socket_temp(bdf)
     wrapper, info = inputs(spec["group"])
     launch = wrapper
-    direct = spec["group"] == "glm5_direct"
+    direct = BASE.get(spec["group"], spec["group"]) == "glm5_direct"
     if direct:
         # Keep wrapper alive: it owns the tensors whose pointers the dispatch uses.
         fixed, stream_aware = bt.direct_glm5_launch(wrapper)
@@ -134,7 +163,7 @@ def naive(spec):
 
 def reference(spec):
     """The fixed window: bc.measure without a warm-up test, MEASURE_S blocks back to back, the last one kept."""
-    k = bt.KERNELS[spec["group"]]
+    k = KERNELS[spec["group"]]
     post_init = sc.flush_read if k["kernel"] in bc.MODEL_KERNELS else None
     g, info = bc.kernel_cond("graph", k["kernel"], seed=spec["seed"], post_init=post_init, **k["overrides"])
     m = bc.measure(spec, [g], extra=dict(kernel=k["kernel"], kernel_name=info["name"]))
@@ -149,26 +178,43 @@ def reference(spec):
     sc.save_json(os.path.join(spec["out"], spec["tag"] + ".json"), m)
 
 
+def one_spec(g, c, r, seed):
+    s = dict(exp="naive", group=g, method=c, proc=c, mode="naive", rep=r, seed=seed + r, tag=f"{g}_{c}_r{r}",
+             rocprof=bt.ROCPROF if c == "trace" else None)
+    if c == "graph":
+        s.update(conds=["graph"], warm=False, rounds=int(round((WARM_S + MEASURE_S) / MEASURE_S)),
+                 block_s=MEASURE_S, scale=1.0)
+    else:
+        s.update(n=loop_n(g))
+    return s
+
+
 def specs(groups, seed=0, reps=REPS):
     out = []
     for r in range(reps):
         for g in groups:
             ms = list(METHODS)
             random.Random(seed + 100 * r + GROUPS.index(g)).shuffle(ms)
-            for c in ms:
-                s = dict(exp="naive", group=g, method=c, proc=c, mode="naive", rep=r, seed=seed + r, tag=f"{g}_{c}_r{r}",
-                         rocprof=bt.ROCPROF if c == "trace" else None)
-                if c == "graph":
-                    s.update(conds=["graph"], warm=False, rounds=int(round((WARM_S + MEASURE_S) / MEASURE_S)),
-                             block_s=MEASURE_S, scale=1.0)
-                else:
-                    s.update(n=loop_n(g))
-                out.append(s)
+            out += [one_spec(g, c, r, seed) for c in ms]
     return out
 
 
-def run(groups, out, idle_s=IDLE_BEFORE_S, reps=REPS):
-    todo = specs(groups, reps=reps)
+def known_specs(bases, seed=0, reps=REPS):
+    """The known-change test: per repeat, the methods in shuffled order, each timing the base and its partner in
+    back-to-back fresh processes, with the order alternating so neither version always runs first."""
+    out = []
+    for r in range(reps):
+        for g in bases:
+            ms = list(METHODS)
+            random.Random(seed + 100 * r + GROUPS.index(g)).shuffle(ms)
+            for i, c in enumerate(ms):
+                pair = (g, PARTNERS[g][0])
+                out += [one_spec(v, c, r, seed) for v in (pair if (r + i) % 2 == 0 else pair[::-1])]
+    return out
+
+
+def run(groups, out, idle_s=IDLE_BEFORE_S, reps=REPS, known=False):
+    todo = (known_specs if known else specs)(groups, reps=reps)
     for i, s in enumerate(todo):
         s["idle_s"] = idle_s
         if os.path.exists(os.path.join(out, s["tag"] + ".json")):
@@ -178,6 +224,19 @@ def run(groups, out, idle_s=IDLE_BEFORE_S, reps=REPS):
         bc.run_specs(__file__, [s], out, describe=lambda m: f"{m['result']['us']:.3f} us")
 
 
+def reported_us(out, m):
+    """The time the method reports; for the trace, the mean of the target's own dispatch durations."""
+    u = m["result"]["us"]
+    if m["method"] == "trace":
+        t = bt.trace_rows(out, m)
+        if not t or t["n"] != m["n"]:
+            raise ValueError(f"{m['tag']}: expected {m['n']} target dispatches, got {t}")
+        u = t["mean"]
+    if not (np.isfinite(u) and u > 0):
+        raise ValueError(f"{m['tag']}: invalid time {u}")
+    return u
+
+
 def summary(out):
     ms = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(out, "*_r[0-9]*.json")))]
     idle_s, = {m.get("idle_s", IDLE_BEFORE_S) for m in ms}
@@ -185,14 +244,7 @@ def summary(out):
     clocks = collections.defaultdict(lambda: collections.defaultdict(list))
     for m in ms:
         c = m["method"]
-        u = m["result"]["us"]
-        if c == "trace":
-            t = bt.trace_rows(out, m)
-            if not t or t["n"] != m["n"]:
-                raise ValueError(f"{m['tag']}: expected {m['n']} target dispatches, got {t}")
-            u = t["mean"]
-        if not (np.isfinite(u) and u > 0):
-            raise ValueError(f"{m['tag']}: invalid time {u}")
+        u = reported_us(out, m)
         vals[m["group"]][c].append(u)
         clocks[m["group"]][c].append(m["pm"].get("clk_slowest_mhz", float("nan")))
     full = {}
@@ -227,6 +279,49 @@ def summary(out):
     print("\n".join(L))
 
 
+def known_summary(out):
+    """Per base kernel and method: the change in reported time from base to partner, its 95% interval (Welch t on the
+    process means, relative to the base mean) and the share of same-repeat process pairs that report the partner
+    faster. A partner has 31/32 of the work, so a method that sees the change reports about -3.1%; for the
+    unchanged control, 0% and about half the pairs."""
+    from scipy import stats
+    ms = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(out, "*_r[0-9]*.json")))]
+    vals = collections.defaultdict(dict)
+    for m in ms:
+        vals[(m["group"], m["method"])][m["rep"]] = reported_us(out, m)
+    res, L = {}, ["# The known-change test (MI355X)", "",
+                  "Each method timed each kernel and a version with 31/32 of its work (same kernel, code path and grid), "
+                  "in alternating fresh processes, each after the Figure 1 idle. The 1 MiB read's partner is the same "
+                  "kernel: the control. Change: partner mean / base mean - 1; interval: Welch t on the process means. "
+                  "Right way: the share of same-repeat pairs in which the partner reports less time.", ""]
+    for base, (partner, _) in PARTNERS.items():
+        rows = []
+        for c in METHODS:
+            a, b = vals.get((base, c), {}), vals.get((partner, c), {})
+            reps = sorted(set(a) & set(b))
+            if len(reps) < 2:
+                continue
+            x, y = np.array([a[r] for r in reps]), np.array([b[r] for r in reps])
+            pct = 100 * (y.mean() / x.mean() - 1)
+            se = np.sqrt(x.var(ddof=1) / len(x) + y.var(ddof=1) / len(y))
+            dof = se ** 4 / ((x.var(ddof=1) / len(x)) ** 2 / (len(x) - 1) + (y.var(ddof=1) / len(y)) ** 2 / (len(y) - 1))
+            ci = 100 * stats.t.ppf(0.975, dof) * se / x.mean()
+            right = float(np.mean(y < x))
+            res.setdefault(base, {})[c] = dict(base_us=float(x.mean()), partner_us=float(y.mean()), pct=float(pct),
+                                               ci95_pp=float(ci), right_share=right, pairs=len(reps),
+                                               base_us_runs=x.tolist(), partner_us_runs=y.tolist())
+            rows.append([bt.LABELS[c], len(reps), f"{x.mean():.3f}", f"{y.mean():.3f}", f"{pct:+.2f} ±{ci:.2f}",
+                         f"{100 * right:.0f}%"])
+        if rows:
+            L += [f"## {base} against {partner} (expected {EXPECTED_PCT[base]:+.3f}%)", ""]
+            L += sc.md_table(["method", "pairs", "base us", "partner us", "change % ± 95% pp", "partner faster"],
+                             rows) + [""]
+    open(os.path.join(out, "summary_known.md"), "w").write("\n".join(L) + "\n")
+    json.dump(dict(expected_pct=EXPECTED_PCT, partners={k: v[0] for k, v in PARTNERS.items()}, results=res),
+              open(os.path.join(out, "summary_known.json"), "w"), indent=1)
+    print("\n".join(L))
+
+
 def main():
     spec = sc.worker_spec()
     if spec is not None:
@@ -240,14 +335,19 @@ def main():
     ap.add_argument("--run-only", action="store_true", help="defer aggregation until all GPUs finish")
     ap.add_argument("--idle-s", type=float, default=IDLE_BEFORE_S, help="idle before every process (dry runs: less)")
     ap.add_argument("--reps", type=int, default=REPS)
+    ap.add_argument("--known-change", action="store_true",
+                    help=f"time each of --groups ({', '.join(PARTNERS)}) against its 31/32-work partner")
     a = ap.parse_args()
     if a.reps < 1 or a.idle_s < 0:
         ap.error("--reps must be positive and --idle-s nonnegative")
+    groups = a.groups.split(",")
+    if a.known_change and not a.summary and not set(groups) <= set(PARTNERS):
+        ap.error(f"--known-change takes base groups from: {', '.join(PARTNERS)}")
     a.out = os.path.abspath(a.out)
     if not a.summary:
-        run(a.groups.split(","), a.out, a.idle_s, a.reps)
+        run(groups, a.out, a.idle_s, a.reps, a.known_change)
     if not a.run_only:
-        summary(a.out)
+        (known_summary if a.known_change else summary)(a.out)
 
 
 if __name__ == "__main__":
