@@ -34,17 +34,22 @@ for v in $fw; do
     echo "STOPPED: PMFW $v is not $FW_EXPECT (set ALLOW_FW=1 to run anyway)" >> $T; exit 1; fi
 done
 
-python3 gpu_thermal_log.py --out results/blog/node/thermal_bf16_rerun_$D > $L/thermal.log 2>&1 &
+S=$(date -u +%H%M)   # a restart keeps the earlier loggers' files
+python3 gpu_thermal_log.py --out results/blog/node/thermal_bf16_rerun_${D}_$S > $L/thermal_$S.log 2>&1 &
 TH=$!
-python3 node_watch.py --out results/blog/node/watch_bf16_rerun_$D > $L/watch.log 2>&1 &
+python3 node_watch.py --out results/blog/node/watch_bf16_rerun_${D}_$S > $L/watch_$S.log 2>&1 &
 NW=$!
 trap 'kill -INT $TH $NW 2>/dev/null; wait $TH $NW' EXIT   # the loggers save on exit
 
 step() {   # step <visible-devices assignment> <BDF> <name> <command...>
   local vis=$1 bdf=$2 name=$3; shift 3
   if [ -f $L/$name.done ]; then echo "$name done, skipped $(date -u +%FT%TZ)" >> $T; return 0; fi
-  if ! python3 blog_common.py --idle $bdf --free-gb 20 > $L/check_$name.txt 2>&1; then
-    echo "$name SKIPPED $(date -u +%FT%TZ): $(cat $L/check_$name.txt)" >> $T; return 1; fi
+  local tries=0   # the previous process's memory takes a few seconds to be released: wait up to 10 min
+  until python3 blog_common.py --idle $bdf --free-gb 20 > $L/check_$name.txt 2>&1; do
+    tries=$((tries + 1))
+    if [ $tries -ge 60 ]; then echo "$name SKIPPED $(date -u +%FT%TZ): $(cat $L/check_$name.txt)" >> $T; return 1; fi
+    sleep 10
+  done
   echo "$name start $(date -u +%FT%TZ)" >> $T
   env $vis "$@" > $L/$name.log 2>&1
   local rc=$?
