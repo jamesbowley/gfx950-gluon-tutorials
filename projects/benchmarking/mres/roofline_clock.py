@@ -29,7 +29,8 @@ BOOST_MHZ = 2400.0
 PEAK_FLOP_PER_CLK = 256 * 4096
 PEAK_HBM_TBS = 8.0
 LATE_S = 60.0
-ORDER = ["gemm_pb", "gemm_short_pb", "gemm_lp", "gemm_short", "skinny64", "skinny64_nt", "read64", "read1g"]
+ORDER = ["gemm_pb", "gemm_short_pb", "gemm_lp", "gemm_short", "skinny64", "skinny64_nt", "read64", "read1g",
+         "gemm_pb_bf16"]
 
 
 def work(kernel):
@@ -72,8 +73,16 @@ def run_row(tag):
 
 
 def main():
+    global SRC, OUT
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default=SRC, help="run directory, under mre/results/stop or absolute")
+    ap.add_argument("--pattern", default="*_r[0-9].json", help="the runs in --src, e.g. '*_cold_r[0-9].json'")
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args()
+    SRC, OUT = os.path.join(sc.RESULTS, a.src), a.out
     os.makedirs(OUT, exist_ok=True)
-    tags = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(SRC, "*_r[0-9].json")))
+    tags = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(SRC, a.pattern)))
     rows = [run_row(t) for t in tags]
     by = {}
     for r in rows:
@@ -87,8 +96,9 @@ def main():
         agg[k]["runs"] = len(rs)
         agg[k]["gpus"] = sorted({r["gpu"] for r in rs})
     L = ["# Percent of peak at the boost clock against the clock the kernel ran at (MI355X)", "",
-         f"Recorded cold 300 s runs (`mre/results/stop/long`), the last {LATE_S:g} s of each, means over the runs of each "
-         f"kernel. Compute peak: {PEAK_FLOP_PER_CLK:,} dense FP16 FLOP per clock, {PEAK_FLOP_PER_CLK * BOOST_MHZ / 1e6:,.0f} "
+         f"Recorded cold runs (`mre/results/stop/{os.path.relpath(SRC, sc.RESULTS)}`), the last {LATE_S:g} s of each, means "
+         f"over the runs of each kernel. Compute peak: {PEAK_FLOP_PER_CLK:,} dense FP16 or BF16 FLOP per clock (the same "
+         f"published peak for both), {PEAK_FLOP_PER_CLK * BOOST_MHZ / 1e6:,.0f} "
          f"TFLOPS at {BOOST_MHZ:.0f} MHz. Memory peak: {PEAK_HBM_TBS:g} TB/s (bytes the kernel must move, against "
          "the published HBM bandwidth). 'boost / ran at': the ratio by which the boost-clock percentage understates the "
          "kernel's efficiency at its own clock. FCLK and UCLK are NaN where the runs predate keeping the raw firmware "

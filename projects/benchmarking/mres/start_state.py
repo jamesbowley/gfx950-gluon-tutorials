@@ -34,7 +34,8 @@ from common import data, noise_stats as ns
 
 OUT = os.path.join(data.MRES, "results", "start_state")
 SRC = "startstate"
-KERNELS = ["gemm_pb", "gemm_short", "gemm_lp", "read1g", "read64"]
+KERNELS = ["gemm_pb", "gemm_short", "gemm_lp", "read1g", "read64", "gemm_pb_bf16"]
+PB = ["gemm_pb", "gemm_pb_bf16"]
 NOT_PB = ["gemm_short", "gemm_lp", "read1g", "read64"]
 CONDS = ["cold", "hot0", "hot60"]
 CCOL = dict(cold="C0", hot0="C3", hot60="C1")
@@ -516,7 +517,7 @@ def report(R, K, gates, slopes, out, src):
           f"the firmware ticks over {PPT_FROM} to {PPT_TO} s. A setting for a group must hold for every kernel in it "
           "(the worst case is the largest over the kernels).", ""]
     rows = []
-    for name, ks in (("power-bound", ["gemm_pb"]), ("not power-bound", NOT_PB),
+    for name, ks in (("power-bound", [k for k in PB if k in K]), ("not power-bound", NOT_PB),
                      ("not power-bound, without read64", [k for k in NOT_PB if k != "read64"])):
         G = group_W(K, ks)
         if G is None:
@@ -619,7 +620,7 @@ def main():
     fig_conditions(plt, K, a.out)
     fig_grids_main(plt, K, a.out)
     fig_grids_eff(plt, K, a.out)
-    fig_focus(plt, K, a.out)
+    fig_focus(plt, K, a.out, next((k for k in PB if k in K), "gemm_pb"))
     fig_cost(plt, K, a.out)
     fig_rms_T(plt, K, a.out)
     print(report(R, K, gates, slopes, a.out, a.src))
