@@ -1,0 +1,3566 @@
+{
+ "full_allse": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "full_allse",
+   "kernel": "gemm_pb",
+   "variant": "full",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "0xffffffff",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400077,
+    "mhz_slowest": 1673.698432714826,
+    "mhz_mean": 1713.5829489450775,
+    "waves": 64,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170933.1875,
+      "stall": 105392.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.4375,
+      "stall": 2227.4375,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.0,
+      "stall": 4689.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7727.5,
+      "stall": 5622.625,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 26740.4375,
+      "stall": 18548.4375,
+      "idle": 239.9375,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32177.3125,
+      "stall": 15662.3125,
+      "idle": 2039.9375,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1426.8125,
+      "stall": 786.8125,
+      "idle": 30.0625,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45021.9375,
+      "stall": 27174.875,
+      "idle": 1638.0625,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 295143.625,
+    "us": 189.081,
+    "gap_before_us": 58.88,
+    "neighbour_us": 193.522
+   },
+   {
+    "dispatch": 400078,
+    "mhz_slowest": 1660.976881626977,
+    "mhz_mean": 1872.103963204227,
+    "waves": 64,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170929.5,
+      "stall": 105392.0,
+      "idle": 728.3125,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.3125,
+      "stall": 2227.3125,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4690.125,
+      "stall": 4690.125,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8695.125,
+      "stall": 6590.0625,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 25609.875,
+      "stall": 17417.875,
+      "idle": 239.6875,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32150.0625,
+      "stall": 15633.5625,
+      "idle": 3060.5625,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1428.25,
+      "stall": 788.25,
+      "idle": 31.1875,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45530.25,
+      "stall": 27682.0625,
+      "idle": 5365.125,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 300685.375,
+    "us": 197.242,
+    "gap_before_us": 18913.098,
+    "neighbour_us": 193.522
+   },
+   {
+    "dispatch": 400079,
+    "mhz_slowest": 1635.176226675881,
+    "mhz_mean": 1867.2889831949549,
+    "waves": 64,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170928.125,
+      "stall": 105391.25,
+      "idle": 750.8125,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.125,
+      "stall": 2227.125,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4691.8125,
+      "stall": 4691.8125,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8571.75,
+      "stall": 6467.125,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 25779.0,
+      "stall": 17587.0,
+      "idle": 239.875,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32154.5625,
+      "stall": 15638.8125,
+      "idle": 2762.125,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1429.6875,
+      "stall": 789.6875,
+      "idle": 30.0625,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45505.8125,
+      "stall": 27659.125,
+      "idle": 3644.6875,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 298715.4375,
+    "us": 199.641,
+    "gap_before_us": 17088.044,
+    "neighbour_us": 193.522
+   },
+   {
+    "dispatch": 400080,
+    "mhz_slowest": 1630.888030888031,
+    "mhz_mean": 1865.1449593953284,
+    "waves": 64,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170915.875,
+      "stall": 105378.8125,
+      "idle": 586.5625,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.375,
+      "stall": 2227.375,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.3125,
+      "stall": 4689.3125,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8330.5625,
+      "stall": 6224.6875,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 26361.1875,
+      "stall": 18169.1875,
+      "idle": 239.8125,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32147.8125,
+      "stall": 15632.5625,
+      "idle": 2268.1875,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1424.6875,
+      "stall": 784.6875,
+      "idle": 31.1875,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45730.3125,
+      "stall": 27883.1875,
+      "idle": 3615.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 298567.875,
+    "us": 198.401,
+    "gap_before_us": 17037.645,
+    "neighbour_us": 193.5015
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1650.1848929764287,
+  "mhz_mean": 1829.530213684897,
+  "us": 196.09125,
+  "gap_before_us": 13274.41675,
+  "neighbour_us": 193.516875,
+  "wave_cycles": 298278.078125,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 170926.671875,
+    "stall": 105388.515625,
+    "idle": 579.421875,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.3125,
+    "stall": 2227.3125,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4690.0625,
+    "stall": 4690.0625,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 8331.234375,
+    "stall": 6226.125,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 26122.625,
+    "stall": 17930.625,
+    "idle": 239.828125,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 32157.4375,
+    "stall": 15641.8125,
+    "idle": 2532.703125,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1427.359375,
+    "stall": 787.359375,
+    "idle": 30.625,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45447.078125,
+    "stall": 27599.8125,
+    "idle": 3565.71875,
+    "hit": 10653.0
+   }
+  }
+ },
+ "full_region": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "full_region",
+   "kernel": "gemm_pb",
+   "variant": "full",
+   "warm_s": 75.0,
+   "idle_s": 0.0,
+   "gap_s": 5.0,
+   "reps": 4,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 1,
+    "mhz_slowest": 1093.3191680627629,
+    "mhz_mean": 1691.880491523131,
+    "waves": 16,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170924.75,
+      "stall": 105385.75,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.75,
+      "stall": 2227.75,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.25,
+      "stall": 4689.25,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8037.5,
+      "stall": 5932.25,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 24212.5,
+      "stall": 16020.5,
+      "idle": 239.25,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32178.0,
+      "stall": 15663.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1427.0,
+      "stall": 787.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45096.5,
+      "stall": 27247.5,
+      "idle": 1209.75,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 292565.25,
+    "us": 194.361,
+    "gap_before_us": null,
+    "neighbour_us": 191.522
+   },
+   {
+    "dispatch": 2,
+    "mhz_slowest": 688.4959880574735,
+    "mhz_mean": 1763.4943968131793,
+    "waves": 16,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170912.5,
+      "stall": 105376.25,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.0,
+      "stall": 2227.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7447.25,
+      "stall": 5341.5,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 22895.75,
+      "stall": 14703.75,
+      "idle": 238.5,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32180.5,
+      "stall": 15658.75,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1422.75,
+      "stall": 782.75,
+      "idle": 30.25,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44984.5,
+      "stall": 27134.75,
+      "idle": 1577.5,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 290896.5,
+    "us": 194.641,
+    "gap_before_us": 0.0,
+    "neighbour_us": 191.4815
+   },
+   {
+    "dispatch": 3,
+    "mhz_slowest": 508.8086541163248,
+    "mhz_mean": 1333.6657039847632,
+    "waves": 16,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170903.25,
+      "stall": 105362.75,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4690.25,
+      "stall": 4690.25,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7731.5,
+      "stall": 5626.75,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 25917.0,
+      "stall": 17725.0,
+      "idle": 239.5,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32171.5,
+      "stall": 15653.5,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1428.75,
+      "stall": 788.75,
+      "idle": 30.25,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44935.25,
+      "stall": 27086.75,
+      "idle": 1517.5,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 294084.75,
+    "us": 194.162,
+    "gap_before_us": 0.0,
+    "neighbour_us": 191.441
+   },
+   {
+    "dispatch": 4,
+    "mhz_slowest": 508.44775424714913,
+    "mhz_mean": 1331.4311144735657,
+    "waves": 16,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170925.25,
+      "stall": 105387.75,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.75,
+      "stall": 2228.75,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4690.75,
+      "stall": 4690.75,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7231.0,
+      "stall": 5127.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 22895.0,
+      "stall": 14703.0,
+      "idle": 239.25,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32171.5,
+      "stall": 15657.25,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1432.75,
+      "stall": 792.75,
+      "idle": 30.25,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44955.25,
+      "stall": 27107.5,
+      "idle": 1577.5,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 290669.25,
+    "us": 195.241,
+    "gap_before_us": 0.0,
+    "neighbour_us": 190.6215
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 699.7678911209275,
+  "mhz_mean": 1530.1179266986599,
+  "us": 194.60125,
+  "gap_before_us": 0.0,
+  "neighbour_us": 191.2665,
+  "wave_cycles": 292053.9375,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 170916.4375,
+    "stall": 105378.125,
+    "idle": 252.0,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.875,
+    "stall": 2227.875,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4689.5625,
+    "stall": 4689.5625,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 7611.8125,
+    "stall": 5506.875,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 23980.0625,
+    "stall": 15788.0625,
+    "idle": 239.125,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 32175.375,
+    "stall": 15658.125,
+    "idle": 2040.0,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1427.8125,
+    "stall": 787.8125,
+    "idle": 30.4375,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 44992.875,
+    "stall": 27144.125,
+    "idle": 1470.5625,
+    "hit": 10653.0
+   }
+  }
+ },
+ "full_steady": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "full_steady",
+   "kernel": "gemm_pb",
+   "variant": "full",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400077,
+    "mhz_slowest": 1730.8796801163214,
+    "mhz_mean": 1730.8796801163214,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170924.0,
+      "stall": 105387.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2229.0,
+      "stall": 2229.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4691.0,
+      "stall": 4691.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7840.0,
+      "stall": 5736.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 26205.0,
+      "stall": 18013.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32168.0,
+      "stall": 15656.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1438.0,
+      "stall": 798.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44866.0,
+      "stall": 27022.0,
+      "idle": 1708.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 294629.0,
+    "us": 187.881,
+    "gap_before_us": 51.04,
+    "neighbour_us": 191.841
+   },
+   {
+    "dispatch": 400078,
+    "mhz_slowest": 1749.1780095456957,
+    "mhz_mean": 1749.1780095456957,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170841.0,
+      "stall": 105304.0,
+      "idle": 916.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.0,
+      "stall": 2227.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4695.0,
+      "stall": 4695.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8270.0,
+      "stall": 6165.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 24822.0,
+      "stall": 16630.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32150.0,
+      "stall": 15620.0,
+      "idle": 2247.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1419.0,
+      "stall": 779.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44950.0,
+      "stall": 27100.0,
+      "idle": 4263.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 297071.0,
+    "us": 195.162,
+    "gap_before_us": 1780.811,
+    "neighbour_us": 191.841
+   },
+   {
+    "dispatch": 400079,
+    "mhz_slowest": 1755.3704360155973,
+    "mhz_mean": 1755.3704360155973,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170864.0,
+      "stall": 105327.0,
+      "idle": 681.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2226.0,
+      "stall": 2226.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4690.0,
+      "stall": 4690.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7524.0,
+      "stall": 5420.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 25268.0,
+      "stall": 17076.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32150.0,
+      "stall": 15635.0,
+      "idle": 2239.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1423.0,
+      "stall": 783.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44904.0,
+      "stall": 27057.0,
+      "idle": 3261.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 295501.0,
+    "us": 194.361,
+    "gap_before_us": 1330.408,
+    "neighbour_us": 191.841
+   },
+   {
+    "dispatch": 400080,
+    "mhz_slowest": 1746.6499462558222,
+    "mhz_mean": 1746.6499462558222,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170857.0,
+      "stall": 105320.0,
+      "idle": 379.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2226.0,
+      "stall": 2226.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4697.0,
+      "stall": 4697.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8265.0,
+      "stall": 6161.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 26279.0,
+      "stall": 18087.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32149.0,
+      "stall": 15637.0,
+      "idle": 2155.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1433.0,
+      "stall": 793.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45025.0,
+      "stall": 27180.0,
+      "idle": 2112.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 295845.0,
+    "us": 194.201,
+    "gap_before_us": 836.806,
+    "neighbour_us": 191.841
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1745.519517983359,
+  "mhz_mean": 1745.519517983359,
+  "us": 192.90125,
+  "gap_before_us": 999.76625,
+  "neighbour_us": 191.841,
+  "wave_cycles": 295761.5,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 170871.5,
+    "stall": 105334.5,
+    "idle": 557.0,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.0,
+    "stall": 2227.0,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4693.25,
+    "stall": 4693.25,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 7974.75,
+    "stall": 5870.5,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 25643.5,
+    "stall": 17451.5,
+    "idle": 240.0,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 32154.25,
+    "stall": 15637.0,
+    "idle": 2170.25,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1428.25,
+    "stall": 788.25,
+    "idle": 29.5,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 44936.25,
+    "stall": 27089.75,
+    "idle": 2836.0,
+    "hit": 10653.0
+   }
+  }
+ },
+ "full_steady_sclk1800": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "full_steady_sclk1800",
+   "kernel": "gemm_pb",
+   "variant": "full",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400077,
+    "mhz_slowest": 1474.478431372549,
+    "mhz_mean": 1474.478431372549,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170880.0,
+      "stall": 105343.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.0,
+      "stall": 2227.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.0,
+      "stall": 4689.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6741.0,
+      "stall": 4637.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 19567.0,
+      "stall": 11375.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32176.0,
+      "stall": 15664.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1424.0,
+      "stall": 784.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44836.0,
+      "stall": 26988.0,
+      "idle": 1824.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 286924.0,
+    "us": 218.482,
+    "gap_before_us": 55.68,
+    "neighbour_us": 218.2225
+   },
+   {
+    "dispatch": 400078,
+    "mhz_slowest": 1480.046692607004,
+    "mhz_mean": 1480.046692607004,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170865.0,
+      "stall": 105328.0,
+      "idle": 676.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4696.0,
+      "stall": 4696.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7790.0,
+      "stall": 5686.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 23668.0,
+      "stall": 15476.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32159.0,
+      "stall": 15644.0,
+      "idle": 2241.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1428.0,
+      "stall": 788.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45361.0,
+      "stall": 27514.0,
+      "idle": 2366.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 293749.0,
+    "us": 219.363,
+    "gap_before_us": 1903.378,
+    "neighbour_us": 218.282
+   },
+   {
+    "dispatch": 400079,
+    "mhz_slowest": 1479.2715335313428,
+    "mhz_mean": 1479.2715335313428,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170859.0,
+      "stall": 105323.0,
+      "idle": 589.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4696.0,
+      "stall": 4696.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7907.0,
+      "stall": 5803.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 21953.0,
+      "stall": 13761.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32157.0,
+      "stall": 15645.0,
+      "idle": 2247.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1427.0,
+      "stall": 787.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45313.0,
+      "stall": 27470.0,
+      "idle": 3048.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 292692.0,
+    "us": 218.322,
+    "gap_before_us": 1207.531,
+    "neighbour_us": 218.422
+   },
+   {
+    "dispatch": 400080,
+    "mhz_slowest": 1497.0818051347474,
+    "mhz_mean": 1497.0818051347474,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170905.0,
+      "stall": 105366.0,
+      "idle": 442.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2226.0,
+      "stall": 2226.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.0,
+      "stall": 4689.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7035.0,
+      "stall": 4930.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 24217.0,
+      "stall": 16025.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32150.0,
+      "stall": 15620.0,
+      "idle": 2251.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1423.0,
+      "stall": 783.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45520.0,
+      "stall": 27672.0,
+      "idle": 2486.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 293615.0,
+    "us": 217.242,
+    "gap_before_us": 810.208,
+    "neighbour_us": 218.422
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1482.719615661411,
+  "mhz_mean": 1482.719615661411,
+  "us": 218.35225,
+  "gap_before_us": 994.19925,
+  "neighbour_us": 218.33712500000001,
+  "wave_cycles": 291745.0,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 170877.25,
+    "stall": 105340.0,
+    "idle": 489.75,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.25,
+    "stall": 2227.25,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4692.5,
+    "stall": 4692.5,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 7368.25,
+    "stall": 5264.0,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 22351.25,
+    "stall": 14159.25,
+    "idle": 240.0,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 32160.5,
+    "stall": 15643.25,
+    "idle": 2194.75,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1425.5,
+    "stall": 785.5,
+    "idle": 29.5,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45257.5,
+    "stall": 27411.0,
+    "idle": 2431.0,
+    "hit": 10653.0
+   }
+  }
+ },
+ "full_steady_sclk2080": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "full_steady_sclk2080",
+   "kernel": "gemm_pb",
+   "variant": "full",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400077,
+    "mhz_slowest": 1727.730192719486,
+    "mhz_mean": 1727.730192719486,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170949.0,
+      "stall": 105412.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2226.0,
+      "stall": 2226.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7716.0,
+      "stall": 5612.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 22946.0,
+      "stall": 14754.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32179.0,
+      "stall": 15667.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1426.0,
+      "stall": 786.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44947.0,
+      "stall": 27101.0,
+      "idle": 1741.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 291378.0,
+    "us": 191.442,
+    "gap_before_us": 52.561,
+    "neighbour_us": 190.623
+   },
+   {
+    "dispatch": 400078,
+    "mhz_slowest": 1740.2260286067456,
+    "mhz_mean": 1740.2260286067456,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170911.0,
+      "stall": 105373.0,
+      "idle": 857.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4698.0,
+      "stall": 4698.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 9079.0,
+      "stall": 6975.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 27359.0,
+      "stall": 19167.0,
+      "idle": 239.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32157.0,
+      "stall": 15627.0,
+      "idle": 4004.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1427.0,
+      "stall": 787.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45081.0,
+      "stall": 27233.0,
+      "idle": 5543.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 303614.0,
+    "us": 192.962,
+    "gap_before_us": 2705.791,
+    "neighbour_us": 191.3625
+   },
+   {
+    "dispatch": 400079,
+    "mhz_slowest": 1736.6536689117336,
+    "mhz_mean": 1736.6536689117336,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170871.0,
+      "stall": 105334.0,
+      "idle": 578.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2226.0,
+      "stall": 2226.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4692.0,
+      "stall": 4692.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 9775.0,
+      "stall": 7669.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 26851.0,
+      "stall": 18659.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32141.0,
+      "stall": 15626.0,
+      "idle": 3234.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1425.0,
+      "stall": 785.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45861.0,
+      "stall": 28015.0,
+      "idle": 3220.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 301145.0,
+    "us": 192.282,
+    "gap_before_us": 1353.696,
+    "neighbour_us": 191.543
+   },
+   {
+    "dispatch": 400080,
+    "mhz_slowest": 1735.0416740556834,
+    "mhz_mean": 1735.0416740556834,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 170914.0,
+      "stall": 105372.0,
+      "idle": 376.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4686.0,
+      "stall": 4686.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 9634.0,
+      "stall": 7528.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 33911.0,
+      "stall": 25719.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 32151.0,
+      "stall": 15636.0,
+      "idle": 2345.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1433.0,
+      "stall": 793.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45816.0,
+      "stall": 27969.0,
+      "idle": 2751.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 306516.0,
+    "us": 194.322,
+    "gap_before_us": 876.73,
+    "neighbour_us": 191.543
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1734.912891073412,
+  "mhz_mean": 1734.912891073412,
+  "us": 192.752,
+  "gap_before_us": 1247.1945,
+  "neighbour_us": 191.267875,
+  "wave_cycles": 300663.25,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 170911.25,
+    "stall": 105372.75,
+    "idle": 515.75,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.0,
+    "stall": 2227.0,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4691.0,
+    "stall": 4691.0,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 9051.0,
+    "stall": 6946.0,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 27766.75,
+    "stall": 19574.75,
+    "idle": 239.75,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 32157.0,
+    "stall": 15639.0,
+    "idle": 2905.75,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1427.75,
+    "stall": 787.75,
+    "idle": 30.25,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45426.25,
+    "stall": 27579.5,
+    "idle": 3313.75,
+    "hit": 10653.0
+   }
+  }
+ },
+ "loop_no_global_steady": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "loop_no_global_steady",
+   "kernel": "gemm_pb",
+   "variant": "loop_no_global",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400302,
+    "mhz_slowest": 1906.088669950739,
+    "mhz_mean": 1906.088669950739,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187024.0,
+      "stall": 121488.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.0,
+      "stall": 2227.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 5840.0,
+      "stall": 3734.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 3454.0,
+      "stall": 3326.0,
+      "idle": 238.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32180.0,
+      "stall": 15665.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1421.0,
+      "stall": 781.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44862.0,
+      "stall": 27014.0,
+      "idle": 1629.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 285886.0,
+    "us": 169.721,
+    "gap_before_us": 51.84,
+    "neighbour_us": 170.561
+   },
+   {
+    "dispatch": 400303,
+    "mhz_slowest": 1921.5381627500485,
+    "mhz_mean": 1921.5381627500485,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187040.0,
+      "stall": 121502.0,
+      "idle": 446.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2229.0,
+      "stall": 2229.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6004.0,
+      "stall": 3900.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 4706.0,
+      "stall": 4578.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32192.0,
+      "stall": 15677.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1365.0,
+      "stall": 725.0,
+      "idle": 239.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45727.0,
+      "stall": 27881.0,
+      "idle": 6779.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 293695.0,
+    "us": 171.641,
+    "gap_before_us": 2422.216,
+    "neighbour_us": 170.561
+   },
+   {
+    "dispatch": 400304,
+    "mhz_slowest": 1923.9329565386863,
+    "mhz_mean": 1923.9329565386863,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187007.0,
+      "stall": 121468.0,
+      "idle": 444.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4695.0,
+      "stall": 4695.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6076.0,
+      "stall": 3972.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 5183.0,
+      "stall": 5055.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32191.0,
+      "stall": 15676.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1361.0,
+      "stall": 721.0,
+      "idle": 299.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45319.0,
+      "stall": 27472.0,
+      "idle": 5297.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 292380.0,
+    "us": 171.041,
+    "gap_before_us": 1274.649,
+    "neighbour_us": 170.561
+   },
+   {
+    "dispatch": 400305,
+    "mhz_slowest": 1910.2681231380338,
+    "mhz_mean": 1910.2681231380338,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187040.0,
+      "stall": 121504.0,
+      "idle": 508.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4693.0,
+      "stall": 4693.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6192.0,
+      "stall": 4086.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 4362.0,
+      "stall": 4234.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32187.0,
+      "stall": 15672.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1373.0,
+      "stall": 733.0,
+      "idle": 134.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45507.0,
+      "stall": 27662.0,
+      "idle": 3055.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 289559.0,
+    "us": 169.961,
+    "gap_before_us": 842.525,
+    "neighbour_us": 170.581
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1915.4569780943768,
+  "mhz_mean": 1915.4569780943768,
+  "us": 170.591,
+  "gap_before_us": 1147.8075,
+  "neighbour_us": 170.566,
+  "wave_cycles": 290380.0,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 187027.75,
+    "stall": 121490.5,
+    "idle": 412.5,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2228.0,
+    "stall": 2228.0,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4691.0,
+    "stall": 4691.0,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 6028.0,
+    "stall": 3923.0,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 4426.25,
+    "stall": 4298.25,
+    "idle": 239.5,
+    "hit": 32.0
+   },
+   "ds_read": {
+    "latency": 32187.5,
+    "stall": 15672.5,
+    "idle": 2040.0,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1380.0,
+    "stall": 740.0,
+    "idle": 175.75,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45353.75,
+    "stall": 27507.25,
+    "idle": 4190.0,
+    "hit": 10653.0
+   }
+  }
+ },
+ "loop_no_global_steady_sclk1800": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "loop_no_global_steady_sclk1800",
+   "kernel": "gemm_pb",
+   "variant": "loop_no_global",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400302,
+    "mhz_slowest": 1585.0928559478,
+    "mhz_mean": 1585.0928559478,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187025.0,
+      "stall": 121488.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.0,
+      "stall": 2227.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4686.0,
+      "stall": 4686.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6126.0,
+      "stall": 4020.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 2978.0,
+      "stall": 2850.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32181.0,
+      "stall": 15666.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1421.0,
+      "stall": 781.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45068.0,
+      "stall": 27220.0,
+      "idle": 1664.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 285939.0,
+    "us": 199.602,
+    "gap_before_us": 59.361,
+    "neighbour_us": 200.022
+   },
+   {
+    "dispatch": 400303,
+    "mhz_slowest": 1596.1865112406326,
+    "mhz_mean": 1596.1865112406326,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187004.0,
+      "stall": 121467.0,
+      "idle": 806.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4697.0,
+      "stall": 4697.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6210.0,
+      "stall": 4106.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 4105.0,
+      "stall": 3977.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32190.0,
+      "stall": 15678.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1374.0,
+      "stall": 734.0,
+      "idle": 517.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45507.0,
+      "stall": 27661.0,
+      "idle": 3177.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 290095.0,
+    "us": 200.202,
+    "gap_before_us": 2816.106,
+    "neighbour_us": 200.0615
+   },
+   {
+    "dispatch": 400304,
+    "mhz_slowest": 1570.2106149957879,
+    "mhz_mean": 1570.2106149957879,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187049.0,
+      "stall": 121513.0,
+      "idle": 416.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4696.0,
+      "stall": 4696.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 5928.0,
+      "stall": 3822.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 4406.0,
+      "stall": 4278.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32189.0,
+      "stall": 15674.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1383.0,
+      "stall": 743.0,
+      "idle": 77.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45618.0,
+      "stall": 27774.0,
+      "idle": 2642.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 288912.0,
+    "us": 200.762,
+    "gap_before_us": 823.848,
+    "neighbour_us": 200.0615
+   },
+   {
+    "dispatch": 400305,
+    "mhz_slowest": 1571.093881678746,
+    "mhz_mean": 1571.093881678746,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187004.0,
+      "stall": 121468.0,
+      "idle": 492.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4694.0,
+      "stall": 4694.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 5908.0,
+      "stall": 3803.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 3947.0,
+      "stall": 3819.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32188.0,
+      "stall": 15673.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1357.0,
+      "stall": 717.0,
+      "idle": 78.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45438.0,
+      "stall": 27594.0,
+      "idle": 2607.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 288221.0,
+    "us": 200.762,
+    "gap_before_us": 786.607,
+    "neighbour_us": 200.0615
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1580.6459659657417,
+  "mhz_mean": 1580.6459659657417,
+  "us": 200.332,
+  "gap_before_us": 1121.4805000000001,
+  "neighbour_us": 200.051625,
+  "wave_cycles": 288291.75,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 187020.5,
+    "stall": 121484.0,
+    "idle": 491.5,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.75,
+    "stall": 2227.75,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4693.25,
+    "stall": 4693.25,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 6043.0,
+    "stall": 3937.75,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 3859.0,
+    "stall": 3731.0,
+    "idle": 240.0,
+    "hit": 32.0
+   },
+   "ds_read": {
+    "latency": 32187.0,
+    "stall": 15672.75,
+    "idle": 2040.0,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1383.75,
+    "stall": 743.75,
+    "idle": 175.75,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45407.75,
+    "stall": 27562.25,
+    "idle": 2522.5,
+    "hit": 10653.0
+   }
+  }
+ },
+ "loop_no_global_steady_sclk2080": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "loop_no_global_steady_sclk2080",
+   "kernel": "gemm_pb",
+   "variant": "loop_no_global",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400302,
+    "mhz_slowest": 1760.8319528805448,
+    "mhz_mean": 1760.8319528805448,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187022.0,
+      "stall": 121485.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2227.0,
+      "stall": 2227.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 5845.0,
+      "stall": 3741.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 3486.0,
+      "stall": 3358.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32182.0,
+      "stall": 15670.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1424.0,
+      "stall": 784.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44917.0,
+      "stall": 27070.0,
+      "idle": 1672.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 286023.0,
+    "us": 182.122,
+    "gap_before_us": 52.881,
+    "neighbour_us": 183.643
+   },
+   {
+    "dispatch": 400303,
+    "mhz_slowest": 1757.6642335766423,
+    "mhz_mean": 1757.6642335766423,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187022.0,
+      "stall": 121485.0,
+      "idle": 770.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4698.0,
+      "stall": 4698.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6236.0,
+      "stall": 4130.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 4651.0,
+      "stall": 4523.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32189.0,
+      "stall": 15674.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1367.0,
+      "stall": 727.0,
+      "idle": 220.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45470.0,
+      "stall": 27624.0,
+      "idle": 4098.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 291229.0,
+    "us": 183.082,
+    "gap_before_us": 2020.904,
+    "neighbour_us": 183.6025
+   },
+   {
+    "dispatch": 400304,
+    "mhz_slowest": 1723.19827895303,
+    "mhz_mean": 1723.19827895303,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187011.0,
+      "stall": 121474.0,
+      "idle": 635.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2226.0,
+      "stall": 2226.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4696.0,
+      "stall": 4696.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6089.0,
+      "stall": 3983.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 4065.0,
+      "stall": 3937.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32180.0,
+      "stall": 15665.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1366.0,
+      "stall": 726.0,
+      "idle": 256.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45489.0,
+      "stall": 27644.0,
+      "idle": 3738.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 290031.0,
+    "us": 187.082,
+    "gap_before_us": 1255.415,
+    "neighbour_us": 183.542
+   },
+   {
+    "dispatch": 400305,
+    "mhz_slowest": 1705.344889851932,
+    "mhz_mean": 1705.344889851932,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 187013.0,
+      "stall": 121476.0,
+      "idle": 510.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2228.0,
+      "stall": 2228.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4693.0,
+      "stall": 4693.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6142.0,
+      "stall": 4036.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 3884.0,
+      "stall": 3756.0,
+      "idle": 240.0,
+      "hit": 32.0
+     },
+     "ds_read": {
+      "latency": 32191.0,
+      "stall": 15676.0,
+      "idle": 2040.0,
+      "hit": 4128.0
+     },
+     "ds_write": {
+      "latency": 1383.0,
+      "stall": 743.0,
+      "idle": 81.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45772.0,
+      "stall": 27927.0,
+      "idle": 2456.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 288633.0,
+    "us": 187.762,
+    "gap_before_us": 806.41,
+    "neighbour_us": 183.482
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1736.7598388155373,
+  "mhz_mean": 1736.7598388155373,
+  "us": 185.012,
+  "gap_before_us": 1033.9025,
+  "neighbour_us": 183.567375,
+  "wave_cycles": 288979.0,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 187017.0,
+    "stall": 121480.0,
+    "idle": 541.75,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2227.25,
+    "stall": 2227.25,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4693.75,
+    "stall": 4693.75,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 6078.0,
+    "stall": 3972.5,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 4021.5,
+    "stall": 3893.5,
+    "idle": 240.0,
+    "hit": 32.0
+   },
+   "ds_read": {
+    "latency": 32185.5,
+    "stall": 15671.25,
+    "idle": 2040.0,
+    "hit": 4128.0
+   },
+   "ds_write": {
+    "latency": 1385.0,
+    "stall": 745.0,
+    "idle": 146.25,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45412.0,
+    "stall": 27566.25,
+    "idle": 2991.0,
+    "hit": 10653.0
+   }
+  }
+ },
+ "no_lds_steady": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "no_lds_steady",
+   "kernel": "gemm_pb",
+   "variant": "no_lds",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400302,
+    "mhz_slowest": 2235.6762513312033,
+    "mhz_mean": 2235.6762513312033,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199685.0,
+      "stall": 134148.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4686.0,
+      "stall": 4686.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 16492.0,
+      "stall": 14386.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 55460.0,
+      "stall": 47268.0,
+      "idle": 239.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 219.0,
+      "stall": 88.0,
+      "idle": 15.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1435.0,
+      "stall": 795.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45489.0,
+      "stall": 27638.0,
+      "idle": 1741.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 327788.0,
+    "us": 153.601,
+    "gap_before_us": 53.361,
+    "neighbour_us": 152.741
+   },
+   {
+    "dispatch": 400303,
+    "mhz_slowest": 2260.143399409532,
+    "mhz_mean": 2260.143399409532,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199572.0,
+      "stall": 134036.0,
+      "idle": 860.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4691.0,
+      "stall": 4691.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 16599.0,
+      "stall": 14493.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 54934.0,
+      "stall": 46742.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 212.0,
+      "stall": 81.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1432.0,
+      "stall": 792.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45982.0,
+      "stall": 28134.0,
+      "idle": 8017.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 334630.0,
+    "us": 154.721,
+    "gap_before_us": 2108.413,
+    "neighbour_us": 152.541
+   },
+   {
+    "dispatch": 400304,
+    "mhz_slowest": 2236.471334884705,
+    "mhz_mean": 2236.471334884705,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199663.0,
+      "stall": 134116.0,
+      "idle": 538.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 17605.0,
+      "stall": 15500.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 51930.0,
+      "stall": 43738.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 211.0,
+      "stall": 83.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1439.0,
+      "stall": 799.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45948.0,
+      "stall": 28098.0,
+      "idle": 3963.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 328313.0,
+    "us": 153.921,
+    "gap_before_us": 1234.248,
+    "neighbour_us": 153.001
+   },
+   {
+    "dispatch": 400305,
+    "mhz_slowest": 2210.203639514731,
+    "mhz_mean": 2210.203639514731,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199547.0,
+      "stall": 134010.0,
+      "idle": 349.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4691.0,
+      "stall": 4691.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 15468.0,
+      "stall": 13362.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 48199.0,
+      "stall": 40007.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 217.0,
+      "stall": 86.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1429.0,
+      "stall": 789.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45696.0,
+      "stall": 27849.0,
+      "idle": 3375.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 321302.0,
+    "us": 152.801,
+    "gap_before_us": 810.806,
+    "neighbour_us": 153.181
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 2235.623656285043,
+  "mhz_mean": 2235.623656285043,
+  "us": 153.761,
+  "gap_before_us": 1051.7069999999999,
+  "neighbour_us": 152.866,
+  "wave_cycles": 328008.25,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 199616.75,
+    "stall": 134077.5,
+    "idle": 499.75,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2044.0,
+    "stall": 2044.0,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4689.0,
+    "stall": 4689.0,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 16541.0,
+    "stall": 14435.25,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 52630.75,
+    "stall": 44438.75,
+    "idle": 239.75,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 214.75,
+    "stall": 84.5,
+    "idle": 15.75,
+    "hit": 32.0
+   },
+   "ds_write": {
+    "latency": 1433.75,
+    "stall": 793.75,
+    "idle": 30.25,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45778.75,
+    "stall": 27929.75,
+    "idle": 4274.0,
+    "hit": 10653.0
+   }
+  }
+ },
+ "no_lds_steady_sclk1800": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "no_lds_steady_sclk1800",
+   "kernel": "gemm_pb",
+   "variant": "no_lds",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400302,
+    "mhz_slowest": 1741.6480238627892,
+    "mhz_mean": 1741.6480238627892,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199477.0,
+      "stall": 133940.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.0,
+      "stall": 4689.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 10216.0,
+      "stall": 8112.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 28777.0,
+      "stall": 20585.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 217.0,
+      "stall": 89.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1441.0,
+      "stall": 801.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44854.0,
+      "stall": 27007.0,
+      "idle": 1339.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 293590.0,
+    "us": 176.602,
+    "gap_before_us": 59.8,
+    "neighbour_us": 184.0415
+   },
+   {
+    "dispatch": 400303,
+    "mhz_slowest": 1721.774485001807,
+    "mhz_mean": 1721.774485001807,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199657.0,
+      "stall": 134119.0,
+      "idle": 508.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4691.0,
+      "stall": 4691.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 9051.0,
+      "stall": 6947.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 28098.0,
+      "stall": 19906.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 212.0,
+      "stall": 81.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1439.0,
+      "stall": 799.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45736.0,
+      "stall": 27885.0,
+      "idle": 6570.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 298293.0,
+    "us": 181.082,
+    "gap_before_us": 1931.498,
+    "neighbour_us": 184.6015
+   },
+   {
+    "dispatch": 400304,
+    "mhz_slowest": 1701.0370105489003,
+    "mhz_mean": 1701.0370105489003,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199459.0,
+      "stall": 133922.0,
+      "idle": 420.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4690.0,
+      "stall": 4690.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 9883.0,
+      "stall": 7777.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 28047.0,
+      "stall": 19855.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 216.0,
+      "stall": 85.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1437.0,
+      "stall": 797.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45458.0,
+      "stall": 27612.0,
+      "idle": 3085.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 295026.0,
+    "us": 183.281,
+    "gap_before_us": 1183.851,
+    "neighbour_us": 184.6015
+   },
+   {
+    "dispatch": 400305,
+    "mhz_slowest": 1668.3830171635052,
+    "mhz_mean": 1668.3830171635052,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199469.0,
+      "stall": 133933.0,
+      "idle": 471.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4689.0,
+      "stall": 4689.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8622.0,
+      "stall": 6517.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 25701.0,
+      "stall": 17509.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 216.0,
+      "stall": 88.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1452.0,
+      "stall": 812.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45315.0,
+      "stall": 27472.0,
+      "idle": 2356.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 290619.0,
+    "us": 184.682,
+    "gap_before_us": 809.528,
+    "neighbour_us": 184.6015
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1708.2106341442504,
+  "mhz_mean": 1708.2106341442504,
+  "us": 181.41174999999998,
+  "gap_before_us": 996.1692500000001,
+  "neighbour_us": 184.4615,
+  "wave_cycles": 294382.0,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 199515.5,
+    "stall": 133978.5,
+    "idle": 412.75,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2044.0,
+    "stall": 2044.0,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4689.75,
+    "stall": 4689.75,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 9443.0,
+    "stall": 7338.25,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 27655.75,
+    "stall": 19463.75,
+    "idle": 240.0,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 215.25,
+    "stall": 85.75,
+    "idle": 16.0,
+    "hit": 32.0
+   },
+   "ds_write": {
+    "latency": 1442.25,
+    "stall": 802.25,
+    "idle": 29.5,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45340.75,
+    "stall": 27494.0,
+    "idle": 3337.5,
+    "hit": 10653.0
+   }
+  }
+ },
+ "no_lds_steady_sclk2080": {
+  "meta": {
+   "worker": false,
+   "summary": false,
+   "tag": "no_lds_steady_sclk2080",
+   "kernel": "gemm_pb",
+   "variant": "no_lds",
+   "warm_s": 120.0,
+   "idle_s": 0.0,
+   "gap_s": 0.0,
+   "reps": 1,
+   "n": 4,
+   "eager": false,
+   "dispatch_range": "[400000-400003]",
+   "kernel_regex": "gemm_a16w16",
+   "target_cu": 0,
+   "buffer_mib": 256,
+   "se_mask": "",
+   "seed": 0,
+   "out": "results/blog/att_clock_dec15",
+   "returncode": 0,
+   "bdf": "0000:f5:00.0"
+  },
+  "dispatches": [
+   {
+    "dispatch": 400302,
+    "mhz_slowest": 1870.908363345338,
+    "mhz_mean": 1870.908363345338,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199642.0,
+      "stall": 134104.0,
+      "idle": 252.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4693.0,
+      "stall": 4693.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7256.0,
+      "stall": 5152.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 27862.0,
+      "stall": 19670.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 217.0,
+      "stall": 86.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1434.0,
+      "stall": 794.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 44799.0,
+      "stall": 26949.0,
+      "idle": 1672.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 290158.0,
+    "us": 164.362,
+    "gap_before_us": 54.801,
+    "neighbour_us": 165.082
+   },
+   {
+    "dispatch": 400303,
+    "mhz_slowest": 1875.5306603773583,
+    "mhz_mean": 1875.5306603773583,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199478.0,
+      "stall": 133941.0,
+      "idle": 819.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4692.0,
+      "stall": 4692.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 8143.0,
+      "stall": 6037.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 28534.0,
+      "stall": 20342.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 216.0,
+      "stall": 85.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1451.0,
+      "stall": 811.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 46368.0,
+      "stall": 28519.0,
+      "idle": 3392.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 295424.0,
+    "us": 166.442,
+    "gap_before_us": 2238.665,
+    "neighbour_us": 165.062
+   },
+   {
+    "dispatch": 400304,
+    "mhz_slowest": 1871.7465410066172,
+    "mhz_mean": 1871.7465410066172,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199661.0,
+      "stall": 134124.0,
+      "idle": 445.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4696.0,
+      "stall": 4696.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 6932.0,
+      "stall": 4827.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 29945.0,
+      "stall": 21753.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 217.0,
+      "stall": 89.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1436.0,
+      "stall": 796.0,
+      "idle": 28.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45133.0,
+      "stall": 27286.0,
+      "idle": 2990.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 293783.0,
+    "us": 165.442,
+    "gap_before_us": 901.111,
+    "neighbour_us": 165.082
+   },
+   {
+    "dispatch": 400305,
+    "mhz_slowest": 1872.7492447129907,
+    "mhz_mean": 1872.7492447129907,
+    "waves": 4,
+    "per_wave": {
+     "v_mfma": {
+      "latency": 199533.0,
+      "stall": 133995.0,
+      "idle": 709.0,
+      "hit": 16384.0
+     },
+     "wait_vm": {
+      "latency": 2044.0,
+      "stall": 2044.0,
+      "idle": 0.0,
+      "hit": 511.0
+     },
+     "wait_lgkm": {
+      "latency": 4688.0,
+      "stall": 4688.0,
+      "idle": 0.0,
+      "hit": 795.0
+     },
+     "s_barrier": {
+      "latency": 7712.0,
+      "stall": 5608.0,
+      "idle": 0.0,
+      "hit": 1052.0
+     },
+     "buffer_load": {
+      "latency": 27612.0,
+      "stall": 19420.0,
+      "idle": 240.0,
+      "hit": 2048.0
+     },
+     "ds_read": {
+      "latency": 212.0,
+      "stall": 81.0,
+      "idle": 16.0,
+      "hit": 32.0
+     },
+     "ds_write": {
+      "latency": 1431.0,
+      "stall": 791.0,
+      "idle": 31.0,
+      "hit": 32.0
+     },
+     "other": {
+      "latency": 45576.0,
+      "stall": 27731.0,
+      "idle": 3211.0,
+      "hit": 10653.0
+     }
+    },
+    "wave_cycles": 293015.0,
+    "us": 164.841,
+    "gap_before_us": 840.969,
+    "neighbour_us": 165.082
+   }
+  ],
+  "n": 4,
+  "n_decoded": 4,
+  "mhz_slowest": 1872.733702360576,
+  "mhz_mean": 1872.733702360576,
+  "us": 165.27175,
+  "gap_before_us": 1008.8865,
+  "neighbour_us": 165.077,
+  "wave_cycles": 293095.0,
+  "per_wave": {
+   "v_mfma": {
+    "latency": 199578.5,
+    "stall": 134041.0,
+    "idle": 556.25,
+    "hit": 16384.0
+   },
+   "wait_vm": {
+    "latency": 2044.0,
+    "stall": 2044.0,
+    "idle": 0.0,
+    "hit": 511.0
+   },
+   "wait_lgkm": {
+    "latency": 4692.25,
+    "stall": 4692.25,
+    "idle": 0.0,
+    "hit": 795.0
+   },
+   "s_barrier": {
+    "latency": 7510.75,
+    "stall": 5406.0,
+    "idle": 0.0,
+    "hit": 1052.0
+   },
+   "buffer_load": {
+    "latency": 28488.25,
+    "stall": 20296.25,
+    "idle": 240.0,
+    "hit": 2048.0
+   },
+   "ds_read": {
+    "latency": 215.5,
+    "stall": 85.25,
+    "idle": 16.0,
+    "hit": 32.0
+   },
+   "ds_write": {
+    "latency": 1438.0,
+    "stall": 798.0,
+    "idle": 30.25,
+    "hit": 32.0
+   },
+   "other": {
+    "latency": 45469.0,
+    "stall": 27621.25,
+    "idle": 2816.25,
+    "hit": 10653.0
+   }
+  }
+ }
+}

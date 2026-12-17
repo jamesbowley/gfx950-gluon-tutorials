@@ -1,0 +1,50 @@
+{
+ "tokens": 8192,
+ "experts": 256,
+ "topk": 8,
+ "copies": 16,
+ "calls": 64,
+ "reps": 20,
+ "results": [
+  {
+   "kernel": "routing",
+   "how": "uniform",
+   "us_median": 21.837014704942703,
+   "us_min": 21.796375513076782,
+   "us_max": 21.886374801397324,
+   "max_tokens_per_expert": 304,
+   "experts_used": 256,
+   "vs_uniform_pct": 0.0
+  },
+  {
+   "kernel": "routing",
+   "how": "zipf",
+   "us_median": 20.78951522707939,
+   "us_min": 20.719515159726143,
+   "us_max": 20.866375416517258,
+   "max_tokens_per_expert": 8191,
+   "experts_used": 52,
+   "vs_uniform_pct": -4.7968987154009435
+  },
+  {
+   "kernel": "routing",
+   "how": "hot32",
+   "us_median": 21.02951519191265,
+   "us_min": 20.968249067664146,
+   "us_max": 21.11387439072132,
+   "max_tokens_per_expert": 2198,
+   "experts_used": 32,
+   "vs_uniform_pct": -3.697847548947608
+  },
+  {
+   "kernel": "routing",
+   "how": "hot8",
+   "us_median": 20.645765587687492,
+   "us_min": 20.577000454068184,
+   "us_max": 20.678890869021416,
+   "max_tokens_per_expert": 8192,
+   "experts_used": 8,
+   "vs_uniform_pct": -5.455183015403553
+  }
+ ]
+}

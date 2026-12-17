@@ -1,6 +1,10 @@
 # BF16 update for the kernel-timing post
 
-**Plan only.** Use BF16 inputs and output with FP32 accumulation for the GEMM
+**Status, December 15:** Figures 6–7, Table 6 and their supporting comparisons
+now use BF16 on both GPUs. The [handoff](MI455X_BF16.md) identifies an optional
+wider-shape control. The other migration items below are a plan.
+
+Use BF16 inputs and output with FP32 accumulation for the GEMM
 microbenchmarks. Keep the FP32 reads, empty kernel and other non-GEMM controls.
 Do not rescale FP16 timings or relabel historical results. For each FP16 GEMM
 result in the [draft](README.md), either obtain BF16 evidence or remove the claim.
@@ -158,11 +162,10 @@ roots and verify each path's actual tensors, output, ISA and power state.
    achieved clock. Recheck `timing_common/ablate.py` against BF16 disassembly
    and an unchanged reassembled control. Retest the cap instead of assuming
    2,080 MHz still matches. Recompute scaling from the slowest die's clock.
-4. **Figures 6–7 and Table 6.** Reuse the [December 15 BF16 runs](claims.md#figures-67-bf16-comparison-on-mi355x-december-15-c)
-   for matched short-graph comparisons and recovery. Keep the flagged trials
-   and retries visible. Resolve the anomalous long-graph cold run separately
-   before using it for settling. Use the MI455X boost exports for the other
-   device. Remove the redundant FP16-versus-BF16 framing.
+4. **Figures 6–7 and Table 6 (updated).** The [December 15 runs](claims.md)
+   use four launches per short cold graph and 64/96 per GLM-5 pause graph
+   on MI355X/MI455X. Only Figure 6B uses the independent MI355X repeat for
+   the anomalous long-graph phase. Keep the originals and controls.
 5. **Figure 8 and supporting plots.** Repeat `blog_interleave.py` and
    `blog_interleave_report.py` with BF16 large GEMM, both partners, matched
    solo runs, grouping sweep and independent replication. Recompute traced

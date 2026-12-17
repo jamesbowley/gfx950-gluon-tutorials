@@ -1,6 +1,8 @@
-"""Compact, CPU-only inputs for Figures 6–7 and the supporting recovery plots.
+"""Compact, CPU-only inputs for Figures 5–7 and the supporting recovery plots.
 
+python export_timing.py --lds
 python export_timing.py --mi455x /path/to/gfx12-gluon-tutorials/projects/benchmarking/mres/results
+python export_timing.py --mi455x-bf16 /path/to/gfx12-gluon-tutorials/projects/benchmarking/mres/results/blog_bf16
 python export_timing.py --bf16 /path/to/mre/results/blog/bf16_timing
 
 Both GPUs: assign replays by midpoint. Average within each trial
@@ -9,6 +11,7 @@ before averaging across trials. The reference always has the same graph size.
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -63,7 +66,7 @@ def compact(t, us, ref, cold, plot_probe, launches_per_replay):
     return window
 
 
-def local(folder, tag, cold, edges, bf16=False, *, plot_clock=False, fine_n=4):
+def local(folder, tag, cold, edges, bf16=False, *, plot_clock=False, fine_n=4, clock_bin_ms=1):
     m = read(folder / f"{tag}.json")
     with np.load(folder / f"{tag}_spans.npz") as z:
         us = z["us"].astype(float)
@@ -106,7 +109,9 @@ def local(folder, tag, cold, edges, bf16=False, *, plot_clock=False, fine_n=4):
             fw = (ts >= t0) & (ts < t0 + 50000)
             assert (p["ticks"][fw] == 1).all()
             clk = p["clk_mhz"].mean(axis=1, dtype=float)
-            row["probe_clock_mhz"] = average((ts[fw] - t0) / 1000, clk[fw], np.arange(51))
+            row["probe_clock_mhz"] = average((ts[fw] - t0) / 1000, clk[fw], np.arange(0, 51, clock_bin_ms))
+            if clock_bin_ms != 1:
+                row["clock_bin_ms"] = clock_bin_ms
             row["ref_clock_mhz"] = clk[(ts >= start[ref][0]) & (ts < end[ref][-1])].mean()
     if bf16:
         assert m["dtype"] == m["spec"]["dtype"] == "bfloat16"
@@ -156,23 +161,86 @@ def local(folder, tag, cold, edges, bf16=False, *, plot_clock=False, fine_n=4):
     return row
 
 
-def remote(record, cold):
+def remote(record, cold, fine_n=4):
     key, ref = ("early", "ref_fine_us_per_kernel") if cold else ("probe", "pre_pause_ref_us_per_kernel")
     p = record[key]
-    assert set(p["launches"]) == {4}
+    assert set(p["launches"]) == {fine_n}
     mid = (np.array(p["start_ms"]) + p["end_ms"]) / 2
-    row = compact(mid, np.array(p["us_per_kernel"]), record[ref], cold, record.get("requested_gap_ms") == 5, 4)
+    row = compact(mid, np.array(p["us_per_kernel"]), record[ref], cold, record.get("requested_gap_ms") == 5, fine_n)
     count = record["ref_fine_replays" if cold else "pre_pause_ref_replays"]
-    row.update(tag=record["tag"], ref_s=count * 4 * record[ref] / 1e6)
+    row.update(tag=record["tag"], ref_s=count * fine_n * record[ref] / 1e6)
     if cold:
         row.update(late_pct=record["bins"]["pct"], full_ref_us=record["ref_full_us_per_kernel"])
         np.testing.assert_allclose(row["first_pct"], record["first_replay"]["pct_vs_fine_ref"], atol=1e-6)
     else:
         row.update(gap_ms=record["requested_gap_ms"], measured_ms=record["measured_gap_ms"])
-        np.testing.assert_allclose(row["pct"], record["first20"]["pct"], atol=1e-6)
+        # Per-launch durations in the arrays are rounded to six decimal places in µs.
+        np.testing.assert_allclose(row["pct"], record["first20"]["pct"], atol=100 * 5e-7 / record[ref])
         if row["gap_ms"] == 0:
             assert record["probe_queued_behind_unfinished_replay"]
     return row
+
+
+def remote_bf16(record, cold, fine_n):
+    row = remote(record, cold, fine_n)
+    window = record["first40" if cold else "first20"]
+    np.testing.assert_allclose(row["window_us"], window["us_per_kernel"], atol=5e-7, rtol=0)
+    assert row["launches"] == window["launches"]
+    row.update(window_us=window["us_per_kernel"], pct=window["pct"])
+    ref_ms = record["ref_fine_gpu_ms" if cold else "pre_pause_ref_gpu_ms"]
+    np.testing.assert_allclose(row["ref_s"] * 1000, ref_ms)
+    ref = record["firmware"]["ref_fine" if cold else "ref"]
+    assert ref["limit_w"] == 2500 and not record["exceptions"]["nonpositive_spans"]
+    row.update(fine_n=fine_n, ref_w=ref["socket_w"], mean_clock_mhz=ref["clk_mhz_mean"],
+               ppt_fraction=ref["ppt_residency"], late_submissions=record["replays_queued_after_finish"],
+               measured_stalls=record["exceptions"]["stalls_in_measured_windows"])
+    if cold:
+        row["full_ppt_fraction"] = record["firmware"]["ref_full"]["ppt_residency"]
+        # Keep the reported bin values intact. Figure 6B can identify the
+        # affected interval without guessing from the shape of the curve.
+        row["fine_start_stalls_ms"] = [s["start_ms"] for s in record["stalls"] if s["phase"] == "fine_start"]
+        row["pct_25_30s"] = next(w["pct_vs_full_ref"] for w in record["window_means"] if w["window_s"] == [25, 30])
+    elif row["gap_ms"] == 5:
+        # The exported timestamps mark the ends of 1 ms firmware windows.
+        fw = record["firmware_trace"]
+        mid = np.asarray(fw["t_ms"]) - .5
+        edges = np.arange(0, 41, 2)
+        clk = average(mid, np.asarray(fw["clk_mhz_mean"]), edges)
+        probe = record["probe"]
+        t = (np.asarray(probe["start_ms"]) + probe["end_ms"]) / 2
+        us = average(t, np.asarray(probe["us_per_kernel"]), edges)
+        row["recovery"] = dict(edges_ms=edges, ref_mhz=ref["clk_mhz_mean"], ref_w=ref["socket_w"],
+                               time_pct=100 * (us / row["ref_us"] - 1),
+                               clock_pct=100 * (clk / ref["clk_mhz_mean"] - 1),
+                               watts=average(mid, np.asarray(fw["socket_w"]), edges))
+        for key in ("probe_0_5ms", "probe_5_20ms", "probe_20_50ms"):
+            row[key + "_mhz"] = record["firmware"][key]["clk_mhz_mean"]
+    return row
+
+
+def mi455x_bf16(root):
+    """Match shapes, not workgroup counts. N=8192 is a separate control."""
+    edges = np.geomspace(.1, 10**2.5, 141)
+    results = dict(edges_s=edges)
+    for name, shape, pause_n in (("gemm_pb_bf16", [4096, 4096, 8192], 4),
+                                ("glm5_m64_bf16", [64, 4096, 2048], 96)):
+        six = read(root / name / "blog_figure6_mi455x.json")
+        suffix = "_fine96" if pause_n == 96 else ""
+        seven = read(root / name / f"blog_figure7_mi455x{suffix}.json")
+        for data, n in ((six, 4), (seven, pause_n)):
+            k = data["kernel"]
+            assert k["shape"] == shape and k["name"] == name and k["fine_graph_launches"] == n
+            assert k["dtypes"] == dict.fromkeys("ABC", "bfloat16") and k["check"]["max_abs_err"] <= k["check"]["tol"]
+            for dev in data["identity"]["processes"].values():
+                assert dev["ifwi"]["name"] == "AMD MI455X" and dev["bdf"] == "0001:01:00.0"
+        np.testing.assert_allclose(edges, [*six["bins"]["t_lo_s"], six["bins"]["t_hi_s"][-1]])
+        cold = [remote_bf16(r, True, 4) for r in six["runs"]]
+        gap = [remote_bf16(r, False, pause_n) for r in seven["trials"]]
+        expected = {(g, i) for g in (0, 1, 2, 3, 4, 5, 10, 20) for i in range(6 if 2 <= g <= 5 else 3)}
+        assert sorted(r["rep"] for r in six["runs"]) == [0, 1, 2]
+        assert len(gap) == len(expected) and {(r["requested_gap_ms"], r["rep"]) for r in seven["trials"]} == expected
+        results[name] = dict(summarize(cold, gap), sources=[six["source"], seven["source"]])
+    save(OUT / "timing_mi455x_bf16.json", results)
 
 
 def summarize(cold, gap):
@@ -193,6 +261,34 @@ def save(path, data):
         return v.round(7).tolist()
     path.write_text(json.dumps(data, default=pack, allow_nan=False, indent=1) + "\n")
     print(path)
+
+
+def lds_ablation():
+    """Export paired differences from the original rounds, not the all-vs-full summary."""
+    mre = HERE.parents[3] / "projects/benchmarking/mre"
+    sys.path.insert(0, str(mre))
+    import blog_common as bc
+
+    results = {}
+    for tag, suffix, limit in [("free", "", 2400), ("sclk1800", "_sclk1800", 1800)]:
+        folder = mre / "results/blog" / f"lds_operands_dec16{suffix}"
+        m, z, p = bc.load(folder, f"operands_{tag}")
+        assert m["warm"]["settled"] and m["rounds"] == 4 and m["gpu"]["bdf"] == "0000:65:00.0"
+        assert m["gpu"]["clock_state"]["od_sclk_max_mhz"] == m["clock_state_end"]["od_sclk_max_mhz"] == limit
+        assert m["ablate"]["seed_full"]["added"] == m["ablate"]["seed_repeat"]["added"]
+        rows = bc.block_rows(m, z, p)
+        results[tag] = {}
+        for base, test in [("full", "loop_no_lds"), ("seed_full", "seed_repeat")]:
+            isa = m["ablate"][test]
+            assert isa["deleted_lines"] == 64 and isa["isa_check"]["identical_apart_from_deleted"]
+            assert isa["added_lines"] == m["ablate"].get(base, {}).get("added_lines", 0)
+            pair = bc.paired(rows, base, [base, test])
+            for key, values in pair.items():
+                fields = ["us", "clk_slowest_mhz", "socket_w"]
+                if key == test:
+                    fields += ["us_vs_base_pct", "us_vs_base_ci", "cycles_slowest_vs_base_pct", "cycles_slowest_vs_base_ci"]
+                results[tag][key] = {field: values[field] for field in fields}
+    save(OUT / "timing_lds_bf16.json", results)
 
 
 def fp16(root):
@@ -220,8 +316,11 @@ def bf16(root):
         cold = [local(root/"cold", f"{kernel}_cold_r{i}", True, edges, True) for i in range(3)]
         skinny = kernel == "glm5_m64"
         folder = root / ("gap64" if skinny else "gap")
+        # Firmware timestamps sometimes straddle 1 ms boundaries. Every
+        # trial has samples in every 2 ms bin; no interpolation.
         gap = [local(folder, f"{kernel}_gap{g}ms_r{i}", False, edges, True,
-                     plot_clock=skinny and g == 5, fine_n=64 if skinny else 4) for g, i in trials]
+                     plot_clock=g == 5, fine_n=64 if skinny else 4, clock_bin_ms=2)
+               for g, i in trials]
         results[kernel] = summarize(cold, gap)
         if skinny:
             # Preserve the original four-launch sweep as a separate control.
@@ -244,10 +343,16 @@ def bf16(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--lds", action="store_true", help="export the two MI355X clock settings for Figure 5")
     source.add_argument("--mi455x", type=Path)
+    source.add_argument("--mi455x-bf16", type=Path)
     source.add_argument("--bf16", type=Path)
     args = parser.parse_args()
-    if args.mi455x:
+    if args.lds:
+        lds_ablation()
+    elif args.mi455x:
         fp16(args.mi455x)
+    elif args.mi455x_bf16:
+        mi455x_bf16(args.mi455x_bf16)
     else:
         bf16(args.bf16)

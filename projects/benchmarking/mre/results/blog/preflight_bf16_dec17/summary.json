@@ -1,0 +1,110 @@
+{
+ "rows": [
+  {
+   "tag": "gemm_lp_bf16",
+   "kernel": "gemm_lp_bf16",
+   "bdf": "0000:95:00.0",
+   "pmfw": "0x4560b02",
+   "checks": {
+    "dtypes": {
+     "A": "torch.bfloat16",
+     "B": "torch.bfloat16",
+     "C": "torch.bfloat16"
+    },
+    "mfma": [
+     "v_mfma_f32_16x16x32_bf16"
+    ],
+    "bf16_mfma": true,
+    "rel_l2": 0.0016555758193135262,
+    "max_abs_err": 1.000335693359375,
+    "ref_max_abs": 472.4298095703125,
+    "nan": false,
+    "kernel_name": "_gemm_a16w16_compute_bound_kernel"
+   },
+   "us": 137.44384792097205,
+   "tflops": 499.982194732445,
+   "ppt": 0.0,
+   "clk_mhz": 2314.7187720351176,
+   "socket_w": 764.5134855999479,
+   "socket_c": 46.484844032181826,
+   "limit_w": 1400.0,
+   "cooling": {
+    "cool_s": 69.0,
+    "start_c": 48.2236328125,
+    "end_c": 40.822265625
+   },
+   "seconds": 120.0865059261322
+  },
+  {
+   "tag": "gemm_pb_bf16",
+   "kernel": "gemm_pb_bf16",
+   "bdf": "0000:95:00.0",
+   "pmfw": "0x4560b02",
+   "checks": {
+    "dtypes": {
+     "A": "torch.bfloat16",
+     "B": "torch.bfloat16",
+     "C": "torch.bfloat16"
+    },
+    "mfma": [
+     "v_mfma_f32_16x16x32_bf16"
+    ],
+    "bf16_mfma": true,
+    "rel_l2": 0.001655989675782621,
+    "max_abs_err": 1.00048828125,
+    "ref_max_abs": 497.6861572265625,
+    "nan": false,
+    "kernel_name": "_gemm_a16w16_compute_bound_kernel"
+   },
+   "us": 174.2037093612066,
+   "tflops": 1577.9107571931677,
+   "ppt": 0.9956448059650906,
+   "clk_mhz": 1799.3285030487168,
+   "socket_w": 1400.645369382366,
+   "socket_c": 61.496780272941024,
+   "limit_w": 1400.0,
+   "cooling": {
+    "cool_s": 30.0,
+    "start_c": 40.3193359375,
+    "end_c": 40.3330078125
+   },
+   "seconds": 120.02532359457015
+  },
+  {
+   "tag": "skinny64_bf16",
+   "kernel": "skinny64_bf16",
+   "bdf": "0000:95:00.0",
+   "pmfw": "0x4560b02",
+   "checks": {
+    "dtypes": {
+     "A": "torch.bfloat16",
+     "B": "torch.bfloat16",
+     "C": "torch.bfloat16"
+    },
+    "mfma": [
+     "v_mfma_f32_16x16x32_bf16"
+    ],
+    "bf16_mfma": true,
+    "rel_l2": 0.0016568618593737483,
+    "max_abs_err": 1.00054931640625,
+    "ref_max_abs": 463.2568359375,
+    "nan": false,
+    "kernel_name": "_gemm_a16w16_compute_bound_kernel"
+   },
+   "us": 200.67639806175728,
+   "tflops": 342.43925743002364,
+   "ppt": 0.01784151349895644,
+   "clk_mhz": 2388.8295345646698,
+   "socket_w": 1239.7584087146072,
+   "socket_c": 50.335393283211936,
+   "limit_w": 1400.0,
+   "cooling": {
+    "cool_s": 45.0,
+    "start_c": 43.724609375,
+    "end_c": 40.8408203125
+   },
+   "seconds": 120.8289644317627
+  }
+ ],
+ "stops": []
+}

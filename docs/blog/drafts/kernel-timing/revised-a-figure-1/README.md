@@ -86,6 +86,27 @@ We called each Triton helper once per process, with its own warm-up. The event a
 used one loop after one untimed launch. [Table 2](#kt-a-methods-table) explains what each timer
 counts. The methods differ in how long they run as well as how they time the kernel.
 
+**A known change shows the same variation.** We then gave each method a change whose direction we
+knew. The same kernel did 31/32 of its work: a 62 MiB instead of a 64 MiB read, K = 1984 instead of
+2048 for the GLM-5 GEMM, and K = 7936 instead of 8192 for the power-bound GEMM. Each method timed both
+versions in ten pairs of fresh processes (Figure 2). The 3.1% cut in work is a point of comparison,
+not a prediction: the time need not fall by the same amount.
+
+```{figure} ./images/figure-2-known-change.svg
+:align: center
+:alt: Seven timing methods each timed three workloads with 3.1% less work, shown as the change in mean time and ten triangles, one per pair of runs. For the smaller read, do_bench and do_bench_proton report 15.5% and 26.8% more time, with pairs pointing both ways, and the kernel trace reports 8.3% less. For the GLM-5 GEMM, do_bench_cudagraph reports 7.6% less time and the kernel trace 5.2% less. For the power-bound GEMM, do_bench and do_bench_proton report 0.8% and 0.5% less, with pairs pointing both ways. Graph replay over rotating copies reports 1.4%, 2.9% and 2.5% less, with every pair pointing the same way.
+
+**Figure 2. With 3.1% less work, the methods disagree on the direction in some pairs and on the size of the change. Blue cells changed by at least 1.5 times the change in work [[c]](#kt-a-endnote-c).**
+```
+
+Several methods pointed the right way in every pair yet disagreed on the size of the change: from
+1.4% to 8.3% less time for the read, and from 1.7% to 7.6% for the GLM-5 GEMM. Others pointed
+different ways in different pairs. On the 62 MiB read, the two Triton helpers that flush the cache
+reported more time for less work on average; on the power-bound GEMM they saw less than 1%. With the
+kernel left unchanged, every method stayed within its own run-to-run variation
+[[c]](#kt-a-endnote-c). A method that ranks two versions correctly can still misstate the size of the
+difference, so check both before you quote a speedup.
+
 To understand why the times differ, ask [what the timer counts](#kt-a-part-1),
 [whether the data is already in cache](#kt-a-part-2), and
 [what clock the GPU runs at](#kt-a-part-3). For each, we show what changes the result and how to check it.
@@ -228,13 +249,13 @@ By its own start and end timestamps, from a kernel trace of that loop, the kerne
 Back to back, our reference reports 2.23 µs per kernel [[a]](#kt-a-endnote-a). <!-- H10 -->
 
 **Why.** When the GPU finishes a kernel, is the next one already queued? Follow the arrows
-from each host call to the work it launches in Figure 2.
+from each host call to the work it launches in Figure 3.
 
-```{figure} ./images/figure-2-loop-vs-graph.svg
+```{figure} ./images/figure-3-loop-vs-graph.svg
 :align: center
 :alt: The first 32 reads span 467 microseconds in eager mode, including 383 microseconds of gaps, and 132 microseconds in one graph replay with no gaps between reads. The host queues three more replays before the first finishes. In eager mode the compute-bound GEMMs also run without visible gaps.
 
-**Figure 2. The brackets in A and B span the same 32 reads, from the first kernel's start to the last kernel's end. They use kernel timestamps from `rocprofv3 --sys-trace`, not event pairs. Tracing changes the timings, so use these spans to see the gaps, not to estimate a speedup [[c]](#kt-a-endnote-c).**
+**Figure 3. The brackets in A and B span the same 32 reads, from the first kernel's start to the last kernel's end. They use kernel timestamps from `rocprofv3 --sys-trace`, not event pairs. Tracing changes the timings, so use these spans to see the gaps, not to estimate a speedup [[c]](#kt-a-endnote-c).**
 ```
 
 **A. Short kernels can leave the GPU idle.** In a plain loop (eager mode), the host submits
@@ -284,8 +305,8 @@ length, the 2.4 to 3.3 µs of GPU overhead per replay adds less than 0.1% [[a]](
 
 **Check: the empty kernel.** Time a kernel that does nothing with your harness. The result should be
 within 10% of the back-to-back floor, which is the smallest time per kernel you can reach by making
-the graph longer: 1.55 µs on MI355X and 1.24 µs on MI450. Our graph replay reports 1.56 µs. A plain
-loop reports 9.3 µs and fails [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b). <!-- K1, T4, T6 -->
+the graph longer: 1.55 µs on MI355X. Our graph replay reports 1.56 µs. A plain
+loop reports 9.3 µs and fails [[a]](#kt-a-endnote-a). <!-- K1, T4, T6 -->
 
 ### A profiler changes the run it measures
 
@@ -301,9 +322,8 @@ Only the power-bound GEMM appeared to run substantially *faster* inside the prof
 | MI355X | Power-bound GEMM | 8.6 to 10.3% less | 1.14 to 1.29 times as long |
 | MI355X | Below-limit GEMM example | within 0.4% | 1.29 to 1.54 times as long |
 | MI355X | 64 MiB read | 3.7 to 4.0% more | 4.6 to 7.6 times as long |
-| MI450 | Power-bound GEMM | 15 to 16% less | 1.9 to 3.0 times as long |
 
-**Table 3. The effect of counter collection. Both timing columns use the event time per launch on the same GPU without a profiler as the baseline [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).**
+**Table 3. The effect of counter collection. Both timing columns use the event time per launch on the same GPU without a profiler as the baseline [[a]](#kt-a-endnote-a).**
 <!-- P1, P1b, P2 -->
 
 
@@ -340,16 +360,16 @@ short kernels in its process, so time nothing else there [[a]](#kt-a-endnote-a).
 ## Part 2: Where did the data come from?
 
 A kernel that finds its inputs in cache can finish sooner than one that fetches them from memory.
-A harness can change that by reusing buffers. Figure 3 compares one set of buffers with rotating
+A harness can change that by reusing buffers. Figure 4 compares one set of buffers with rotating
 copies for the four kernels in Figure 1. We timed graph replays without a per-call flush.
 Alongside the timings, we show how much data the GPU read from or wrote to
 high-bandwidth memory (HBM) per launch.
 
-```{figure} ./images/figure-3-cache-state.svg
+```{figure} ./images/figure-4-cache-state.svg
 :align: center
-:alt: With buffer reuse, estimated HBM traffic per launch fell from 1 MiB and 64 MiB to about 32 KiB for both reads, from 16.5 to 0.49 MiB for the GLM-5 skinny GEMM and from 160 to 26.4 MiB for the power-bound GEMM. Time fell by 13.2%, 10.1%, 20.7% and 3.3%, respectively.
+:alt: With buffer reuse, estimated HBM traffic per launch fell from 1 MiB and 64 MiB to about 32 KiB for both reads, from 16.5 to 0.49 MiB for the GLM-5 skinny GEMM and from 160 to 25.6 MiB for the power-bound GEMM. For both GEMMs, the remaining traffic matches writing the output. Time fell by 13.2%, 10.1%, 20.7% and 3.3%, respectively.
 
-**Figure 3. With buffer reuse, estimated HBM traffic fell to about 32 KiB per launch for both the 1 MiB and 64 MiB reads [[d]](#kt-a-endnote-d).**
+**Figure 4. With buffer reuse, estimated HBM traffic fell to about 32 KiB per launch for both the 1 MiB and 64 MiB reads [[d]](#kt-a-endnote-d).**
 ```
 
 ### One set of buffers keeps the data in cache
@@ -368,13 +388,18 @@ By contrast, the `64×65536×8192` skinny GEMM has inputs larger than cache. In 
 reports the same time on one set as our reference does, within 0.3% [[a]](#kt-a-endnote-a).
 <!-- R1a, H10 -->
 
-For the power-bound GEMM, estimated HBM traffic per launch fell from 160 to 26.4 MiB, but the kernel took only
+For the power-bound GEMM, estimated HBM traffic per launch fell from 160 to 25.6 MiB, but the kernel took only
 3.3% less time [[d]](#kt-a-endnote-d). It still had to perform the same matrix multiply under
 the same power limit. The timing comparison measures the overall effect of reusing buffers,
 not the cost of an individual cache miss.
+
+For both GEMMs, most of the remaining traffic matches writing the output. When we rotated
+only the output and kept one copy of each input, traffic per launch matched the output's size:
+32 MiB for the power-bound GEMM and 0.5 MiB for GLM-5. The inputs came from cache
+[[d]](#kt-a-endnote-d).
 <!-- R1 -->
 
-**Rule.** Rotate large tensors, including outputs. In Figure 3 we kept tensors smaller than
+**Rule.** Rotate large tensors, including outputs. In Figure 4 we kept tensors smaller than
 1 MiB fixed, so the reads reused their small output buffers and only the GLM-5 weights
 rotated for the skinny GEMM [[d]](#kt-a-endnote-d).
 
@@ -391,7 +416,7 @@ copies = ceil(512 MiB / tensor size) + 1        # 9 copies of a 64 MiB tensor
 
 Use at least 8 copies even of large tensors. Where each copy lands in memory changes the result, and
 we do not know why. Single sets of identical data report times up to 1.65% apart for a GEMM;
-averaging over 8 copies reduces that to about 0.2% [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b). <!-- R3, A2 -->
+averaging over 8 copies reduces that to about 0.2% [[a]](#kt-a-endnote-a). <!-- R3, A2 -->
 
 On MI355X, read 256 MiB once after filling the copies and before timing. The data just written waits
 in the cache and is written back to memory while the next kernels run, so the first 256 MiB of reads
@@ -402,7 +427,7 @@ whether the first launches after filling the copies run for longer than later on
 
 **Check: a cached run.** Choose a kernel whose inputs fit in cache. Compare one reused buffer
 set with rotating copies. If the kernel spends much of its time waiting for data, look for a
-speedup with reuse. Where possible, also compare estimated HBM bytes per launch as in Figure 3.
+speedup with reuse. Where possible, also compare estimated HBM bytes per launch as in Figure 4.
 A compute- or power-bound kernel can generate less HBM traffic without a measurable speedup. <!-- K2 -->
 
 (kt-a-check-copies)=
@@ -470,13 +495,9 @@ instructions ran. Three things change the clock:
   GPU lowers the clock until it fits. Several changes can then let the GPU raise its clock:
   input data in which fewer bits change, fewer instructions, a lighter neighbor, an idle gap. Our
   below-limit example is already near full clock: zero-filled inputs reduce its time by
-  3.1%, against 20% for the power-bound GEMM [[a]](#kt-a-endnote-a). The limit is shared, too: on MI450, the GEMM
-  below the power limit reports 2.8% more time straight after a power-bound GEMM, because together
-  they reach it [[b]](#kt-a-endnote-b). <!-- N2, I1, I1b -->
-- **Heat.** A hotter chip can run at a lower clock even below the power limit. On MI450, the
-  below-limit GEMM ran 3.6% longer with a 384 MiB read before every launch than when run alone.
-  The chip ran hotter and the clock fell, but we also switched from rotating copies to one buffer
-  set, so the comparison doesn't isolate heat [[b]](#kt-a-endnote-b). <!-- F2 -->
+  3.1%, against 20% for the power-bound GEMM [[a]](#kt-a-endnote-a). The limit is shared, too: a kernel's
+  neighbors change the clock it runs at, as [Figure 9](#kt-a-choose) shows. <!-- I1, I1b -->
+- **Heat.** A hotter chip can run at a lower clock even below the power limit.
 - **History.** What the GPU allows next depends on the power it drew a moment ago.
   [The boost after idle time](#kt-a-boost) covers this.
 
@@ -507,7 +528,7 @@ the node, so there, read the clock in a separate run of the same kernel.
 ### Unrealistic inputs change the clock, not the instructions
 
 **What we saw.** With all-zero inputs, the power-bound GEMM reports 20% less time than with random
-normal inputs on MI355X, and 33% less on MI450 [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b). The large-input skinny GEMM, which is memory-bound,
+normal inputs on MI355X [[a]](#kt-a-endnote-a). The large-input skinny GEMM, which is memory-bound,
 changes by at most 0.41% with any fill, and the GEMM below the power limit reports 3.1% less time
 with zeros [[a]](#kt-a-endnote-a). <!-- I1, I1b, I2 -->
 
@@ -528,114 +549,139 @@ its clock within its normal power and thermal limits.
 
 - **If it will, leave the clock alone.** The clock the GPU gives the kernel is part of its
   performance.
-- **If it won't, match the real kernel's clock.** A kernel with instructions deleted, or one fed
-  stand-in data, gets a clock the real kernel never will.
+- **If it won't, check whether the clocks match.** Deleting instructions for a diagnostic
+  test can change the clock. A cap can bring the two kernels closer together.
 
-The next two sections use the same power-bound GEMM and share one baseline: random normal
-inputs with no added cap. These runs used newer driver and firmware than the earlier MI355X
-experiments; compare them against that shared baseline [[c]](#kt-a-endnote-c).
+### A kernel you will run: tune it at the clock it will get
 
-### A kernel you will run: time it with no added cap
+Suppose you have 384 rows to compute. Three 128-row tiles cover them exactly. Two 256-row
+tiles compute 512 rows, and you throw away half the last tile. Which would you pick?
 
-We run the same power-bound GEMM on random normal inputs, either unchanged or passed through a
-ReLU, which sets negative values to zero. The kernel executes the same instructions on both.
+We tried both in a Gluon BF16 GEMM on MI355X. The shape matches one GPU's share of the
+[DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json)
+output projection, or LM head, with the vocabulary split across two GPUs (tensor parallelism,
+TP = 2). We used the same rotating inputs for each configuration. For the larger tile,
+we either copied the last real row or masked the loads so the extra rows filled with zeros.
+The outputs matched exactly on the first buffer set we checked [[c]](#kt-a-endnote-c).
 
-**With no added cap, the GEMM reports 11.6% less time with post-ReLU data.** The GPU reaches
-1,838 MHz instead of 1,603 MHz. Under a 2,080 MHz cap, the post-ReLU run reaches 1,665.5 MHz,
-close to the random-normal baseline. Scaling from the clock it reached to the baseline clock
-estimates a difference of just 0.2%, smaller than this experiment can resolve (Figure 4)
-[[c]](#kt-a-endnote-c).
+**With a 1,750 MHz cap, the smaller tile takes 5.2% less time than the zero-padded larger
+tile. With no added cap, it takes 1.0% more.** Tuning under the cap would pick the wrong
+tile for uncapped execution (Figure 5) [[c]](#kt-a-endnote-c).
 
-```{figure} ./images/figure-4-clock-and-inputs.svg
+```{figure} ./images/figure-5-clock-and-inputs.svg
 :align: center
-:alt: The power-bound GEMM takes 188.5 microseconds with random-normal inputs and 166.6 with post-ReLU inputs with no added cap. Scaling the capped post-ReLU measurement to the baseline clock gives 188.1 microseconds. The post-ReLU run with no added cap is highlighted at 1,650 TFLOPS.
+:alt: Under a 1,750 MHz cap the 128×256 tile wins at 209.2 microseconds. Without the cap, filling the 256×256 tile's extra rows with zeros raises its clock from 1,582 to 1,678 MHz and cuts its time from 199.1 to 189.9 microseconds, beating the smaller tile's 191.8.
 
-**Figure 4. Post-ReLU data reports 11.6% less time with no added cap. At the baseline clock, the estimated difference is only 0.2% [[c]](#kt-a-endnote-c).**
+**Figure 5. The 128×256 tile wins under all four caps that limit both tiles. With no added cap, the 256×256 tile wins only when its extra rows contain zeros [[c]](#kt-a-endnote-c).**
 ```
 
-| Input and setting | Compute clock | Time per kernel | TFLOPS |
+**A. Which tile benefits more from a higher clock?** The cap is a ceiling. Both tiles in
+panel A actually ran near 1,400 MHz under the 1,750 MHz cap. Remove the cap and the smaller
+tile gains more clock speed but saves less time (Table 4). Its flatter curve is consistent
+with more time spent waiting for memory, which a faster compute clock can't speed up. We measured
+the reversal, not the exact clock at which the lines cross [[c]](#kt-a-endnote-c).
+
+| Tile and row padding | 1,750 MHz cap | No added cap | Time saved by removing the cap |
 |---|---|---|---|
-| Random normal, no added cap | 1,603.3 MHz | 188.5 µs | 1,459 |
-| Post-ReLU, no added cap | 1,838 MHz | 166.6 µs | 1,650 |
-| Post-ReLU, measured under a 2,080 MHz cap | 1,665.5 MHz | 181.1 µs | 1,518 |
-| Post-ReLU, scaled to the baseline clock | 1,603.3 MHz | 188.1 µs | 1,461 |
+| 128×256, none | 209.2 µs at 1,397 MHz | 191.8 µs at 1,778 MHz | 8.3% |
+| 256×256, copy last row | 227.2 µs at 1,360 MHz | 199.1 µs at 1,582 MHz | 12.3% |
+| 256×256, fill with zeros | 220.6 µs at 1,401 MHz | 189.9 µs at 1,678 MHz | 13.9% |
 
-**Table 4. Figure 4's timings, including the capped measurement used for the scaled row. Throughput is calculated from unrounded times [[c]](#kt-a-endnote-c).**
+**Table 4. Each row compares the same configuration with and without the cap. Clocks are measured on the slowest compute die [[c]](#kt-a-endnote-c).**
 
-Matching the clocks helps explain the difference. It does not tell you how fast the kernel will
-run with no added cap.
+**B. Why does the padding matter?** Follow the arrow. Both versions of the larger tile
+reach the power limit and perform the same number of matrix operations. With zeros in
+the discarded rows, the GPU sustains a 96 MHz higher clock. The kernel takes **4.6% less
+time** than when it copies the last row, despite using 1.1% more estimated cycles
+[[c]](#kt-a-endnote-c). Even how you fill rows you throw away can decide which tile wins.
 
-**Rule.** Time a kernel you will run with no added cap and with the data it will get. Report the
-clock it reached alongside the time.
+**Rule.** If the workload runs uncapped, tune without an added cap. Use representative
+inputs and report the clock each candidate reached.
 
-### A kernel you won't run: match the real kernel's clock
+### A kernel you won't run: when a clock cap makes a comparison fairer
 
-How much time could this schedule save if the main loop didn't have to wait for its global loads?
-We delete only the 32 loads from global memory to shared memory in the hot loop of the same power-bound
-GEMM. The prologue still loads real input tiles, and the matrix instructions, waits, barriers and
-output stores stay intact. The loop reuses the initial tiles instead of loading new ones, so it
-doesn't compute a correct result. This estimates what removing the loads buys in this schedule.
-Perfectly overlapping the loads would still execute them and consume bandwidth.
-For a power-bound kernel, deleting the loads can also free up power for a higher clock.
+How well does the large GEMM hide reads from shared memory behind matrix arithmetic?
+One way to investigate is to remove those reads from the compiled kernel and time it again.
+This test is called an *ablation*.
 
-**With no added cap, removing the hot-loop loads reports 12.5% less time.** It also raises the
-achieved clock from 1,603 to 1,794 MHz. Under the 2,080 MHz cap, the stripped kernel reaches
-1,597.8 MHz, close to the full kernel's 1,603.3 MHz with no added cap. Scaling over that small gap
-gives 184.7 µs versus 188.5 µs: an estimated 2.0% less time (Figure 5) [[c]](#kt-a-endnote-c).
+We removed the 64 instructions in the hot loop that read operands from the Local Data Share
+(LDS) into registers. The GPU still copies data from global memory into LDS and executes the
+same matrix fused multiply-add instructions (MFMAs). But the MFMAs now reuse the values
+already in the registers. The stripped kernel no longer computes a correct GEMM [[c]](#kt-a-endnote-c).
 
-```{figure} ./images/figure-5-stripped-kernel.svg
+We made **two pairs of kernels**. In each pair, the only difference is the missing reads:
+
+- **Uncontrolled:** We left the original setup alone. Without the reads, some operand
+  registers have no value defined by the kernel.
+- **Repeated BF16:** We initialized all the operand registers with BF16 values from the
+  first input tiles. We added the same setup to the full kernel so both pay for it.
+
+```{figure} ./images/figure-6-stripped-kernel.svg
 :align: center
-:alt: The full power-bound GEMM takes 188.5 microseconds with no added cap. Removing only its hot-loop global loads reduces that time to 164.9 microseconds but raises the compute clock. The clock-matched estimate of 184.7 microseconds is highlighted, at 2.0 percent less time and 1,489 nominal TFLOPS.
+:alt: Without a cap, removing LDS reads increases estimated cycles by 2.35% with uncontrolled registers but reduces them by 0.76% with repeated BF16 values. Under a 1,800 MHz cap both stripped kernels take about 1.3% fewer cycles than their respective full kernels.
 
-**Figure 5. At its own clock the stripped kernel reports 12.5% less time. At the full kernel's clock, the estimated difference is 2.0% [[c]](#kt-a-endnote-c).**
+**Figure 6. With no added cap, the two tests disagree on whether removing LDS reads saves cycles. When the measured clocks are close, both show about 1.3% fewer estimated cycles [[c]](#kt-a-endnote-c).**
 ```
 
-| Kernel and setting | Compute clock | Time per kernel | Nominal TFLOPS |
-|---|---|---|---|
-| Full kernel, no added cap | 1,603.3 MHz | 188.5 µs | 1,459 |
-| Hot-loop loads removed, no added cap | 1,794 MHz | 164.9 µs | 1,667 |
-| Hot-loop loads removed, measured under a 2,080 MHz cap | 1,597.8 MHz | 185.3 µs | 1,484 |
-| Hot-loop loads removed, scaled to the baseline clock | 1,603.3 MHz | 184.7 µs | 1,489 |
+**A. Why not just compare cycles?** With uncontrolled operands, removing the reads raised
+the clock from 1,682 to 1,916 MHz. The stripped kernel took **10.18% less time but 2.35%
+more estimated cycles**. With repeated BF16 values, the clock rose less and the stripped
+kernel took 0.76% fewer cycles [[c]](#kt-a-endnote-c). Counting cycles doesn't remove the
+clock's effect on execution. The global loads still run. If a memory wait lasts the same
+number of nanoseconds, it costs more compute cycles at a higher clock.
 
-**Table 5. Figure 5's timings, including the capped measurement used for the scaled row. Nominal TFLOPS uses the full GEMM's operation count; the stripped kernel does not produce a correct GEMM [[c]](#kt-a-endnote-c).**
+**B. What changes under a cap?** We applied the same 1,800 MHz cap to both kernels in
+each pair and checked the clocks they reached. With repeated BF16 operands the clocks
+were less than 2 MHz apart, but socket power fell from 1,400 to 1,316 W. The time saving
+shrank from 4.27% to 1.24% [[c]](#kt-a-endnote-c).
 
-**Scale only over a small clock difference.** A cap sets a limit, not an achieved clock. Measure the
-clock the variant reaches and scale by the ratio of that clock to the baseline's. This assumes the
-elapsed-cycle count stays constant over the adjustment. Don't extrapolate across a large clock
-change: the all-zero example above ran the same instructions but took 9.5% more elapsed cycles at
-its higher clock [[a]](#kt-a-endnote-a). A memory wait of the same duration costs more cycles at a
-higher compute clock, though we didn't isolate the cause here. On MI450, check what else a cap
-changes: a second clock, which memory access depends on, was higher for a capped stripped kernel
-than for the real kernel with no added cap (1,727 against 1,389 MHz) [[b]](#kt-a-endnote-b).
+| Clock setting | Register initialization | Full kernel | Stripped kernel | Change in estimated cycles |
+|---|---|---|---|---|
+| No added cap | Uncontrolled | 179.70 µs | 161.41 µs | +2.35% |
+| No added cap | Repeated BF16 | 179.83 µs | 172.15 µs | −0.76% |
+| 1,800 MHz cap | Uncontrolled | 180.49 µs | 179.33 µs | −1.31% |
+| 1,800 MHz cap | Repeated BF16 | 180.92 µs | 178.68 µs | −1.33% |
+
+**Table 5. Each row compares the stripped kernel with its own full kernel under the same clock policy. All times are measured directly [[c]](#kt-a-endnote-c).**
+
+The small difference at similar clocks suggests that this schedule hides much of the
+read cost. It doesn't measure LDS latency or predict a speedup for a correct GEMM.
+Removing reads changes the data the MFMAs use and the dependencies they wait on.
+
+**Check what else a cap changes.** On MI355X the fabric clock, which memory access
+depends on, stayed at 1,500 MHz in Figure 6. In a separate MI455X experiment, the same
+stripped BF16 kernel ran with a fabric clock of 1,599 MHz without an added cap and
+1,789 MHz with a 1,600 MHz compute clock cap [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).
 
 **Use the achieved clock when you quote a ceiling.** On the older software
 the power-bound GEMM reaches 58% of the peak computed at the GPU's maximum clock, and 88% at its
 own [[a]](#kt-a-endnote-a). <!-- Q1 -->
 
-**Rule.** Don't use a stripped kernel's higher clock to estimate what the real kernel could gain.
-Cap it to get close to the full kernel's clock, read the clock it reached, and scale over the
-remaining gap.
+**Rule.** Control the operand values first. If removing instructions changes the clock,
+use a cap to bring the clocks closer and verify both readings before comparing cycles.
 
 ### Give the GPU time to settle
 
 Waking up the GPU and reaching a steady clock are two different parts of warm-up.
-Figure 6 shows the large FP16 GEMM on both GPUs and the GLM-5 BF16 GEMM on MI355X.
+Figure 7 compares the same two BF16 shapes on both GPUs. The large GEMM reaches
+the power limit on both. The GLM-5 skinny GEMM stays below it on both.
 For the first two seconds we time four launches together and divide by four.
 Each line compares a kernel with its own settled time.
 
-```{figure} ./images/figure-6-warmup-from-cold.svg
+```{figure} ./images/figure-7-warmup-from-cold.svg
 :align: center
-:alt: On MI355X the first four launches take 167% more time for the skinny GEMM and 110% more for the large GEMM. Only the large GEMM slows again after wake-up. On MI455X the large GEMM starts 10% below its settled time.
+:alt: The first four skinny GEMMs take 167% more time than settled on MI355X and 175% more on MI455X. Both recover quickly. The large GEMM slows again on MI355X but takes 18.1% less time over the first 40 ms on MI455X.
 
-**Figure 6. On MI355X the skinny GEMM has the larger initial penalty but recovers sooner. The strip in B shows an example: warm up for 25 s, then measure for 5 s [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).**
+**Figure 7. On both GPUs the skinny GEMM has the larger initial penalty but recovers sooner. The strip in B shows an example, not a stopping rule: warm up for 25 s, then measure for 5 s [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).**
 ```
 
 **What we saw.**
 
-- **The first 0.1 s.** On MI355X the first replay of the large FP16 GEMM from deep idle takes about 396 µs per kernel,
-  against about 188 µs once settled. After wake-up, replay times peak at about 40% above settled
-  before recovering [[a]](#kt-a-endnote-a).
-- **A slow drift.** The power-bound GEMM's time then rises by 0.8 to 0.9% over the first 60 s as the
+- **The first 0.1 s.** On MI355X the first four large GEMMs averaged 257 µs per launch,
+  against 178 µs once settled. After wake-up the time dipped briefly, then rose to 38% above
+  settled around 4 ms after the start [[c]](#kt-a-endnote-c).
+- **A slow drift.** In a separate MI355X FP16 test, the power-bound GEMM's time
+  rose by 0.8 to 0.9% over the first 60 s as the
   chip heats. A short measurement reports a point on that drift: after a 0.5 s warm-up, a 2 s
   measurement differs from the run's settled level (the mean of its last minute) by up to 1.4%, and
   on average it reports 1.15% less [[a]](#kt-a-endnote-a). The same measurement differs by up to 1.15% for the 64 MiB
@@ -647,17 +693,17 @@ Each line compares a kernel with its own settled time.
   GEMM's time by 0.06 to 0.21%. We have not identified the cause [[a]](#kt-a-endnote-a).
 <!-- S1, S2, S3, S6 -->
 
-**On MI455X** the first four launches take 10% less time than once settled. Over the first
-40 ms, the average drops to 96.0 µs per GEMM against 119.5 µs once settled, or **19.6% less
-time**. By 100 ms the curve looks close to zero. The finer scale in panel B shows why it is
-too early to stop: the time dips again. Across three cold starts, the plotted averages stay
-within 0.25% of settled only after about 30 to 35 s [[b]](#kt-a-endnote-b). <!-- S4, S5 -->
+**On MI455X** the first four large GEMMs took 3.7% less time than once settled. Over
+the first 40 ms they averaged 93.9 µs per launch against 114.7 µs once settled, or
+**18.1% less time**. By 100 ms the curve looks close to zero. Panel B shows why it is
+too early to stop: the time dips again. Even the 25–30 s window was 0.27% below
+settled in one of the three starts [[b]](#kt-a-endnote-b). <!-- S4, S5 -->
 
-**What changes below the power limit?** The first four GLM-5 launches averaged 23.6 µs
-each, 2.7 times the settled average of 8.8 µs. The dashed line then returns close to zero
-without the second slowdown. Over the first 40 ms on MI355X, the skinny GEMM took just
-0.9% more time per launch than once settled, compared with 7.6% more for the **BF16** large GEMM
-[[c]](#kt-a-endnote-c).
+**What changes below the power limit?** The first four GLM-5 launches took more
+than twice their settled time on both GPUs. Yet over the first 40 ms the skinny
+GEMM averaged just 0.9% more time on MI355X and 0.5% more on MI455X. In that
+same window the large GEMM took 7.6% more time on MI355X and 18.1% less on
+MI455X [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).
 
 **Rule.** Start every measurement from the same state. Discard a warm-up, then measure until two
 consecutive windows agree. Our MI355X reference uses windows of 10 s, or 33 s for a power-bound
@@ -673,8 +719,8 @@ The rule has the same form on both GPUs, and its numbers have to be measured on 
 
 ```{admonition} Key takeaways, Part 3
 - Check whether the kernel reaches the power limit. An input change can raise a power-bound kernel's clock without changing its instructions.
-- A kernel you will run: time it at the default clock, with real data, and report the clock.
-- A kernel you won't run, such as a stripped one: bring it to the real kernel's clock before you compare.
+- A kernel you will run: tune under the workload's clock policy. An added cap can reverse the ranking.
+- For an ablation, control the operands and check the achieved clocks. A cap can bring them closer.
 - Warm up from a known state, and stop when two windows agree.
 ```
 
@@ -682,10 +728,10 @@ The rule has the same form on both GPUs, and its numbers have to be measured on 
 
 ## The boost after idle time
 
-After a 5 ms pause on MI355X, the large FP16 GEMM took **8.6% less time** per launch
-in the first millisecond but **6.5% more time** over the first 20 ms. We took both
+After a 5 ms pause on MI355X, the large BF16 GEMM took **3.2% less time** per launch
+in the first millisecond but **7.0% more time** over the first 20 ms. We took both
 averages from the same runs and compared them with the average just before
-the pause (Figure 7) [[a]](#kt-a-endnote-a).
+the pause (Figure 8) [[c]](#kt-a-endnote-c).
 
 **Rule.** Say which idle pattern you measured. Launch back to back for a repeatable number, or
 reproduce the workload's own gaps for a representative one.
@@ -700,38 +746,43 @@ read [[a]](#kt-a-endnote-a).
 
 **Why the result flips.** After a pause, a power-bound kernel can start at a higher clock
 than it can sustain. We call that temporary rise the *boost*. On MI355X, the large GEMM's
-mean compute clock rose from 1,639 MHz before the pause to 2,290 MHz in the first
-millisecond, then fell to 1,340 MHz at 4 to 5 ms. The slowdown more than offset the
-initial gain [[a]](#kt-a-endnote-a).
+mean compute clock rose from 1,742 MHz before the pause to 2,121 MHz in the first
+2 ms, then fell to 1,434 MHz at 4 to 6 ms. The slowdown more than offset the
+initial gain [[c]](#kt-a-endnote-c).
 
-**On MI455X**, the large GEMM took less time in every millisecond shown in panel A,
-even 49 to 50 ms after restart. The 20 ms window in panel B lets us compare the GPUs;
-it doesn't mark the end of the boost. After a 1 ms pause both GPUs gained. For every
-pause we tested from 2 to 20 ms, the average time rose on MI355X and fell on MI455X
-[[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).
+**On MI455X the boost lasted longer.** The large GEMM's clock averaged 1,322 MHz
+before the pause, 1,486 MHz in the first 5 ms and 1,376 MHz even from 20 to 50 ms
+after restart. Its average time per launch stayed below baseline in every 1 ms
+interval in panel A. The 20 ms window in panel B lets us compare the GPUs;
+it doesn't mark the end of the boost [[b]](#kt-a-endnote-b).
 
-| Requested pause | MI355X | MI455X |
-|---|---|---|
-| 1 ms | 0.8% less time | 1.6% less time |
-| 5 ms | 6.5% more time | 6.3% less time |
-| 20 ms | 14.0% more time | 17.2% less time |
+| Requested pause | MI355X large | MI455X large | MI355X skinny | MI455X skinny |
+|---|---|---|---|---|
+| 1 ms | +1.3% | −1.0% | −0.03% | +0.3% |
+| 5 ms | +7.0% | −5.6% | +0.1% | +0.5% |
+| 20 ms | +12.6% | −15.4% | +1.1% | +0.8% |
 
-**Table 6. Average time per power-bound FP16 GEMM over the first 20 ms after restart, relative to the average just before the pause. The pause itself is excluded [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).**
+**Table 6. Change in average time per BF16 GEMM over the first 20 ms after restart, relative to the average just before the pause. Positive means more time. The pause itself is excluded [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).**
 
-```{figure} ./images/figure-7-boost-after-pause.svg
+```{figure} ./images/figure-8-boost-after-pause.svg
 :align: center
-:alt: After a 5 ms pause the MI355X large GEMM's clock rises briefly, then dips. Time per launch falls 8.6% in the first millisecond but rises 6.5% over the first 20 ms. In that window the MI455X large GEMM takes 6.3% less time and the MI355X skinny GEMM changes by only 0.1%.
+:alt: After a 5 ms pause the MI355X large GEMM's clock rises briefly, then dips. Over the first 20 ms the large GEMM takes 7.0% more time on MI355X and 5.6% less on MI455X. The skinny GEMM takes 0.1% and 0.5% more time, respectively.
 
-**Figure 7. The highlighted points at 5 ms in B summarize the shaded first 20 ms in A. Longer pauses push the two large GEMMs further apart, while the skinny GEMM stays close to its baseline. At 0 ms we kept work queued without a pause [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).**
+**Figure 8. The highlighted points at 5 ms in B summarize the shaded first 20 ms in A. Longer pauses push the two large GEMMs further apart, while both skinny GEMMs stay close to baseline. At 0 ms we kept work queued without a pause [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).**
 ```
 
-**Why the skinny GEMM barely changes.** On MI355X its clock was already near 2,400 MHz
-before the pause, leaving little room for a boost. In the [matched BF16 sweep](./images/bf16-pauses.svg),
-the same 5 ms pause added 7.0% to the large GEMM's time over the next 20 ms and just 0.1%
-to the skinny GEMM's. Before the pause, the large GEMM spent 99.9% of the time at
-the power limit and the skinny GEMM less than 0.1%. The kernels also differ in shape
-and implementation, so the [clock and power traces](./images/bf16-recovery.svg)
-don't isolate power as the only cause [[c]](#kt-a-endnote-c).
+**Why the skinny GEMMs barely change.** Before the 5 ms pause the large GEMM spent
+99.9% of the time at the power limit on [MI355X](./images/bf16-pauses.svg) and 100% on
+MI455X. The skinny GEMM spent less than 0.1% there on either GPU. Its clock was already
+high and changed little after restart. The [clock and power traces](./images/bf16-recovery.svg)
+show the difference, but the kernels also differ in shape and implementation. This
+comparison doesn't isolate power alone [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).
+
+**Check the power limit inside the timed window.** A wider skinny GEMM on MI455X
+(64×8192×2048) spent 100% of its settled long-graph reference at the limit, but
+only 3.1% of the reference before a 5 ms pause when we timed four launches at a
+time. A power check from the long run would have misclassified the short one
+[[b]](#kt-a-endnote-b).
 
 ### A short burst can finish before the slowdown
 
@@ -748,8 +799,9 @@ stays within 0.6% [[a]](#kt-a-endnote-a).
 GEMM it reports from 5.6% less to 15.6% more time than back to back, depending on the gap, because
 it counts the gap and the GPU's wake-up as well as the kernel [[a]](#kt-a-endnote-a).
 
-**A cold start is the longest pause.** On MI455X the initial gain from cold is larger than
-after a 5 ms pause (Figures 6 and 7) [[b]](#kt-a-endnote-b). On MI355X it depends on how deeply the GPU has idled. After 60 s of idle it has dropped to its
+**A cold start is the longest pause.** Over the first 20 ms on MI455X, the large BF16 GEMM
+took 18.0% less time from cold than once settled, compared with 5.6% less after a 5 ms
+pause than just before it [[b]](#kt-a-endnote-b). On MI355X it depends on how deeply the GPU has idled. After 60 s of idle it has dropped to its
 lowest idle clock, and the first replay, which includes waking from it, runs for 349 µs per kernel
 against about 188 µs at the steady level [[a]](#kt-a-endnote-a).
 
@@ -768,32 +820,22 @@ reproduce. That is your choice, and it depends on the question you are asking.
 ### The reference repeats
 
 Timed again in a new process, the power-bound GEMM's result repeats within about 0.2% on MI355X.
-Over nine runs from cold, hot, and hot-then-idle starts, its standard deviation is 0.083% [[a]](#kt-a-endnote-a). On
-MI450, a measurement from a cold GPU (20 s of warm-up, 5 s measured) differs from the same
-measurement on a hot GPU by a median 0.17% [[b]](#kt-a-endnote-b).
-
-The reference also ranks a known change the right way. On MI450, GEMMs with 3.1% less work
-took less time in all 21 pairs. Across seven shapes, the mean time reduction ranged from 2.8 to
-3.3%. Individual pairs ranged from 2.6 to 3.6%, so for a change as small as 0.5%,
-repeat each version several times [[b]](#kt-a-endnote-b).
+Over nine runs from cold, hot, and hot-then-idle starts, its standard deviation is 0.083% [[a]](#kt-a-endnote-a).
 
 ### A new allocation or another GPU changes it more
 
-| What differs between two measurements | MI355X | MI450 |
-|---|---|---|
-| Nothing: same GPU and memory, measured again in the same run | standard deviation 0.08 to 0.09% | standard deviation 0.03 to 0.05% |
-| The allocation: same GPU and data, new buffers | one set of buffers: up to 1.65% (a GEMM) and 1.4% (a read); eight rotating copies: about 0.2% (the GEMM) | eight rotating copies: standard deviation 0.15% below the power limit, no detectable difference when power-bound |
-| The GPU: another GPU of the node, at the same time | 2.2% for the power-bound GEMM; 4.2% with `do_bench` | 1.5% for the power-bound GEMM; 3.6% below the power limit |
+| What differs between two measurements | MI355X |
+|---|---|
+| Nothing: same GPU and memory, measured again in the same run | standard deviation 0.08 to 0.09% |
+| The allocation: same GPU and data, new buffers | one set of buffers: up to 1.65% (a GEMM) and 1.4% (a read); eight rotating copies: about 0.2% (the GEMM) |
+| The GPU: another GPU of the node, at the same time | 2.2% for the power-bound GEMM; 4.2% with `do_bench` |
 
-**Table 7. How much the same kernel's measured time changes with the memory, the allocation, or the GPU. The GPU row is the range over eight GPUs on MI355X and over four on MI450 [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).**
+**Table 7. How much the same kernel's measured time changes with the memory, the allocation, or the GPU. The GPU row is the range over eight GPUs [[a]](#kt-a-endnote-a).**
 
 **Rule.** Compare two versions on the same GPU, each over many separately allocated copies, and name
 the GPU. Don't start other GPU processes on the node while you time: on MI355X, a process that
 opens the GPU driver and exits pauses the running work on every busy GPU of the node for about
-0.75 ms [[a]](#kt-a-endnote-a). On MI450, while another process initialized PyTorch, a graph
-replaying the 64 MiB read took up to 0.4 ms longer than its median. One GEMM replay took
-5.1 ms longer than its median. These are replay delays, not direct measurements of the pause
-[[b]](#kt-a-endnote-b).
+0.75 ms [[a]](#kt-a-endnote-a).
 
 (kt-a-check-same-gpu)=
 
@@ -804,7 +846,7 @@ the same one.
 
 **A kernel below the power limit on its own can still share a power-limited GPU.** On MI355X, we
 alternated one launch of the power-bound GEMM with one launch of the GLM-5 skinny GEMM,
-using generated inputs outside the model (Figure 8). The power-bound GEMM went from 189.1 to
+using generated inputs outside the model (Figure 9). The power-bound GEMM went from 189.1 to
 185.4 µs (**2.0% less time**). The skinny GEMM went from 7.36 to 9.14 µs (**24.1% more time**).
 With a 64 MiB read instead, the power-bound GEMM took 1.9% less time and the read took 2.5% more.
 Each change compares mean time per launch with that kernel's own solo mean in the same round,
@@ -813,11 +855,11 @@ not with the time for the pair [[d]](#kt-a-endnote-d).
 We replayed graphs over rotating buffers on one stream. After 162 s of warm-up, we used
 `rocprofv3` to time each kernel from its own GPU start and end timestamps [[d]](#kt-a-endnote-d).
 
-```{figure} ./images/figure-8-repeatable-vs-realistic.svg
+```{figure} ./images/figure-9-repeatable-vs-realistic.svg
 :align: center
 :alt: Bars left of zero show shorter power-bound GEMM launches; bars right of zero show longer partner launches. With one launch each, the skinny GEMM occupies 5% of traced time and takes 24.1% longer than alone, while the power-bound GEMM takes 2.0% less time. With 26 skinny GEMM launches, those changes are 1.5% more and 4.5% less, respectively. With one or 16 reads, the bars again point in opposite directions.
 
-**Figure 8. One GLM-5 skinny GEMM per power-bound GEMM accounts for just 5% of traced time; 26 account for 52%. The penalty per skinny GEMM launch falls from 24.1% to 1.5% relative to running alone [[d]](#kt-a-endnote-d).**
+**Figure 9. One GLM-5 skinny GEMM per power-bound GEMM accounts for just 5% of traced time; 26 account for 52%. The penalty per skinny GEMM launch falls from 24.1% to 1.5% relative to running alone [[d]](#kt-a-endnote-d).**
 ```
 
 **Why the mix matters.** One launch each sounds balanced, but the power-bound GEMM occupied
@@ -829,8 +871,7 @@ GEMMs, or 51% on the 16 reads. The counts stand in for **time spent on other wor
 reproduce a model's kernel sequence, data dependencies, or cache traffic. In the 1:26 mix, socket power fell to
 1,305 W and the mean clock rose to 2,076 MHz. The power-bound GEMM now took 4.5% less time
 than alone, and the skinny GEMM took only 1.5% more. The readings are consistent with the mixed workload changing the GPU's clock;
-they do not tell us the clock during an individual launch [[d]](#kt-a-endnote-d). On MI450, a
-separate test found that a power-bound GEMM took 3.7% less time straight after a read [[b]](#kt-a-endnote-b).
+they do not tell us the clock during an individual launch [[d]](#kt-a-endnote-d).
 
 **What repeated?** In a fresh process on the same GPU, all four mixes again shortened the
 power-bound GEMM and lengthened its partner in every measured round. The skinny GEMM took
@@ -850,7 +891,7 @@ this comparison does not isolate power as the cause [[d]](#kt-a-endnote-d).
 four launches instead of after every launch made the read take 9.4% longer in the first
 grouping sweep and 9.8% longer on repeat. The skinny GEMM took 12.2% less time initially,
 but only 2.3% less on repeat; its repeat interval included no change. We would not count on
-grouping to speed it up. See the [original sweeps](./images/figure-8-interleave-counts.svg)
+grouping to speed it up. See the [original sweeps](./images/figure-9-interleave-counts.svg)
 and the [side-by-side replication](../../../../../projects/benchmarking/mre/results/blog/interleave_dec12_repeat_0806/replication.md)
 [[d]](#kt-a-endnote-d).
 
@@ -873,7 +914,7 @@ which tile size or which optimizations win is an open question for a future post
 ### Pick the measurement for your goal
 
 There is no single warm-up period that works for every kernel and starting state. When the starting
-state was unknown, the fixed window highlighted in Figure 6 (25 s of warm-up, then 5 s of measurement)
+state was unknown, the fixed window highlighted in Figure 7 (25 s of warm-up, then 5 s of measurement)
 had a modeled worst-case error of 0.87% against the settled level for the power-bound GEMM. The
 model covered three starting states: cold, straight after heavy work, and after heavy work followed
 by 60 s of idle [[a]](#kt-a-endnote-a).
@@ -885,7 +926,7 @@ by 60 s of idle [[a]](#kt-a-endnote-a).
 | A reference number to publish | warm up until two windows agree, then measure | tens of seconds to minutes | 0.34% from a cold start |
 | What the kernel does in the model | its real neighbors and the workload's own gaps | depends on the model | not comparable |
 
-**Table 9. A measurement for each goal. On MI450, a 10 s warm-up and a 2 s measurement from cold differ from the hot result by a median 0.35%, and 20 s and 5 s by 0.17% [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).**
+**Table 9. A measurement for each goal [[a]](#kt-a-endnote-a).**
 
 
 (kt-a-checklist)=
@@ -897,7 +938,7 @@ tools. Run them on the kernel you tune most.
 
 | Check | How | Pass |
 |---|---|---|
-| [The empty kernel](#kt-a-check-empty) | Time a kernel that does nothing with your harness | within 10% of the back-to-back floor: 1.55 µs on MI355X, 1.24 µs on MI450 |
+| [The empty kernel](#kt-a-check-empty) | Time a kernel that does nothing with your harness | within 10% of the back-to-back floor: 1.55 µs on MI355X |
 | [With and without the tool](#kt-a-check-tool) | Compare the wall time of the timed region with the profiler on and off | within 1% |
 | [A cached run](#kt-a-check-cached) | For inputs that fit in cache, compare one reused buffer set with rotating copies | less estimated HBM traffic per launch, or a speedup for a memory-sensitive kernel |
 | [Twice the copies](#kt-a-check-copies) | Double the number of rotating copies and time again | the result changes by less than 0.5% |
@@ -906,7 +947,7 @@ tools. Run them on the kernel you tune most.
 | [The idle share](#kt-a-check-idle) | In a kernel trace, compare the sum of kernel durations with the wall time | the idle share is what you meant to measure |
 | [The same GPU](#kt-a-check-same-gpu) | Record the GPU's PCI address with every result | both versions have the same address |
 
-**Table 10. The eight checks [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).**
+**Table 10. The eight checks [[a]](#kt-a-endnote-a).**
 
 ### Try it
 
@@ -926,24 +967,22 @@ cd gfx950-gluon-tutorials
 
 These bound what the measurements above support:
 
-- **Scope.** One node of each GPU. The benchmarks cover FP16 and BF16 GEMMs, including a model-shaped GEMM, and
-  reads. The GLM-5 experiments use the model's tuned shape and kernel configuration with generated
-  inputs; they do not measure kernels inside GLM-5.
+- **Scope.** One node of each GPU. The benchmarks cover FP16 and BF16 GEMMs, including model-shaped GEMMs, and
+  reads. The GLM-5 experiments use the same shape with generated inputs, with a tuned kernel on
+  MI355X and a default configuration on MI455X. We did not time kernels inside GLM-5.
 - **One process for most effects.** Most MI355X effects were measured in one process on one GPU, with
   the conditions alternating in 5 s blocks over four rounds. Effects under about 0.5% from such runs
   would need one process per condition to confirm.
-- **Two software sets on MI355X.** The clock checks and Figures 4 and 5 [[c]](#kt-a-endnote-c), the
+- **Two software sets on MI355X.** The clock checks and Figures 5 and 6 [[c]](#kt-a-endnote-c), the
   GLM-5 timing sweep, the cache comparison, and the new neighbor runs [[d]](#kt-a-endnote-d) use the
   updated driver and firmware, as does the BF16 timing comparison [[c]](#kt-a-endnote-c).
-  Figures 6 and 7 overlay the BF16 skinny GEMM on the earlier FP16 large-GEMM runs.
-  The [MI355X BF16 comparison](./images/bf16-recovery.svg) holds precision and firmware fixed.
-  Figures 4 and 5 share one power-bound GEMM baseline, with one run per
-  clock setting. Their scaled rows estimate times at the baseline clock; they are not direct
-  measurements there.
+  Figures 7 and 8 use BF16 for both shapes on both GPUs. The implementations differ across GPUs.
+  Figure 5 compares Gluon configurations on generated inputs, not inference inside DeepSeek-V4-Flash
+  or a library's default dispatch. Figure 6 uses diagnostic kernels that reuse register values.
+  Matching clocks more closely does not restore the missing operands.
 - **The model run** used a different software stack, and we did not time the GEMM inside it.
-- **MI450 series.** The MI455X curves in Figures 6 and 7 come from one GPU. Other comparisons
-  use the runs described in [[b]](#kt-a-endnote-b). Reads run for 0.4 to 0.7% more time (up to 3.4% for a 512 MiB read) when
-  the same data is spread over more separate allocations. We have not found why [[b]](#kt-a-endnote-b).
+- **MI450 series.** The MI455X results in Figures 7 and 8 and the clock-cap comparison come from one
+  GPU, on pre-release hardware and software [[b]](#kt-a-endnote-b).
 
 
 ## Summary
@@ -955,12 +994,18 @@ kernel run at. On MI355X, a timer around a plain loop reports 8.93 µs for a ker
 less time for a power-bound GEMM [[a]](#kt-a-endnote-a). Reusing buffers cuts the tuned GLM-5 GEMM's
 time by 20.7%. Alternating one launch of each GEMM gives the power-bound GEMM 2.0% less time
 per launch but the GLM-5 kernel 24.1% more
-[[d]](#kt-a-endnote-d). Over the first 20 ms after a 5 ms pause, the power-bound FP16 GEMM takes
-6.5% more time on MI355X and 6.3% less on MI455X [[a]](#kt-a-endnote-a), [[b]](#kt-a-endnote-b).
+[[d]](#kt-a-endnote-d). Over the first 20 ms after a 5 ms pause, the power-bound BF16 GEMM takes
+7.0% more time on MI355X and 5.6% less on MI455X [[b]](#kt-a-endnote-b), [[c]](#kt-a-endnote-c).
 
-**Check the power limit before generalizing from one kernel.** On MI355X the same pause
-changed the two BF16 GEMMs by +7.0% and +0.1% [[c]](#kt-a-endnote-c). Testing only the
-skinny GEMM would have missed the sustained slowdown. Measure the kernel with the inputs,
+**Tune under the clock policy you will use.** In Figure 5, a clock cap favors the smaller
+tile. With no added cap, the way we fill the discarded rows changes which tile wins.
+For a diagnostic test like Figure 6, a cap can help: removing LDS reads changed the
+clock enough that even the cycle comparison reversed in one test [[c]](#kt-a-endnote-c).
+
+**Check the power limit before generalizing from one kernel.** The same pause added
+0.1% to the skinny GEMM's time on MI355X and 0.5% on MI455X [[b]](#kt-a-endnote-b),
+[[c]](#kt-a-endnote-c). Testing only that shape would have missed both the sustained
+slowdown and the longer boost. Measure the kernel with the inputs,
 neighbors and GPU you care about. Matrix dimensions alone don't tell you whether it will
 reach the power limit.
 
@@ -991,10 +1036,10 @@ time substantially. Reusing buffers, on the other hand, can matter more below th
 | Counter collection (the tool's time, against no tool) | n/m | +3.7 to +4.0% (64 MiB read) | within 0.4% | −8.6 to −10.3% |
 | First 20 ms after a 5 ms pause (against before the pause, BF16) [[c]](#kt-a-endnote-c) | n/m | n/m | +0.1% (GLM-5) | +7.0% |
 | A 1,670 MHz clock cap (against no cap) | n/m | +6% (64 MiB read) | +33 to +35% | +18.6 to +18.7% |
-| Hot-loop global loads deleted (against the full kernel with no added cap) [[c]](#kt-a-endnote-c) | n/m | n/m | n/m | −12.5% at its own clock; −2.0% scaled to the full kernel's clock |
+| Hot-loop LDS reads removed (repeated BF16, against the full kernel at the same setting) [[c]](#kt-a-endnote-c) | n/m | n/m | n/m | −4.27% uncapped; −1.24% under a 1,800 MHz cap |
 | Alternating launches (against each kernel alone) [[d]](#kt-a-endnote-d) | n/m | +2.5% (64 MiB read, 1:1 with the power-bound GEMM) | +24.1% (GLM-5 skinny GEMM, 1:1 with the power-bound GEMM) | −2.0% at 1:1 with the skinny GEMM; −4.5% at 1:26 |
 
-**Table 12. Change in time on MI355X when a benchmark condition changes (+ more time, − less; n/m, not measured on its own). The clock-scaled result is an estimate. The effects do not add up [[a]](#kt-a-endnote-a), [[c]](#kt-a-endnote-c).**
+**Table 12. Change in time on MI355X when a benchmark condition changes (+ more time, − less; n/m, not measured on its own). The effects do not add up [[a]](#kt-a-endnote-a), [[c]](#kt-a-endnote-c).**
 
 Ready to check your own harness? Run [the eight checks](#kt-a-checklist) on the kernel you tune most,
 report the clock with the time, and decide whether you need a repeatable number or a representative
@@ -1043,12 +1088,10 @@ alternating in shuffled rounds of 5 s blocks, four rounds, after a warm-up that 
 agree: one set of buffers against rotating copies, input data, neighbors, bursts after gaps, and
 the deleted loads. Each clock cap is its own run of that kind, compared with a run with no cap. The
 profiler comparison is one run per tool. The warm-up, starting-state and pause results come from
-separate long runs, three or more per condition. Figure 6's MI355X FP16 line uses the mean and range of the deep-idle
-starts measured December 7; its first-replay reference is the same four-kernel graph at the end of
-each run. We evaluated the fixed measurement window in nine separate runs, three per starting
+separate long runs, three or more per condition. We evaluated the fixed measurement window in nine separate runs, three per starting
 state. The modeled worst-case error adds two standard deviations to the largest absolute bias
 across those states. This spread includes scatter around each state's mean error and differences
-in settled levels between runs. Figures 6 and 7 use the same timing windows on both GPUs, detailed in [b].
+in settled levels between runs. Figures 7 and 8 use the same timing windows on both GPUs, detailed in [b].
 The eight-GPU comparison ran two processes per GPU, on all GPUs at once.
 Between three fresh processes, the reference's results differ by 0.02%
 for the power-bound GEMM, 0.34% for the 64 MiB read and 1.3% for the 1 MiB read.
@@ -1073,61 +1116,68 @@ AMD system configuration:
 
 [b] Test Environment, MI450 series
 
-Testing conducted by AMD from December 2 to 14, 2026, on one node of four MI450 series GPUs.
-Figures 6 and 7 use MI455X measurements from December 14 and 11, respectively.
-
-*Kernels.* A 64 MiB read with non-temporal loads on 128 workgroups; a GEMM below the power limit
-(2048×2048×8192, FP16), which runs on four of the eight compute dies; and a power-bound GEMM
-(4096×4096×8192, FP16). Both GEMMs use our v8 Gluon kernel for gfx1250, not AITER's gfx950 Gluon implementation in [a].
-Other kernels are as stated in the text. Inputs are random normal unless stated.
+Testing conducted by AMD from December 10 to 16, 2026, on one node of four MI450 series GPUs.
+Figures 7 and 8 use MI455X measurements from December 15, and the clock-cap comparison
+MI455X measurements from December 16.
 
 *Reference.* That of [a], except that the rotation uses at least 8 copies and passes 384 MiB of other
 data between two uses of a copy (1 GiB for tensors read with non-temporal loads), after one 384 MiB
 read.
 
-*Protocols.* For input data, clock caps and comparisons across GPUs, we warmed up for 180 s
-and alternated conditions in 20 to 30 s blocks over two or three rounds. For neighbors we
-warmed up for 60 s and traced the target kernel in three rounds of 20 s blocks, excluding
-the first 5 s of each. The allocation study used a 120 s warm-up and three rounds of 5 s
-blocks, excluding the first 0.5 s. Clocks and power come from the GPU's 1 ms firmware metrics.
+*Clock cap.* On `0001:01:00.0` we ran our v8 Gluon GEMM for gfx1250 (4096×4096×8192, BF16 inputs and
+output, FP32 accumulation; not AITER's gfx950 implementation in [a]) and two versions with the hot-loop
+loads removed, with no added cap and under caps of 1,000, 1,250 and 1,600 MHz, setting the cap before
+each block. After a 180 s warm-up we alternated the conditions in 20 s blocks over two rounds, excluding
+the first 5 s of each. Both fabric clock readings are for the version that keeps the prologue's
+loads. Its mean compute clock was 1,427 MHz without an added cap and 1,238 MHz under the
+1,600 MHz cap. Clocks come from the GPU's 1 ms firmware metrics.
 
-*Table 3.* We ran each profiler mode and the unprofiled baseline in separate processes on
-the same GPU, cooling before each 60 s run and comparing the last 30 s. We requested the
-`SQ_WAVES` counter for all launches or just the first three. The kernel trace gives the
-kernel duration. GPU events around replays give the elapsed time including gaps.
+*BF16 kernels on MI455X.* On `0001:01:00.0` (power management firmware 02.125.15.121),
+we ran the v8 large GEMM and AITER's gfx1250 Gluon `gemm_a16w16` (`31f72a4081`),
+both with BF16 inputs and output. For GLM-5 we used the default 64×32×256 tile
+(128 workgroups) because AITER had no tuned entry for this shape. The wider
+64×8192×2048 control used 256 workgroups. Its power comparison uses the last
+minute of 608-launch graphs in three cold runs and the four-launch references
+in six separate 5 ms pause trials. It is not a curve in either figure.
 
-*Reference checks.* We compared K = 8192 and K = 7936 three times for each of seven GEMM
-shapes, alternating the order and measuring for 5 s after a 20 s warm-up. For Table 9, each
-of five power-bound shapes ran in three fresh processes. Each process measured once from
-cold and three more times back to back. We averaged the absolute percentage differences
-from each process's hot mean for each shape, then took the median across shapes.
+*Figure 7, both GPUs.* We cooled each GPU until the socket temperature fell less than
+0.3 °C over 30 s, with a 300 s cap. On MI355X we also waited for the mean compute
+clock to stay below 1,800 MHz for 1 s. On MI455X we used temperature alone. The idle
+clocks just before launch were about 1,410 and 2,235 MHz, respectively.
 
-*Figure 6, large FP16 GEMM on both GPUs.* Three cooled starts. For each, the host queued four-launch graphs for
-2 s, longer graphs for 300 s (32 launches on MI355X, 48 on MI455X), and four-launch graphs
-for another 2 s. We compared the short graphs with the final group of short graphs and the
-longer graphs with their final minute. This keeps timing overhead per launch comparable. After 100 ms we
-group replays into 40 intervals per decade on a log scale, weighting by launch count.
+For each of three cooled starts we queued four-launch graphs for
+2 s, longer graphs for 300 s, then four-launch graphs for 2 s. Long graphs contained
+32 and 576 launches on MI355X (large and skinny), 48 and 744 on MI455X. We compared
+short graphs with the final short phase and longer graphs with their final minute.
+After 100 ms we grouped replays by midpoint into 40 intervals per decade, weighting
+by launch count. We kept six late submissions across the MI455X skinny short phases.
+In a separate check with 96 launches per replay there were none. The first 40 ms
+averaged 0.24% above the 96-launch baseline, versus 0.52% above the four-launch baseline.
 
-*Figure 7, large FP16 GEMM on both GPUs.* The host queued work for 30 s, switching to four-launch graphs for the
-last second. Those graphs supplied the reference. Because longer graphs were still queued at
-the switch, the reference spanned about 0.92 s of GPU time on MI355X and 0.83 s on MI455X.
-For a nonzero pause we waited for all work to finish, then the host slept.
-At 0 ms the next graph was already queued. We placed each four-launch replay at its midpoint,
-divided total replay time by total launches in each window, and compared with that run's
-reference. Panel A uses 1 ms windows. Panel B uses one 20 ms window starting at restart.
-The two clock traces in A are MI355X measurements only. We assign firmware samples to
-the same 1 ms windows by midpoint and average across eight compute dies, then across runs.
-We report the mean and range of three percentage changes per requested pause.
-The wide range at 3 ms on MI355X comes from one run at +7.9% versus +2.4% and +1.9%.
-In that run the slowest compute die ran at a lower clock during recovery. We don't know why.
+*Figure 8, both GPUs.* The host queued long graphs for 29 s, then short graphs for 1 s
+as the reference. For nonzero pauses we drained the queue and the host slept. At 0 ms
+the next graph was already queued. We used the same graph size before and after each
+pause: four launches for the large GEMM and 64 on MI355X or 96 on MI455X for GLM-5.
+Before the 5 ms pause, the MI455X skinny graph averaged 515 µs per replay. The large
+GEMM reference spanned about 0.84 s of GPU time on both GPUs because long graphs
+were still queued at the switch.
+
+We assigned replays by midpoint and divided total replay time by total launches.
+Panel A uses 1 ms timing windows. Panel B uses a single 20 ms window from restart.
+We report the mean and range of changes from each trial's reference, with six trials
+per pause from 2 to 5 ms and three elsewhere. We kept a 5.4 ms excess span in one
+MI455X large-GEMM reference at 10 ms. Omitting that trial changes the mean from
+−11.1% to −10.9%. The clock traces in A show MI355X only. We average the eight
+compute dies in 2 ms windows, then average across trials. MI455X firmware readings
+in the supporting plot align to the timing trace to within about 1 ms.
 
 Server manufacturers may vary configurations, which can yield different results. Performance may also
 vary based on the use of the latest drivers and optimizations.
 
 AMD system configuration:
 
-- 4× AMD Instinct MI450 series GPUs, 432 GiB HBM4 each, 2,500 W power cap (MI455X for Figures 6 and 7)
-- CPU: `[MI450: CPU TO BE CONFIRMED]`
+- 4× AMD Instinct MI450 series GPUs, 432 GiB HBM4 each, 2,500 W power cap (MI455X, IFWI 113-M4500001-000B)
+- CPU: AMD engineering sample (100-000001046-04)
 - Host OS: Linux kernel 7.0.0
 - GPU driver: amdgpu 7.1.0
 - Software: ROCm 10.3.0 (October 26, 2026 build), PyTorch 2.15.0 (the ROCm 10.2 wheel), Triton 3.9.0 (commit `1910cac5e0`), rocprofv3 1.4.2, AMD SMI 27.2.0
@@ -1136,29 +1186,32 @@ AMD system configuration:
 
 [c] Test Environment, MI355X after a driver and firmware update
 
-Testing conducted by AMD on December 10, 11 and 15, 2026, on MI355X GPUs of the system in [a], after
+Testing conducted by AMD on December 10, 11, 15 and 16, 2026, on MI355X GPUs of the system in [a], after
 a driver and firmware update: amdgpu 6.19.14, power management firmware 04.86.18.00, AMD SMI 26.5.0,
-ROCm 7.14, PyTorch 2.13.0, and Triton 3.9.0. Use the shared baseline for Figures 4 and 5, not a time
-from [a].
+ROCm 7.14, PyTorch 2.13.0, and Triton 3.9.0.
 
-*BF16 cold starts and pauses (Figures 6 and 7, December 15).* We used the GLM-5 FlyDSL kernel of [d] and the
+*BF16 cold starts and pauses (Figures 7 and 8, December 15).* We used the GLM-5 FlyDSL kernel of [d] and the
 4096×4096×8192 Gluon GEMM with BF16 inputs and output (AITER `6350d6f0ca`). We ran both
-kernels on `0000:85:00.0` for cold starts and on `0000:65:00.0` for pauses. These experiments
-ran concurrently. We kept the same rotating buffers across each kernel's trials. We timed
-four launches together in both the measurement and reference windows, so both include
-the same timing overhead per group. We compared three cold starts per kernel with each
+kernels on `0000:85:00.0` for cold starts and on `0000:65:00.0` for pauses. We kept the same
+rotating buffers throughout each sweep. For cold starts we timed four launches together
+to resolve the first few launches. We compared three cold starts per kernel with each
 run's final four-launch phase. In one large-GEMM run, the longer graphs slowed down
 between the two measurement windows and recovered before the reference phase.
-Substituting a separate repeat changes the first 40 ms result from +7.6% to +7.9%.
+We kept that start in Figure 7A and used a separate repeat for the settling curve in
+Figure 7B. Using the repeat in A too would change the first 40 ms result from +7.6% to +7.9%.
 
-For pauses we used the windows in [b], with six trials each at 2, 3, 4 and 5 ms and three each
-at 0, 1, 10 and 20 ms. We included all trials. One 5 ms skinny-GEMM trial had a late submission
-before the pause. Using a separate repeat in its place changes the mean from +0.1% to +0.2%.
-Figure 6 uses 576 launches per long graph for the skinny GEMM. The supporting BF16 recovery
-plot uses only four-launch graphs. We assign replays and 1 ms firmware samples to the same 2 ms intervals
+For pauses we used the windows in [b] and included all 36 trials per kernel.
+
+We repeated the skinny sweep with 64 launches because timing just four changed the load.
+In the six 5 ms trials, switching from 576 launches per replay to four reduced mean socket
+power from 944 to 821 W. Switching from 576 to 64 in the repeat reduced it from 950 to
+940 W. Each 64-launch replay took 475 µs on average before the pause. The first 20 ms
+after restart covered 42 replays in each trial.
+
+For the supporting BF16 recovery plot, we assign replays and 1 ms firmware samples to the same 2 ms intervals
 by midpoint. We average clocks across the eight compute dies and compute socket power from
 energy differences. Time and clock use each run's own reference: the final four-launch phase
-for cold starts and the four-launch phase just before the pause for restarts. The power-limit
+for cold starts and the same-size graphs just before the pause for restarts. The power-limit
 percentages use the firmware's count of ticks with the limit active.
 
 *Figure 1 and Table 11 (December 15).* Each kernel ran on one GPU: the 1 MiB read on `0000:85:00.0`,
@@ -1176,12 +1229,21 @@ about 100 ms at the earlier reference speed: 44,841, 8,514,
 kernel's dispatch durations in that loop. For GLM-5 we prepared the compiled FlyDSL dispatch and
 arguments before timing so that the Python wrapper did not run between launches.
 
+*Figure 2 (December 16).* Each kernel ran on its Figure 1 GPU with the Figure 1 protocol and loop
+sizes. The reduced versions used the same compiled kernel and grid: K = 1984 and 7936 are whole
+numbers of K tiles, and the 62 MiB read keeps its workgroup count. As a control, the 1 MiB read was
+timed against itself. In each of ten repeats we shuffled the methods and timed the full and reduced
+versions in back-to-back fresh processes, alternating their order. We report the change in the mean
+of the ten process results, with a Welch 95% interval, and the share of same-repeat pairs in which
+the reduced version reported less time. The power-bound GEMM's run paused for 24 min after 50 of its
+140 processes.
+
 Our reference used events at replay boundaries, discarding 25 s and averaging the next 5 s.
 Each replay lasted at least 4 ms on average. We rotated 1,024 copies of the 1 MiB input, 32 of
 the 64 MiB input, 64 of the GLM-5 weights and 32 of each power-bound GEMM tensor. Tensors below
 1 MiB stayed fixed. Each rotated tensor passed at least 512 MiB of other copies between uses.
 
-*Figure 2 (December 15).* On `0000:85:00.0`, we traced three loops on one stream with
+*Figure 3 (December 15).* On `0000:85:00.0`, we traced three loops on one stream with
 `rocprofv3` 1.3.2 (`--sys-trace --selected-regions`). After an untimed pass, one event pair
 bracketed 32 eager reads, four replays of 32 reads each on the same 1 MiB input, or three
 eager calls of the 4096×4096×8192 FP16 power-bound GEMM (AITER `6350d6f0ca`). Each panel
@@ -1197,16 +1259,36 @@ start and after its last stores. Each condition ran for 60 s back to back after 
 firmware metrics, the `gpu_metrics` file every 1 ms, and `amd-smi metric` every 5 s. Whether a command
 disturbs running work was tested with a single-thread cache probe on the same GPU, 10 trials per command.
 
-*Figures 4 and 5 (December 11).* The same FP16 4096×4096×8192 power-bound GEMM (AITER `6350d6f0ca`) on MI355X
-`0000:65:00.0`, VBIOS build `00193069`, with a 1,400 W power limit. The two variants were post-ReLU
-inputs (the same random draws with negative values set to zero) and the original random-normal
-inputs with only the hot-loop global-to-shared-memory loads removed. Disassembly verified the 32
-deletions and no other instruction changes. Each clock setting was measured in one process with
-rotating buffers and four rounds of shuffled 5 s blocks, excluding the first second of each block.
-Warm-up settled after 90 s with no added cap and 45 s with the 2,080 MHz cap. The cap was set using
-`amd-smi set -L sclk max`; clocks are from the slowest compute die in the firmware's 1 ms metrics.
-The uncapped full-kernel measurement is the reference for both figures. All scaling uses unrounded
-times and achieved clocks.
+*Clock experiments (Figures 5 and 6).* Both used the gfx950 Gluon kernel in our AITER checkout
+(`6350d6f0ca`) on MI355X `0000:65:00.0`, VBIOS build `00193069`, with a 1,400 W power limit.
+We timed graph replays with rotating buffers of random-normal inputs. Each clock setting ran
+in a separate process. After warm-up we interleaved four rounds of shuffled 5 s blocks,
+excluding the first second of each block. We set caps with `amd-smi set -L sclk max` and
+read the slowest compute die's clock from the firmware's 1 ms samples.
+
+*Figure 5 and Table 4 (December 16).* We used the BF16 384×64640×4096 shape in
+[AITER's tuning table](https://github.com/ROCm/aiter/blob/9a9140a38afe74e1b54e11a67c60b527129d932f/aiter/configs/model_configs/dsv4_bf16_tuned_gemm.csv#L851).
+The table selects Torch. We explicitly ran two Gluon tiles, each with the original row
+clamp and an experimental mask on loads of the left operand. Both tiles handle the last
+columns identically. At 128 rows the mask compiles away; we show that run throughout.
+Each replay used 256 launches over 256 input, four weight and 16 output buffers. Panel A
+includes no added cap and caps of 1,500, 1,650, 1,700, 1,750, 1,800 and 2,080 MHz.
+The last two did not constrain both tiles. For the smaller tile relative to the zero-padded
+larger tile, the paired 95% confidence intervals across rounds were −5.15% ± 0.17 percentage
+points under the 1,750 MHz cap and +1.03% ± 0.24 points with no added cap.
+
+*Figure 6 and Table 5 (December 16).* We used the BF16 4096×4096×8192 GEMM with a
+256×256 tile. The prologue fills 64 of the 128 operand registers used by the loop.
+For the repeated BF16 pair only, we inserted one wait and 128 bitwise AND instructions
+with an all-ones mask before the loop in both kernels. These preserve the contents of
+the first 64 operand registers and copy them into the remaining registers. We checked the disassembly: within
+each pair only the 64 hot-loop `ds_read_b128` instructions were removed.
+
+Warm-up settled after 110 s at each setting. Each graph replay used 32 launches over
+32 sets of buffers. Within each round we estimated cycles as time in µs × slowest-die
+clock in MHz, then calculated the percentage change from the corresponding full kernel.
+The bars show the mean change and the whiskers show paired 95% Student t confidence
+intervals over four rounds. We calculated the time changes the same way.
 
 Server manufacturers may vary configurations, which can yield different results. Performance may also
 vary based on the use of the latest drivers and optimizations.
@@ -1215,7 +1297,7 @@ vary based on the use of the latest drivers and optimizations.
 
 [d] Test Environment, model-shaped GEMM, buffer reuse and neighbor comparisons on MI355X
 
-Testing conducted by AMD on December 11, 12, 14 and 15, 2026, on the MI355X system and updated software of [c],
+Testing conducted by AMD on December 11, 12, 14, 15 and 16, 2026, on the MI355X system and updated software of [c],
 with FlyDSL 0.4.1. The GPUs used their default compute-clock policy and a 1,400 W power limit.
 
 *Kernel.* The `64×4096×2048` BF16 GEMM uses the gfx950 configuration from AITER's
@@ -1228,7 +1310,7 @@ model-tuned kernel, not an inference run.
 *Protocols.* The separate GLM-5 timing sweep uses three fresh processes per method, with all seven
 methods repeated on each of three GPUs. Figure 1 uses the direct dispatch in [c].
 
-*Buffer reuse (Figure 3, December 15).* All four examples come from the same MI355X
+*Buffer reuse (Figure 4, December 15).* All four examples come from the same MI355X
 (`0000:95:00.0`), the device used for the original buffer comparison in [a]. We compared one
 buffer set with 1,024 rotating copies of the 1 MiB input, 32 of the 64 MiB input, 64 of the
 GLM-5 weights or 32 copies each of A, B and C for the power-bound GEMM. We used GPU events at
@@ -1237,14 +1319,20 @@ both reads and the GLM-5 GEMM and 80 s for the power-bound GEMM.
 We shuffled the two 5 s blocks in each of four paired rounds, excluded
 the first second of each block and averaged the four percentage changes in time relative to
 rotation. The paired 95% confidence intervals for these changes were ±0.10 percentage points
-for the 1 MiB read, ±0.16 for the 64 MiB read, ±0.06 for GLM-5 and ±0.13 for the power-bound GEMM.
+for the 1 MiB read, ±0.16 for the 64 MiB read, ±0.06 for GLM-5 and ±0.10 for the power-bound GEMM.
+The power-bound GEMM used BF16 A, B and C.
 
 For each condition, we multiplied the mean GPU-wide HBM bandwidth from the 1 ms firmware
 metrics table (`DramBandwidthAcc`) by the mean time per launch. We compared these byte estimates using
 rotating copies as the baseline. They include all HBM traffic during the measurement windows,
 not just requests from the kernel's input loads. They are not cache hit rates.
 
-*Launch counts (Figure 8 and supporting sweeps, December 12).* Both sweeps ran on `0000:65:00.0`,
+*Remaining traffic (December 16).* On the same GPU and protocol, we repeated both GEMMs with
+only some tensors rotating and one copy of the others: only the output, or only the inputs
+(A and B for the power-bound GEMM, A for GLM-5). GLM-5's A and output rotated over
+2,048 copies each.
+
+*Launch counts (Figure 9 and supporting sweeps, December 12).* Both sweeps ran on `0000:65:00.0`,
 in separate processes. Each kernel used the same buffer rotation when run alone and in a mix.
 We warmed up by replaying the shuffled schedules until the aggregate change in graph timings
 between successive windows was under 0.25%. Both runs passed: 162.4 s for the ratio sweep and
@@ -1253,7 +1341,7 @@ We then ran five shuffled rounds of 3 s blocks. One second into each measured bl
 `rocprofv3 --kernel-trace` for 0.25 s of graph submissions. Each kernel's time is the mean of
 its own dispatch durations (GPU end timestamp minus start), compared with its solo mean in the
 same round; no warm-up dispatches enter the result.
-We checked the kernel names and launch order in every window. Figure 8 compares one launch each
+We checked the kernel names and launch order in every window. Figure 9 compares one launch each
 with schedules in which the partner occupies about half the traced time. That share is the sum of
 the partner's dispatch durations divided by the span from the first dispatch's start to the last
 dispatch's end in each window, averaged over rounds. Socket power and the mean clock across the eight

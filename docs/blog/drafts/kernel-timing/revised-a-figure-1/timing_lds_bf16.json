@@ -1,0 +1,62 @@
+{
+ "free": {
+  "full": {
+   "us": 179.69786752124674,
+   "clk_slowest_mhz": 1681.8851974937763,
+   "socket_w": 1400.249623380672
+  },
+  "loop_no_lds": {
+   "us": 161.41147085278615,
+   "clk_slowest_mhz": 1916.3927138475435,
+   "socket_w": 1393.8794530236773,
+   "us_vs_base_pct": -10.176138667406127,
+   "us_vs_base_ci": 0.2748996294275389,
+   "cycles_slowest_vs_base_pct": 2.3492045430107353,
+   "cycles_slowest_vs_base_ci": 0.941757240146623
+  },
+  "seed_full": {
+   "us": 179.83219987172694,
+   "clk_slowest_mhz": 1683.0265125915948,
+   "socket_w": 1400.2232746570278
+  },
+  "seed_repeat": {
+   "us": 172.15212349709887,
+   "clk_slowest_mhz": 1744.7936289921965,
+   "socket_w": 1399.8998311729847,
+   "us_vs_base_pct": -4.2707009349439025,
+   "us_vs_base_ci": 0.055353377638030964,
+   "cycles_slowest_vs_base_pct": -0.7571904668328994,
+   "cycles_slowest_vs_base_ci": 0.37106343845817347
+  }
+ },
+ "sclk1800": {
+  "full": {
+   "us": 180.49313446331027,
+   "clk_slowest_mhz": 1658.8116240993854,
+   "socket_w": 1400.198712305504
+  },
+  "loop_no_lds": {
+   "us": 179.32534828962665,
+   "clk_slowest_mhz": 1647.7983189118424,
+   "socket_w": 1144.8732561875638,
+   "us_vs_base_pct": -0.6469637102319736,
+   "us_vs_base_ci": 0.2910282348446115,
+   "cycles_slowest_vs_base_pct": -1.3068318658411682,
+   "cycles_slowest_vs_base_ci": 0.18879004465188884
+  },
+  "seed_full": {
+   "us": 180.91961302519866,
+   "clk_slowest_mhz": 1660.3756292147682,
+   "socket_w": 1400.1459867608758
+  },
+  "seed_repeat": {
+   "us": 178.68173686927497,
+   "clk_slowest_mhz": 1658.8534506943513,
+   "socket_w": 1315.7191485816827,
+   "us_vs_base_pct": -1.2369907401045988,
+   "us_vs_base_ci": 0.15946204776622974,
+   "cycles_slowest_vs_base_pct": -1.3275702510671061,
+   "cycles_slowest_vs_base_ci": 0.5675715539449289
+  }
+ }
+}

@@ -3,6 +3,7 @@
     python docs/blog/drafts/kernel-timing/make_revised_figures.py            # rebuild every draft's images
     python docs/blog/drafts/kernel-timing/make_revised_figures.py --draft a-figure-1  # rebuild the figure-review draft
     python docs/blog/drafts/kernel-timing/make_revised_figures.py --glm5-direct-preview  # separate Figure 1 alternative
+    python docs/blog/drafts/kernel-timing/make_revised_figures.py --known-change-preview  # Figure 1 companion
     python docs/blog/drafts/kernel-timing/make_revised_figures.py --all DIR  # every figure as SVG and PNG, for review
 
 Requires matplotlib and numpy (and cairosvg for --all). Reads the checked-in result summaries; runs nothing
@@ -17,8 +18,8 @@ One visual system for every figure:
 
 import argparse
 import csv
-import math
 import json
+import math
 import re
 import tempfile
 from pathlib import Path
@@ -29,18 +30,17 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from make_preview import preview
 from matplotlib import font_manager
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
-from make_preview import preview
-
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parents[3] / "projects/benchmarking/mre/results/blog"
 MODEL_RESULTS = RESULTS / "model64_dec11"
 MODEL_KERNEL = "glm5_m64"
-MODEL_LABEL = "GLM-5 skinny GEMM"
+MODEL_LABEL = "GLM-5 decode GEMM"
 
 # --- the visual system ------------------------------------------------------------------
 for _font in sorted(Path("/usr/share/fonts/opentype/inter").glob("Inter-*.otf")):
@@ -195,16 +195,20 @@ METHOD_KERNELS = (("read1m", "1 MiB read"), ("read64", "64 MiB read"), ("skinny6
 
 
 REPEATABILITY_KERNELS = (("read1m", "1 MiB read"), ("read64", "64 MiB read"),
-                         ("glm5_direct", "GLM-5 GEMM"), ("gemm_pb", "Power-bound GEMM"))
+                         ("glm5_direct", "GLM-5 decode GEMM"), ("gemm_pb", "Power-bound GEMM"))
 TIMING_EXAMPLES = {
     "events_each": "AITER run_perftest (events)",
     "events_loop": "hipblaslt-bench --use_gpu_timer",
     "trace": "torch.profiler, AITER BF16 tuner",
 }
+TIMING_NOTE = "≈ Similar timing pattern only. The framework benchmarks can differ in cache policy, warm-up and filtering."
+METHOD_LABEL_WIDTH = 2.32
+METHOD_HIGHLIGHT = "#d5e5f7"
 
 
 def repeatability_data():
     data = load("naive10")["full"]
+    data["gemm_pb"] = load("naive10_bf16")["full"]["gemm_pb_bf16"]
     for group, _ in REPEATABILITY_KERNELS:
         for method, *_ in METHODS:
             row = data[group][method]
@@ -214,6 +218,31 @@ def repeatability_data():
                     or not np.isclose(row["cv_pct"], 100 * times.std(ddof=1) / times.mean())):
                 raise ValueError(f"Need ten valid process means for {group}/{method}")
     return data
+
+
+def method_rows(ax, width, *, examples=True, recommendation=None):
+    """Draw Figure 1's label column and rules; return the row centers for the measurements."""
+    ax.text(0, 3.93, "Timing method", fontsize=10.5, weight="bold", va="center")
+    ax.hlines(3.76, 0, width, color=RULE, lw=.8)
+    ax.text(0, 3.56, "Triton timing helpers", fontsize=10.2, weight="semibold", color=MUTED, va="center")
+    ys = [3.2 - i * .48 for i in range(len(METHODS))]
+    for i, ((method, label, triton_helper, _), y) in enumerate(zip(METHODS, ys)):
+        sub = "≈ " + TIMING_EXAMPLES[method] if examples and method in TIMING_EXAMPLES else None
+        recommended = recommendation is not None and method == "graph"
+        if recommended:
+            label = "Our recommended method"
+            sub = recommendation
+        elif method == "graph":
+            label = "Graph + rotating copies"
+            sub = "Recommended default on MI355X"
+        ax.text(.13 if triton_helper else 0, y + (.092 if sub else 0), label,
+                family=SANS, fontsize=10.4, weight="bold" if recommended else "normal", va="center")
+        if sub:
+            ax.text(0, y - .103, sub, fontsize=8.5, color=ACCENT if method == "graph" else MUTED,
+                    weight="semibold" if method == "graph" else "normal", va="center")
+        if i < len(METHODS) - 1:
+            ax.hlines(y - .24, 0, width, color=RULE if i in (2, 5) else GRID, lw=.75)
+    return ys
 
 
 def methods_repeatability(data, examples=True, *, recommendation_first=False):
@@ -227,7 +256,7 @@ def methods_repeatability(data, examples=True, *, recommendation_first=False):
     limit = max(5, math.ceil(np.abs(deviations).max() / 5) * 5)
     spread = 100 * (means.max(axis=0) / means.min(axis=0) - 1)
     focus = int(spread.argmax())
-    width, left, height = W - 2 * ML, 2.32, 5.21
+    width, left, height = W - 2 * ML, METHOD_LABEL_WIDTH, 5.21
     col = (width - left) / len(REPEATABILITY_KERNELS)
     fig = plate("Same kernel, different reported times",
                 f"MI355X · Mean time per isolated kernel in µs · {n} fresh processes per cell, each after 60 s idle",
@@ -235,31 +264,13 @@ def methods_repeatability(data, examples=True, *, recommendation_first=False):
     ax = blank(fig, ML, 0, width, height)
     box(ax, left + focus * col + .025, .04, col - .05, height - .09, "#f1f6fc", z=0)
     ax.text(0, 4.67, "Spread across\nmethods", fontsize=11, color=TEXT2, va="center")
-    ax.text(0, 3.93, "Timing method", fontsize=10.5, weight="bold", va="center")
-    ax.hlines(3.76, 0, width, color=RULE, lw=.8)
-    ax.text(0, 3.56, "Triton timing helpers", fontsize=10.2, weight="semibold", color=MUTED, va="center")
-    ys = [3.2 - i * .48 for i in range(len(methods))]
-    for i, ((method, label, triton_helper, _), y) in enumerate(zip(METHODS, ys)):
-        sub = "≈ " + TIMING_EXAMPLES[method] if examples and method in TIMING_EXAMPLES else None
-        recommended = recommendation_first and method == "graph"
-        if recommended:
-            label = "Our recommended method"
-            sub = "CV below 1% on all four kernels"
-        elif method == "graph":
-            label = "Graph + rotating copies"
-            sub = "Recommended default on MI355X"
-        ax.text(.13 if triton_helper else 0, y + (.092 if sub else 0), label,
-                family=SANS, fontsize=10.4, weight="bold" if recommended else "normal", va="center")
-        if sub:
-            ax.text(0, y - .103, sub, fontsize=8.5, color=ACCENT if method == "graph" else MUTED,
-                    weight="semibold" if method == "graph" else "normal", va="center")
-        if i < len(methods) - 1:
-            ax.hlines(y - .24, 0, width, color=RULE if i in (2, 5) else GRID, lw=.75)
+    ys = method_rows(ax, width, examples=examples,
+                     recommendation="CV below 1% on all four kernels" if recommendation_first else None)
     for j, (group, name) in enumerate(REPEATABILITY_KERNELS):
         x = left + (j + .5) * col
         ax.text(x, 4.67, f"{spread[j]:.0f}%", ha="center", va="center", weight="bold",
                 fontsize=27 if j == focus else 23, color=ACCENT if j == focus else INK)
-        ax.text(x, 4.16, name, ha="center", va="center", fontsize=9.9, weight="bold")
+        ax.text(x, 4.16, name, ha="center", va="center", fontsize=9.3, weight="bold")
         if examples:
             ax.text(x - .22, 3.93, "µs", ha="center", va="center", fontsize=9, color=MUTED)
             ax.text(x + .375, 3.93, "CV %", ha="center", va="center", fontsize=9, color=MUTED)
@@ -270,7 +281,7 @@ def methods_repeatability(data, examples=True, *, recommendation_first=False):
             t = means[i, j]
             high = t >= 1.2 * means[:, j].min()
             if high:
-                box(ax, x - col / 2 + .065, y - .196, col - .13, .392, "#d5e5f7", radius=.034)
+                box(ax, x - col / 2 + .065, y - .196, col - .13, .392, METHOD_HIGHLIGHT, radius=.034)
             ax.text(x - .22 if examples else x, y if examples else y + .064, f"{t:.2f}",
                     ha="center", va="center", fontsize=11.1, color=INK if high else TEXT2,
                     weight="bold" if high else "normal")
@@ -288,12 +299,62 @@ def methods_repeatability(data, examples=True, *, recommendation_first=False):
     recipe = "Recommended: ≥4 ms per replay, ≥512 MiB between uses of a rotated copy, 25 s warm-up, 5 s timed.\n"
     footer(fig, ("" if recommendation_first else recipe)
            + "Spread = (max − min) / min across methods. Blue cells are at least 20% above the minimum.\n"
-           + ("CV = sample standard deviation of the process means divided by their mean, in percent.\n"
-              "≈ Similar timing pattern only. The framework benchmarks can differ in cache policy, warm-up and filtering."
+           + ("CV = sample standard deviation of the process means divided by their mean, in percent.\n" + TIMING_NOTE
               if examples else
               "Each dot is one process result relative to that cell’s mean. Tighter clusters mean less variation.\n"
               "Dots can overlap. All strips use the same scale, centered on the mean of that cell."),
            bottom=.35 if recommendation_first else .20)
+    return fig
+
+
+def known_change():
+    """For the three reduced workloads, show the ratio of means and the sign of each paired change."""
+    data = json.loads((RESULTS / "known_change_dec16/summary_known.json").read_text())["results"]
+    columns = (
+        ("read64", "Read", "64 → 62 MiB"),
+        ("glm5_direct", "GLM-5 decode GEMM", "K: 2,048 → 1,984"),
+        ("gemm_pb_bf16", "Power-bound GEMM", "K: 8,192 → 7,936"),
+    )
+    width, left, height = W - 2 * ML, METHOD_LABEL_WIDTH, 4.93
+    col = (width - left) / len(columns)
+    work_pct = 100 / 32  # Each smaller workload does 31/32 of the original work.
+    fig = plate("3.1% less work, seven different answers",
+                "MI355X · Change in mean time for the smaller workload, relative to each method’s original time",
+                height, foot=4)
+    ax = blank(fig, ML, 0, width, height)
+    ax.text(0, 4.72, "Each mark is one pair of runs:", va="center", color=TEXT2)
+    for x, sign, label, color in ((2.34, "v", "Less time", TEAL), (3.49, "^", "More time", ROSE)):
+        ax.plot(x, 4.72, sign, color=color, ms=6)
+        ax.text(x + .13, 4.72, label, color=color, va="center", weight="semibold")
+
+    ys = method_rows(ax, width, recommendation="")
+    for j, (key, title, change) in enumerate(columns):
+        x = left + j * col
+        ax.text(x + col / 2, 4.16, title, fontsize=9.9, weight="bold", ha="center", va="center")
+        ax.text(x + col / 2, 3.93, change, color=MUTED, fontsize=9, ha="center", va="center")
+        for (method, *_), y in zip(METHODS, ys):
+            cell = data[key][method]
+            a, b = (np.asarray(cell[f"{name}_us_runs"]) for name in ("base", "partner"))
+            if any(t.shape != (10,) or not np.all(np.isfinite(t) & (t > 0)) for t in (a, b)):
+                raise ValueError(f"Need ten valid pairs for {key}/{method}")
+            delta = 100 * (b.mean() / a.mean() - 1)
+            if not np.isclose(delta, cell["pct"]) or not np.isclose(np.mean(b < a), cell["right_share"]):
+                raise ValueError(f"Inconsistent pair summary for {key}/{method}")
+            high = abs(delta) >= 1.5 * work_pct
+            if high:
+                box(ax, x + .065, y - .196, col - .13, .392, METHOD_HIGHLIGHT, radius=.034)
+            ax.text(x + .73, y, pct(delta), color=ROSE if delta > 0 else INK if high else TEXT2,
+                    fontsize=11.1, weight="bold" if high else "normal", va="center", ha="right")
+            marks = np.linspace(x + .86, x + col - .16, len(a))
+            ax.hlines(y, marks[0] - .05, marks[-1] + .05, color=SLATE if high else RULE, lw=.75)
+            for mask, marker, offset, color in ((b < a, "v", -.068, TEAL), (b > a, "^", .068, ROSE),
+                                                (b == a, "_", 0, SLATE)):
+                if mask.any():
+                    ax.plot(marks[mask], np.full(mask.sum(), y + offset), marker, ms=5.6,
+                            mew=1.2 if marker == "_" else 0, color=color)
+    footer(fig, "Each method timed both sizes in ten pairs of fresh processes. Marks show direction only, in repeat order.\n"
+                "Blue cells: mean time changed by at least 1.5× the 3.1% change in work, in either direction.\n"
+                "The change in work is a comparison point, not a prediction of the change in time.\n" + TIMING_NOTE)
     return fig
 
 
@@ -490,7 +551,7 @@ def timeline():
 
 def timeline_review():
     """Compare equal GPU dispatch counts, not the enclosing event pairs."""
-    with (HERE / "timeline.csv").open() as f:
+    with (HERE / "timeline_bf16.csv").open() as f:
         rows = list(csv.DictReader(f))
     width = 750
     left = 1.24
@@ -500,7 +561,7 @@ def timeline_review():
     panels = [
         ("read", "A   Eager  ·  1 MiB read", "Hatched gaps account for {wait:.0f} µs."),
         ("graph", "B   Graph  ·  1 MiB read", "No gaps within the first replay."),
-        ("gemm", "C   Eager  ·  Compute-bound GEMM", "The host keeps up without a graph."),
+        ("gemm", "C   Eager  ·  Power-bound BF16 GEMM", "The host keeps up without a graph."),
     ]
     for i, (name, title, message) in enumerate(panels):
         trace = [r for r in rows if r["loop"] == name]
@@ -645,21 +706,25 @@ def hbm_per_launch(condition):
 
 
 def cache_buffer_reuse(model=False):
-    warm = load("figure3_repeat_dec15/gpu5" if model else "warm")
+    run = load("figure3_repeat_dec15/gpu5" if model else "warm")
     gemm = (MODEL_KERNEL, MODEL_LABEL, "64 × 4096 × 2048 · BF16") if model else (
         "gemm_lp", "2048 × 2048 × 8192 GEMM", "256 × 256 tile · below-limit example")
-    power = ("Power-bound GEMM", "4096 × 4096 × 8192 · FP16") if model else (
+    power = ("Power-bound GEMM", "4096 × 4096 × 8192 · BF16") if model else (
         "4096 × 4096 × 8192 GEMM", "256 × 256 tile · power-bound")
     tracks = [(1.59, "read64", "64 MiB read", ""), (1.04, *gemm), (0.49, "gemm_pb", *power)]
     if model:
         tracks.insert(0, (2.14, "read1m", "1 MiB read", ""))
-    changes = {key: warm[key][key]["one_set"]["us_vs_base_pct"] for _, key, _, _ in tracks}
+    warm = {key: run[key][key] for _, key, _, _ in tracks if key in run}
+    if model:
+        # The same GPU, harness and protocol as the other rows, with BF16 tensors.
+        warm["gemm_pb"] = load("figure3_bf16_dec15/gpu5")["gemm_pb_bf16"]["gemm_pb_bf16"]
+    changes = {key: warm[key]["one_set"]["us_vs_base_pct"] for _, key, _, _ in tracks}
     height, width = tracks[0][0] + 0.64, W - 2 * ML
     fig = plate("Reusing buffers can hide almost all HBM traffic" if model else
                 "Reusing buffers shortens these kernel timings",
                 "MI355X · Rotating copies → one reused buffer set. Both runs use graph replay." if model else
                 "MI355X · same graph-replay timing, with reused buffers or rotating copies.",
-                height, foot=1)
+                height, foot=2 if model else 1)
     ax = blank(fig, ML, 0, width, height)
     left, span = (3.81, 2.10) if model else (2.87, 2.57)
     largest = max(11.0, max(abs(value) for value in changes.values()))
@@ -691,7 +756,7 @@ def cache_buffer_reuse(model=False):
         inside = length >= 0.67
         label(left + length + (-0.10 if inside else 0.10), y, pct(-change, plus=False) if model else pct(change),
               weight="bold", color=BG if inside else INK, ha="right" if inside else "left")
-        rotating, reused = (warm[key][key][cond] for cond in ("rotating", "one_set"))
+        rotating, reused = (warm[key][cond] for cond in ("rotating", "one_set"))
         if model:
             places = 3 if rotating["us"] < 10 else 2
             times = f"{rotating['us']:.{places}f} → {reused['us']:.{places}f}"
@@ -703,7 +768,8 @@ def cache_buffer_reuse(model=False):
             label(6.92, y, f"{rotating['us']:.{places}f}", color=TEXT2, ha="right")
             label(width, y, f"{reused['us']:.{places}f}", color=TEXT2, ha="right")
 
-    footer(fig, "HBM traffic estimated from GPU-wide firmware metrics sampled at 1 ms intervals. Includes reads and writes."
+    footer(fig, "HBM traffic estimated from GPU-wide firmware metrics sampled at 1 ms intervals. Includes reads and writes.\n"
+                "For both GEMMs, the traffic left with reused buffers is the output being written back; the inputs come from cache."
            if model else "Bars show the size of the change: − means less time, + means more. No per-call flush in either run.")
     return fig
 
@@ -775,8 +841,8 @@ def clock_inputs():
 
 def aiter_clock_comparison(variant, title, subtitle, row_heading, variant_name, baseline_heading,
                            throughput_heading, highlight, caveat, throughput_note):
-    """Figures 4 and 5 share one measured random-normal AITER baseline and use the same time scale."""
-    runs = load("clock_figures_aiter_dec11")["runs"]
+    """Compare a variant with the full, uncapped random-normal AITER GEMM."""
+    runs = load("strip_bf16_dec15")["runs"]
     free, capped = runs["strip_free"]["res"], runs["strip_sclk2080"]["res"]
     baseline = free["gemm_pb"]
     measured = capped[variant]
@@ -851,16 +917,204 @@ def aiter_clock_comparison(variant, title, subtitle, row_heading, variant_name, 
 def clock_cap_comparison():
     return aiter_clock_comparison(
         "gemm_pb_relu", "A clock cap can hide a real timing difference",
-        "One power-bound GEMM on MI355X. All three runs execute the same instructions.",
+        "One BF16 power-bound GEMM on MI355X. All three runs execute the same instructions.",
         "Input / setting", "Post-ReLU", "Random normal", "TFLOPS", 1, (2, "Hides the timing gap"),
         "TFLOPS uses 2MNK ÷ time; the last row uses scaled time.",
     )
 
 
+def tile_padding_clock():
+    """M=384: show the tuning decision, then the sweep and the uncapped fill comparison."""
+    runs = load("pad_tiles_dec16/m384")["m384"]
+    exact, copied, zeros = "128x256_mask", "256x256_clamp", "256x256_mask"
+    # Both 128-row variants fit M. Use the same series throughout, not the faster of two runs.
+    rows = [(exact, "128×256", "None"), (copied, "256×256", "Copy last row"), (zeros, "256×256", "Fill with zeros")]
+    caps = (1500, 1650, 1700, 1750, 1800, 2080, None)
+
+    def point(key, cap=None):
+        row = runs["m384" if cap is None else f"m384_sclk{cap}"][key]
+        return row["clk_slowest_mhz"], row["us"]
+
+    def marker(ax, key, x, y, size):
+        color = SLATE if key == exact else ACCENT
+        ax.scatter(x, y, s=size, marker="o" if key == exact else "s", facecolor=BG if key == zeros else color,
+                   edgecolor=color, lw=1.5 if key == zeros else .5, zorder=5)
+
+    def label(ax, x, y, text, color=INK, weight="normal", size=T_BODY, ha="left"):
+        ax.text(x, y, text, color=color, weight=weight, fontsize=size, ha=ha, va="center")
+
+    fig = plate("A clock cap can reverse a tuning decision",
+                "Gluon BF16 GEMM on MI355X · DeepSeek-V4-Flash LM head (TP = 2) · 384 × 64,640 × 4,096",
+                6.13, foot=2)
+    width = W - 2 * ML
+    top = blank(fig, ML, 0, width, 2.01)
+    for x, title in [(.22, "Tile"), (1.18, "Rows along M"), (3.82, "Row padding"),
+                     (5.9, "1,750 MHz cap"), (7.5, "No added cap")]:
+        label(top, x, 1.84, title, TEXT2, "semibold", 9.8, "center" if x > 5 else "left")
+    top.hlines(1.65, 0, width, color=RULE, lw=.8)
+    for (key, tile, fill), y in zip(rows, (1.39, .96, .53)):
+        marker(top, key, .056, y, 36)
+        label(top, .22, y, tile, weight="semibold")
+        label(top, 3.82, y, fill)
+        # One unit spans 128 rows. Keep the outer tile boundary intact across the padding.
+        step, unit = (1 if key == exact else 2), .6
+        for start in range(0, 3, step):
+            x = 1.18 + start * unit
+            real = min(step, 3 - start)
+            top.add_patch(Rectangle((x, y - .12), real * unit, .24, color=BLUE_L))
+            if real < step:
+                top.add_patch(Rectangle((x + unit, y - .12), unit, .24, facecolor=BLUE_L if key == copied else BG,
+                                        hatch="////" if key == copied else None, edgecolor=BLUE_M, lw=.5))
+                top.vlines(x + unit, y - .12, y + .12, color=ACCENT, lw=.75, linestyle=(0, (2, 1)))
+                label(top, x + 1.5 * unit, y, "Copy" if key == copied else "0",
+                      ACCENT, "bold", 9.4 if key == copied else 10.5, "center")
+            top.add_patch(Rectangle((x, y - .12), step * unit, .24, fill=False, edgecolor=ACCENT, lw=1))
+            label(top, x + real * unit / 2, y, str(real * 128), ACCENT, "semibold", T_SMALL, "center")
+        for cap, x in [(1750, 5.9), (None, 7.5)]:
+            mhz, us = point(key, cap)
+            fastest = us == min(point(k, cap)[1] for k, _, _ in rows)
+            if fastest:
+                box(top, x - .65, y - .19, 1.30, .38, ACCENT, .04)
+            label(top, x, y + .065, f"{us:.1f} µs", BG if fastest else TEXT2, "bold" if fastest else "normal", 11.3,
+                  "center")
+            label(top, x, y - .105, f"at {mhz:,.0f} MHz", BG if fastest else MUTED, size=8.6, ha="center")
+    label(top, 0, .10, "Both 256×256 configurations compute 512 rows. The last 128 rows hold copies or zeros.",
+          TEXT2, size=10.2)
+
+    heads = blank(fig, ML, 2.22, width, .54)
+    label(heads, 0, .36, "A.  The larger tile gains more as clocks rise", weight="bold", size=11.4)
+    label(heads, 4.65, .36, "B.  Zero padding puts it ahead", weight="bold", size=11.6)
+    label(heads, 0, .09, "Time per kernel (µs) · Lower is better", TEXT2, size=9.8)
+    label(heads, 4.65, .09, "Time per kernel (µs) · No added cap, enlarged", TEXT2, size=9.8)
+    a = axes(fig, .91, 2.96, 3.73, 2.50, xlim=(1170, 1820), ylim=(180, 260))
+    b = axes(fig, 5.48, 2.96, 3.05, 2.50, xlim=(1540, 1820), ylim=(186, 202))
+    clocks = [point(k)[0] for k in (copied, zeros, exact)]
+    for ax, xt, yt in [(a, [1200, 1400, 1600, 1800], [180, 200, 220, 240, 260]), (b, clocks, [188, 192, 196, 200])]:
+        clean(ax, grid="y", keep=("left", "bottom"))
+        ax.set_xticks(xt, [f"{v:,.0f}" for v in xt])
+        ax.set_yticks(yt)
+        ax.set_xlabel("Achieved clock (MHz)", labelpad=8)
+    a.add_patch(Rectangle((1540, 186), 280, 16, facecolor=FILL, edgecolor=RULE, lw=1, zorder=0))
+    for key, color in [(exact, SLATE), (zeros, ACCENT)]:
+        # The two highest caps did not bind. Sort each cluster by achieved clock, not cap.
+        low = sorted(point(key, cap) for cap in caps[:4])
+        high = sorted(point(key, cap) for cap in caps[4:])
+        for cluster in (low, high):
+            a.plot(*zip(*cluster), lw=1.9, color=color)
+        a.plot(*zip(low[-1], high[0]), lw=1.5, ls=(0, (3, 3)), color=color)
+        for x, y in low + high:
+            marker(a, key, x, y, 23)
+    px, py = point(exact, 1750)
+    qx, qy = point(zeros, 1750)
+    a.plot([px, qx], [py, qy], lw=1.1, color=SLATE, ls=(0, (2, 2)), zorder=1)
+    a.plot([qx + 7, 1475, 1490], [(py + qy) / 2, 229, 229], lw=.85, color=SLATE)
+    label(a, 1500, 233, "1,750 MHz cap", INK, "semibold", T_SMALL)
+    label(a, 1500, 226.5, "Both near 1,400 MHz", TEXT2, size=9.4)
+    label(a, 1430, 246, "256×256 · Zeros", ACCENT, "semibold", 10.2)
+    leader(a, point(zeros, 1650), (1440, 243), ACCENT)
+    label(a, 1200, 194, "128×256\nFits M exactly", SLATE, "semibold", 10.1)
+    leader(a, point(exact, 1650), (1270, 201), SLATE)
+    label(a, 1676, 216, "Detail in B", TEXT2, "normal", T_SMALL, "center")
+    leader(a, (1676, 201), (1676, 209))
+
+    for key, name, tx, ty, align in [(copied, "Copy last row", 1597, 199.2, "left"),
+                                     (exact, "128×256", 1803, 194.8, "right"), (zeros, "Zeros", 1663, 190.1, "right")]:
+        x, y = point(key)
+        b.vlines(x, 186, y, color=RULE, lw=1, linestyle=(0, (2, 2)))
+        marker(b, key, x, y, 55)
+        label(b, tx, ty, name, SLATE if key == exact else ACCENT, "semibold", 10.1, align)
+        label(b, tx, ty - 1.15, f"{y:.1f} µs", TEXT2, size=9.8, ha=align)
+    b.annotate("", point(zeros), point(copied),
+               arrowprops=dict(arrowstyle="-|>", lw=1.7, shrinkA=6, shrinkB=6, color=ACCENT))
+    label(b, 1684, 197.8, f"{point(zeros)[0] - point(copied)[0]:+.0f} MHz", ACCENT, "bold")
+    label(b, 1684, 196.65, f"{100 * (1 - point(zeros)[1] / point(copied)[1]):.1f}% less time", ACCENT, "bold")
+    footer(fig, "Table: time per kernel and the slowest die's achieved clock. A cap is a ceiling: under 1,750 MHz both tiles "
+                "ran near 1,400 MHz.\nA: Dashed lines bridge unmeasured clocks. B: The arrow compares two padding methods "
+                "on the 256×256 tile.")
+    return fig
+
+
+def lds_clock_comparison():
+    """Pair each stripped loop with its own full kernel under the same clock policy."""
+    data = json.loads((HERE / "revised-a-figure-1/timing_lds_bf16.json").read_text())
+    width, height = W - 2 * ML, 5.94
+    fig = plate("When a clock cap makes a comparison fairer",
+                "Gluon BF16 GEMM on MI355X · 4,096 × 4,096 × 8,192 · 64 LDS reads removed from the hot loop",
+                height, foot=2)
+    ax = blank(fig, ML, 0, width, height)
+
+    def label(x, y, text, color=INK, size=T_BODY, weight="normal", ha="left"):
+        ax.text(x, y, text, color=color, fontsize=size, weight=weight, va="center", ha=ha)
+
+    def arrow(start, end, y):
+        ax.annotate("", (end, y), (start, y), arrowprops=dict(arrowstyle="-|>", color=ACCENT,
+                                                             lw=1.45, shrinkA=0, shrinkB=0))
+
+    # Only the hot loop's LDS-to-register transfers are removed.
+    for stripped_loop, y in [(False, 5.55), (True, 5.06)]:
+        label(0, y, "Stripped loop" if stripped_loop else "Full loop", weight="semibold")
+        for x, w, title in [(1.34, 1.39, "Global memory"), (3.36, .73, "LDS"),
+                            (5.48, 1.08, "Registers"), (7.16, 1, "MFMAs")]:
+            box(ax, x, y - .155, w, .31, BLUE_L, .04)
+            label(x + w / 2, y, title, ACCENT, 9.8, "semibold", "center")
+        arrow(2.80, 3.29, y)
+        arrow(6.62, 7.10, y)
+        if stripped_loop:
+            ax.hlines(y, 4.16, 5.41, color=RULE, lw=1.35, linestyle=(0, (2, 2)))
+            for sign in (-1, 1):
+                ax.plot([4.708, 4.862], [y + sign * .077, y - sign * .077], color=ROSE, lw=1.85)
+        else:
+            arrow(4.16, 5.41, y)
+    label(4.785, 5.80, "LDS reads", TEXT2, 9.5, "semibold", "center")
+    label(0, 4.65, "Without LDS reads, the matrix instructions reuse the same register values throughout the hot loop.",
+          TEXT2, 10.3)
+    label(0, 4.39, "We either leave those values uncontrolled or initialize the registers from the first tile (repeated BF16).",
+          TEXT2, 10.3)
+
+    clock, watts, elapsed, origin = 2.18, 3.55, 4.87, 6.65
+    label(0, 3.98, "Register initialization", TEXT2, T_SMALL, "semibold")
+    for x, name, sub in [(clock, "Clock (MHz)", "Full → stripped"), (watts, "Socket power (W)", "Full → stripped"),
+                         (elapsed, "Time", "Change vs. full"), (origin, "Estimated cycles", "Change vs. full")]:
+        label(x, 3.98, name, TEXT2, T_SMALL, "semibold", "center")
+        label(x, 3.75, sub, MUTED, T_FOOT, "normal", "center")
+    ax.hlines(3.56, 0, width, color=RULE, lw=.9)
+    pairs = [("Uncontrolled", "full", "loop_no_lds"), ("Repeated BF16", "seed_full", "seed_repeat")]
+    for tag, y, heading, note in [
+        ("free", 3.30, "A.  No added cap", "Less time can mean more cycles"),
+        ("sclk1800", 1.87, "B.  1,800 MHz cap", "Both versions take about 1.3% fewer cycles"),
+    ]:
+        label(0, y, heading, size=11.8, weight="bold")
+        label(width, y, note, ACCENT if tag == "sclk1800" else TEXT2, 10.5, "semibold", "right")
+        ax.vlines(origin, y - 1.115, y - .19, color=RULE, lw=1.1)
+        for j, (name, ref, variant) in enumerate(pairs):
+            base, test = data[tag][ref], data[tag][variant]
+            yy = y - .41 - j * .47
+            label(0, yy, name, size=10.1, weight="semibold" if not j else "normal")
+            for x, key in [(clock, "clk_slowest_mhz"), (watts, "socket_w")]:
+                label(x, yy, f"{base[key]:,.0f} → {test[key]:,.0f}", TEXT2, 9.9, "normal", "center")
+            label(elapsed, yy, pct(test["us_vs_base_pct"], 2), TEAL, 10.2, "semibold", "center")
+            v, ci = test["cycles_slowest_vs_base_pct"], test["cycles_slowest_vs_base_ci"]
+            color = TEAL if v < 0 else ROSE
+            scale = .24  # Inches per percentage point, shared by both panels.
+            end = origin + v * scale
+            ax.barh(yy, v * scale, left=origin, height=.195, color=color, linewidth=0)
+            ax.errorbar(end, yy, xerr=ci * scale, fmt="none", ecolor=INK, elinewidth=1, capsize=2.6,
+                        capthick=1, zorder=5)
+            side = -1 if v < 0 else 1
+            label(end + side * (ci * scale + .07), yy, pct(v, 2), color, 10.5, "bold", "right" if v < 0 else "left")
+    ax.hlines(2.115, 0, width, color=GRID, lw=.95)
+    box(ax, 0, .035, width, .49, BLUE_L, .04)
+    label(width / 2, .28, "At a higher compute clock, a memory wait of the same duration costs more cycles.",
+          ACCENT, 10.8, "bold", "center")
+    footer(fig, "Estimated cycles = time × slowest die’s clock. Whiskers show paired 95% confidence intervals over four rounds.\n"
+           "Each row uses a full kernel with the same register setup. Neither stripped loop computes a correct GEMM.")
+    return fig
+
+
 def clock_match_comparison():
     return aiter_clock_comparison(
         "gemm_pb_loop_no_global", "Match the clock to see what removing loads buys",
-        "One power-bound GEMM on MI355X. The prologue and output stores stay intact.",
+        "One BF16 power-bound GEMM on MI355X. The prologue and output stores stay intact.",
         "Kernel / setting", "Hot-loop loads removed", "Full kernel", "Nominal TFLOPS", 2,
         (1, "Clock gain included"),
         "Nominal TFLOPS uses 2MNK ÷ time; the stripped kernel does not produce a correct GEMM.",
@@ -1039,37 +1293,40 @@ def timing_panel(ax, title, x_label, xlim, xticks, ylim, yticks, *, log=False):
     clean(ax, grid="y")
 
 
-def timing_review_axes(fig):
-    """Two full-width panels with aligned margins in the figure-review draft."""
-    fig.legend(handles=[
-        Line2D([], [], color=ACCENT, lw=2, label="MI355X large"),
-        Line2D([], [], color=ORANGE, lw=2, label="MI455X large"),
-        Line2D([], [], color=SKINNY, lw=2, ls="--", label="MI355X GLM-5 skinny"),
-    ], loc="upper left", bbox_to_anchor=(ML/W, 1-(fig.head-.05)/fig.get_figheight()),
-        ncol=3, borderaxespad=0, frameon=False, fontsize=T_BODY)
-    width = W - 1 - ML
-    return axes(fig, 1, .79, width, 2.5), axes(fig, 1, 4.19, width, 2.03)
-
-
 SKINNY = "#153660"
+SKINNY_455 = "#9e4512"
+
+
+def gemm_line(skinny, solid_width=1.9):
+    """Use the same dash length and weight for skinny series and their legends."""
+    return dict(ls="--", lw=1.15) if skinny else dict(ls="-", lw=solid_width)
+
+
+def timing_legend(fig, curves):
+    items = [Line2D([], [], color=c, **gemm_line(skinny, 2),
+                    label=gpu + (" decode" if skinny else " power-bound"))
+             for gpu, _, c, _, skinny in curves]
+    fig.legend(handles=items, loc="upper left", bbox_to_anchor=(ML/W, 1-(fig.head-.05)/fig.get_figheight()),
+               ncol=4, borderaxespad=0, frameon=False, fontsize=T_BODY, columnspacing=1.6)
 
 
 def timing_data():
     """Only plot measured traces. Each uses its own matched reference."""
-    large = json.loads((HERE / "revised-a-figure-1/timing_fp16.json").read_text())
-    bf16 = load("bf16_timing")
-    np.testing.assert_allclose(large["edges_s"], bf16["edges_s"])
-    return np.array(large["edges_s"]), (
-        ("MI355X", large["MI355X"], ACCENT, ACCENT, False),
-        ("MI455X", large["MI455X"], ORANGE, "#b65309", False),
-        ("MI355X", bf16["glm5_m64"], SKINNY, SKINNY, True),
+    other = json.loads((HERE / "revised-a-figure-1/timing_mi455x_bf16.json").read_text())
+    local = load("bf16_timing")
+    np.testing.assert_allclose(other["edges_s"], local["edges_s"])
+    return np.array(local["edges_s"]), (
+        ("MI355X", local["gemm_pb"], ACCENT, ACCENT, False),
+        ("MI455X", other["gemm_pb_bf16"], ORANGE, "#b65309", False),
+        ("MI355X", local["glm5_m64"], SKINNY, SKINNY, True),
+        ("MI455X", other["glm5_m64_bf16"], SKINNY_455, SKINNY_455, True),
     )
 
 
 def timing_band(ax, x, runs, color, skinny=False):
-    y = np.asarray(runs)
+    y = np.asanyarray(runs)
     ax.fill_between(x, y.min(0), y.max(0), color=color, alpha=.12 if skinny else .19, lw=0, zorder=1.5)
-    ax.plot(x, y.mean(0), color=color, ls="--" if skinny else "-", lw=1.9, zorder=3)
+    ax.plot(x, y.mean(0), color=color, **gemm_line(skinny), zorder=3)
     return y.mean(0)
 
 
@@ -1078,43 +1335,80 @@ def timing_label(ax, point, pos, text, color, **kw):
                 arrowprops=dict(arrowstyle="-", color=color, lw=.85, shrinkA=4, shrinkB=4), **kw)
 
 
+def cold_start_points(data, skinny):
+    """Keep the sparse early replays distinct; group dense points only for display."""
+    t = np.asarray(data["first_ms"])
+    runs = np.asarray(data["first_pct"])
+    if skinny:
+        # The compact export aligns replay indices across starts. Bin by
+        # their mean midpoint, averaging within each start before plotting.
+        edges = np.geomspace(2, 10, 17)
+        cut = np.searchsorted(t, edges)
+        assert (np.diff(cut) > 0).all()
+        groups = [slice(i, j) for i, j in zip(cut[:-1], cut[1:])]
+        t = np.r_[t[:cut[0]], [t[g].mean() for g in groups]]
+        runs = np.column_stack([runs[:, :cut[0]], *(runs[:, g].mean(1) for g in groups)])
+    bins = np.geomspace(10, 100, len(data["tail_pct"][0]) + 1)
+    return np.r_[t, np.sqrt(bins[1:] * bins[:-1])], np.column_stack((runs, data["tail_pct"]))
+
+
 def warmup_review():
     edges, curves = timing_data()
-    fig = plate("On MI355X, the skinny GEMM recovers sooner",
-                "Time per GEMM vs. settled time  ·  Large: power-bound FP16  ·  Skinny: below the limit, BF16",
-                6.76, foot=2)
-    a, b = timing_review_axes(fig)
+    fig = plate("The decode GEMMs start slower but settle sooner",
+                "BF16 time per GEMM vs. settled time  ·  Power-bound GEMM  ·  GLM-5 decode GEMM: below the limit",
+                6.76, foot=3)
+    timing_legend(fig, curves)
+    width = W - 1 - ML
+    a, b = axes(fig, 1, .79, width, 2.5), axes(fig, 1, 4.19, width, 2.03)
     timing_panel(a, "A  First 100 ms", "Time since start (ms, log scale)",
-                 (.04, 100), [.05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100],
-                 (-55, 188), [-20, 0, 40, 80, 120, 160], log=True)
+                 (.03, 100), [.05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100],
+                 (-60, 202), [-20, 0, 40, 80, 120, 160, 200], log=True)
     timing_panel(b, "B  After 100 ms", "Time since start (s, log scale)",
                  (.1, 305), [.1, 1, 10, 100, 300], (-6.25, 1.9), [-6, -4, -2, 0], log=True)
     for gpu, d, color, label, skinny in curves:
-        bins = np.geomspace(10, 100, len(d["tail_pct"][0]) + 1)
-        t = np.r_[d["first_ms"], np.sqrt(bins[1:] * bins[:-1])]
-        y = timing_band(a, t, np.column_stack((d["first_pct"], d["tail_pct"])), color, skinny)
-        a.plot(t[0], y[0], "s" if skinny else "o", color=color, ms=5.5, zorder=4)
-        timing_band(b, np.sqrt(edges[1:] * edges[:-1]), d["late_pct"], color, skinny)
+        t, runs = cold_start_points(d, skinny)
+        y = timing_band(a, t, runs, color, skinny)
+        marker = "s" if skinny else "o"
+        a.plot(t[0], y[0], marker, color=color, ms=5.5, zorder=4)
+        a.plot(t[1:4], y[1:4], marker, color=color, ms=3.8, markerfacecolor=BG, zorder=4)
+        late = np.ma.array(d["late_pct"], copy=True)
+        if gpu == "MI355X" and not skinny:
+            # The original r2 long-graph phase has no valid steady baseline.
+            # Keep all three original short-graph starts in A (see claims.md).
+            retry, = d["cold_retry"]
+            idx = [r["tag"] for r in d["cold"]].index(retry["tag"])
+            late[idx] = retry["late_pct"]
+        elif gpu == "MI455X" and not skinny:
+            # Pending a clean rerun, omit only the bin containing the
+            # recorded 1.013 s stall. No interpolation or edit to the export.
+            for i, run in enumerate(d["cold"]):
+                for start_ms in run["fine_start_stalls_ms"]:
+                    if run["tag"] == "cold_r0" and start_ms == 1013.37:
+                        late[i, np.searchsorted(edges, start_ms / 1000, side="right") - 1] = np.ma.masked
+        seconds = np.sqrt(edges[1:] * edges[:-1])
+        settled = timing_band(b, seconds, late, color, skinny)
         if skinny:
-            timing_label(a, (t[0], y[0]), (.09, 165), f"MI355X skinny   {pct(y[0], 0)} for the first four launches", label)
-            timing_label(b, (.16, .04), (.115, 1.18), "MI355X skinny", label)
+            pos = (.11, 143 if gpu == "MI355X" else 181)
+            timing_label(a, (t[0], y[0]), pos, f"{gpu} decode   {pct(y[0], 0)} for the first four launches", label)
         elif gpu == "MI355X":
-            timing_label(a, (t[0], y[0]), (1.4, 112), f"{gpu} large   {pct(y[0], 0)} for the first four launches", label)
+            timing_label(a, (t[0], y[0]), (.62, 96), f"{gpu} power-bound   {pct(y[0], 0)} for the first four launches", label)
             peak = 1 + y[1:].argmax()
-            timing_label(a, (t[peak], y[peak]), (7, 65), "Second slowdown", label)
-            b.text(.35, -2.25, gpu+" large", color=label, weight="bold")
+            timing_label(a, (t[peak], y[peak]), (8, 60), "Second slowdown", label)
+            idx = np.argmin(abs(seconds - 11.5))
+            timing_label(b, (seconds[idx], settled[idx]), (5.4, -2.8), gpu+" power-bound", label)
         else:
-            timing_label(a, (t[0], y[0]), (.046, -27), f"{gpu} large   {pct(y[0], 0)}\nFirst four launches", label)
+            timing_label(a, (t[0], y[0]), (.034, -38), f"{gpu} power-bound   {pct(y[0])}\nFirst four launches", label)
             early = np.mean([r["pct"] for r in d["cold"]])
-            a.text(96, -44, f"{gpu}   {-early:.1f}% less time per GEMM over the first 40 ms", ha="right",
+            a.text(96, -44, f"{gpu} power-bound   {-early:.1f}% less time over the first 40 ms", ha="right",
                    color=label, weight="bold", fontsize=T_SMALL)
-            b.text(.64, -4.55, gpu+" large", color=label, weight="bold")
+            b.text(.85, -4.55, gpu+" power-bound", color=label, weight="bold")
     b.axvspan(25, 30, color=BLUE_L, zorder=0.65)
     b.axhspan(-.25, .25, color="#e5e9ef", zorder=1)
     timing_label(b, (np.sqrt(25*30), .95), (18, 1.12), "Example: warm up 25 s, measure 5 s", ACCENT, ha="right")
     b.text(275, -.62, "±0.25% of settled", ha="right", va="top", color=TEXT2, fontsize=T_SMALL)
-    footer(fig, "For the first two seconds, we time four launches together and divide by four to get the time per GEMM.\n"
-                "Lines show the mean and bands show the range across three starts per kernel. Each has its own baseline.")
+    footer(fig, "Each marker is a four-launch replay, plotted at its midpoint. We mark the first four replays of each curve.\n"
+                "We group decode replays from 2 ms and power-bound replays from 10 ms. Lines show means and bands show ranges.\n"
+                "Three starts per curve. In B, one MI455X interval uses two starts and one MI355X power-bound start is a repeat.")
     return fig
 
 
@@ -1207,15 +1501,9 @@ def boost_review():
     gaps = sorted({r["gap_ms"] for _, d, *_ in curves for r in d["gap"]})
     clock_color = "#78389d"
     fig = plate("After a pause, the timing window can flip the result",
-                "Time per GEMM vs. before the pause  ·  Large: power-bound FP16  ·  Skinny: below the limit, BF16",
+                "BF16 time per GEMM vs. before the pause  ·  Power-bound GEMM  ·  GLM-5 decode GEMM: below the limit",
                 7.26, foot=3)
-    items = [Line2D([], [], color=c, lw=2, ls="--" if skinny else "-",
-                    label=gpu + (" skinny" if skinny else " large"))
-             for gpu, _, c, _, skinny in curves]
-    items.append(Line2D([], [], color=clock_color, lw=2, label="MI355X clocks (right)"))
-    fig.legend(handles=items, loc="upper left", bbox_to_anchor=(ML/W, 1-(fig.head-.04)/fig.get_figheight()),
-               ncol=4, borderaxespad=0, frameon=False, fontsize=9.9, columnspacing=1.23, handlelength=1.95,
-               handletextpad=.6)
+    timing_legend(fig, curves)
     a = axes(fig, .94, .78, 7.13, 2.95)
     b = axes(fig, .94, 4.65, 7.13, 2.08)
     timing_panel(a, "A  After a 5 ms pause", "Time since restart (ms)",
@@ -1228,7 +1516,7 @@ def boost_review():
     clock.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     clock.spines[:].set_visible(False)
     clock.tick_params(axis="y", labelcolor=clock_color, labelsize=T_SMALL, length=0, pad=6)
-    a.text(1.079, 1.055, "MHz", color=clock_color, weight="bold", ha="right", transform=a.transAxes,
+    a.text(1.079, 1.055, "MI355X clocks (MHz)", color=clock_color, weight="bold", ha="right", transform=a.transAxes,
            fontsize=T_SMALL)
     a.axvspan(0, 20, color=FILL, zorder=0.5)
     a.text(19.45, 43, "First 20 ms shown in B", ha="right", color=TEXT2, fontsize=9.1)
@@ -1240,33 +1528,36 @@ def boost_review():
         ms = np.arange(50) + .5
         trace = timing_band(a, ms, d["probe_pct"], color, skinny)
         if gpu == "MI355X":
-            mhz = [r["probe_clock_mhz"] for r in d["gap"] if r["gap_ms"] == 5]
-            clock.plot(ms, np.mean(mhz, axis=0), color=clock_color, lw=1.6, ls="--" if skinny else "-")
-            clock.text(33, 2450 if skinny else 1745, "Skinny clock" if skinny else "Large clock",
+            runs = [r for r in d["gap"] if r["gap_ms"] == 5]
+            (width,) = {r.get("clock_bin_ms", 1) for r in runs}
+            clock_ms = np.arange(0, 50, width) + width / 2
+            mhz = np.mean([r["probe_clock_mhz"] for r in runs], axis=0)
+            clock.plot(clock_ms, mhz, color=clock_color, **gemm_line(skinny, 1.6))
+            clock.text(33, 2450 if skinny else 1810, "Decode clock" if skinny else "Power-bound clock",
                        color=clock_color, weight="bold", fontsize=T_SMALL)
         if blue and not skinny:
             a.plot(.5, trace[0], marker, color=color, ms=4.5, zorder=4)
-            timing_label(a, (.5, trace[0]), (3, -13.2), f"MI355X large: {pct(trace[0])} in the first ms", label)
+            timing_label(a, (.5, trace[0]), (3, -13.2), f"MI355X power-bound: {pct(trace[0])} in the first ms", label)
             timing_label(a, (3.5, trace[3]), (7.2, 25), f"{pct(trace[3])} at 3–4 ms", label)
-        elif not blue:
-            a.text(28, -11.5, "MI455X large: faster throughout", color=label, weight="bold", fontsize=9.3)
+        elif not blue and not skinny:
+            a.text(25, -11.5, "MI455X power-bound: faster in every 1 ms mean", color=label, weight="bold", fontsize=9.3)
         x, low, y, high = pause_stats(d["gap"])
         errors = np.array([y - low, high - y])
-        b.errorbar(x[1:], y[1:], yerr=errors[:, 1:], fmt=marker+("--" if skinny else "-"), color=color, ms=4, lw=1.9,
+        b.errorbar(x[1:], y[1:], yerr=errors[:, 1:], fmt=marker, color=color, ms=4, **gemm_line(skinny),
                    elinewidth=1.2, capsize=3, zorder=3)
-        b.plot(0, y[0], marker, ms=3.6 if blue else 7, color=color, markerfacecolor=color if blue else BG,
-               zorder=5 if blue else 4)
+        b.errorbar(0, y[0], yerr=errors[:, :1], fmt=marker, ms=3.6 if blue else 7, color=color,
+                   markerfacecolor=color if blue else BG, elinewidth=1.2, capsize=3, zorder=5 if blue else 4)
         at5 = y[x == 5].item()
         b.plot(5, at5, marker, color=color, ms=6, zorder=4)
         if skinny:
-            timing_label(b, (5, at5), (7, 3.3), f"Skinny at 5 ms: {pct(at5)}", label)
+            timing_label(b, (5, at5), (7, -3.8 if blue else 3.6), f"{gpu} decode at 5 ms: {pct(at5)}", label)
             continue
         timing_label(b, (5, at5), (5.8, 16 if blue else -15), f"5 ms pause in A: {pct(at5)}", label)
-        b.text(15, 7 if blue else -10.4, gpu+" large", weight="bold", color=label)
+        b.text(15, 7 if blue else -10.4, gpu+" power-bound", weight="bold", color=label)
     timing_label(b, (0, 0), (.25, 14), "No pause\n(baseline check)", TEXT2)
-    footer(fig, "A shows 1 ms averages. Purple lines use the right axis: mean clock across eight MI355X compute dies.\n"
+    footer(fig, "A shows time in 1 ms intervals. Purple lines show the mean clock across eight MI355X dies in 2 ms intervals.\n"
                 "B averages time per GEMM over the first 20 ms after restart, excluding the pause. Bands and bars show the\n"
-                "timing range across three runs, or six for the skinny GEMM at 2–5 ms. Each GEMM uses its own baseline.")
+                "timing range across six runs at 2–5 ms and three elsewhere. Each GEMM uses its own pre-pause baseline.")
     return fig
 
 
@@ -1278,64 +1569,64 @@ def pause_stats(runs):
 
 def bf16_recovery():
     """Time, firmware clock and socket power on a common 2 ms grid."""
-    data = load("bf16_timing")
-    fig = plate("The large GEMM slows as its clock drops",
-                "MI355X  ·  BF16  ·  Time and clock changes relative to each kernel’s own baseline", 6.86, foot=3)
-    kernels = (("gemm_pb", "Large GEMM · power-bound", ACCENT, False),
-               ("glm5_m64", "GLM-5 skinny GEMM · below the limit", SKINNY, True))
-    fig.legend(handles=[Line2D([], [], color=c, ls="--" if skinny else "-", lw=2, label=n)
-                        for _, n, c, skinny in kernels],
-               loc="upper left", bbox_to_anchor=(ML/W, 1-(fig.head-.05)/fig.get_figheight()),
-               ncol=2, borderaxespad=0, frameon=False, fontsize=T_BODY)
-    rows = (("time_pct", "Time per GEMM", .89, 1.68, (-7, 39), [0, 10, 20, 30]),
+    _, curves = timing_data()
+    fig = plate("After a pause, the power-bound GEMMs run at different clocks",
+                "BF16  ·  Time and clock changes relative to each kernel’s own baseline  ·  Socket power in watts",
+                6.86, foot=3)
+    timing_legend(fig, curves)
+    rows = (("time_pct", "Time per GEMM", .89, 1.68, (-10, 39), [0, 10, 20, 30]),
             ("clock_pct", "Mean compute clock", 3.03, 1.44, (-40, 41), [-30, 0, 30]),
             ("watts", "Socket power (W)", 4.96, 1.4, (0, 1700), [0, 700, 1400]))
-    for col, (kind, title) in enumerate((("cold", "Cold start"), ("gap", "After a 5 ms pause"))):
+    for col, (gpu, kind) in enumerate((("MI355X", "cold"), ("MI355X", "gap"), ("MI455X", "gap"))):
+        limit = 2500 if gpu == "MI455X" else 1400
+        title = gpu + (" · Cold start" if kind == "cold" else " · 5 ms pause")
         for metric, name, top, ht, ylim, ticks in rows:
-            ax = axes(fig, 1 + col*4.03, top, 3.55, ht)
-            timing_panel(ax, "", "", (0, 40), [0, 5, 10, 20, 30, 40], ylim, ticks)
-            ax.set_title(name, loc="left", weight="bold", fontsize=T_BODY, pad=6)
+            ax = axes(fig, .94 + col*2.79, top, 2.2, ht)
+            if metric == "watts":
+                ylim, ticks = (0, limit * 1.24), [0, limit / 2, limit]
+            timing_panel(ax, "", "", (0, 40), [0, 10, 20, 30, 40], ylim, ticks)
+            ax.set_title(name, loc="left", weight="bold", fontsize=T_SMALL, pad=6)
             ax.axvspan(4, 6, color="#e5e9ef", zorder=.5)
             if metric == "time_pct":
-                ax.text(0, 1.255, title, transform=ax.transAxes, fontsize=12.4, weight="bold")
+                ax.text(0, 1.255, title, transform=ax.transAxes, fontsize=T_BODY, weight="bold")
             if metric == "watts":
                 ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
-                ax.set_xlabel("Time since restart (ms)" if col else "Time since start (ms)")
-                ax.axhline(1400, color=SLATE, ls=(0, (3, 2)), lw=1.2)
-                ax.text(1, 1475, "1,400 W limit", color=TEXT2, fontsize=9)
+                ax.set_xlabel("Time since restart (ms)" if col else "Time since start (ms)", fontsize=T_SMALL)
+                ax.axhline(limit, color=SLATE, ls=(0, (3, 2)), lw=1.2)
+                ax.text(38, limit*1.13, f"{limit:,} W limit", ha="right", color=TEXT2, fontsize=9)
             else:
                 ax.tick_params(axis="x", labelbottom=False)
-            for key, _, color, skinny in kernels:
-                runs = [r["recovery"] for r in data[key][kind] if kind == "cold" or r["gap_ms"] == 5]
+            for device, data, color, label, skinny in curves:
+                if gpu != device:
+                    continue
+                runs = [r["recovery"] for r in data[kind] if kind == "cold" or r["gap_ms"] == 5]
                 edges = np.array(runs[0]["edges_ms"])
                 t = (edges[:-1] + edges[1:]) / 2
                 y = timing_band(ax, t, [r[metric] for r in runs], color, skinny)
                 if not skinny and metric != "watts":
                     at5 = y[t == 5].item()
                     ax.plot(5, at5, "o", color=color, ms=4.5)
-                    pos = (13, -26 if metric == "clock_pct" else 29)
-                    timing_label(ax, (5, at5), pos, f"Large   {pct(at5)}", color)
-                elif skinny and metric == "watts":
-                    timing_label(ax, (23, y[t == 23].item()), (25, 430), "Skinny", color)
+                    pos = (14, 25 if gpu == "MI455X" else (-26 if metric == "clock_pct" else 29))
+                    timing_label(ax, (5, at5), pos, f"Power-bound  {pct(at5)}", label)
     footer(fig, "Gray marks 4–6 ms. Each point covers 2 ms. Lines show means and bands show ranges across three cold\n"
-                "starts or six restarts. We compare with settled work on the left and with work before the pause on the right.\n"
-                "The clock is the mean across eight compute dies. Firmware samples cannot resolve individual launches.")
+                "starts or six restarts. Compare with settled work for cold starts and with pre-pause work for restarts.\n"
+                "Clocks average eight compute dies. Power scales differ by GPU. Samples cannot resolve individual launches.")
     return fig
 
 
 def bf16_pauses():
-    """Supporting MI355X comparison, separate from the two-GPU FP16 sweep."""
+    """Detail of the MI355X BF16 pause sweep."""
     data = load("bf16_timing")
-    fig = plate("On MI355X, pauses barely change the skinny GEMM’s time",
+    fig = plate("On MI355X, pauses barely change the decode GEMM’s time",
                 "BF16 · average time per GEMM in the first 20 ms relative to the pre-pause average", 3.42, foot=2)
     ax = axes(fig, 1, .12, W - 1 - ML, 2.70)
     timing_panel(ax, "", "Requested pause (ms)", (-.5, 20.5), [0, 1, 2, 3, 4, 5, 10, 20],
                  (-3, 16), [0, 5, 10, 15])
     ax.axvspan(4.65, 5.35, color=FILL, zorder=.5)
-    for key, name, color, style in (("gemm_pb", "Power-bound GEMM", ACCENT, "o-"),
-                                    ("glm5_m64", "GLM-5 skinny GEMM", SKINNY, "s--")):
+    for key, name, color, marker in (("gemm_pb", "Power-bound GEMM", ACCENT, "o"),
+                                     ("glm5_m64", "GLM-5 decode GEMM", SKINNY, "s")):
         gaps, low, mean, high = pause_stats(data[key]["gap"])
-        ax.errorbar(gaps, mean, yerr=[mean-low, high-mean], color=color, fmt=style, lw=2,
+        ax.errorbar(gaps, mean, yerr=[mean-low, high-mean], color=color, fmt=marker, **gemm_line(key == "glm5_m64", 2),
                     ms=4, elinewidth=1.2, capsize=3, zorder=3)
         upper = key == "gemm_pb"
         at5 = mean[gaps == 5].item()
@@ -1405,11 +1696,11 @@ def context():
 
 
 def context_model():
-    data = load("interleave_dec12")
+    data = load("interleave_bf16_dec15")
     conds = data["conditions"]
     width, height = W - 2 * ML, 4.25
     fig = plate("The power-bound GEMM takes less time. Its partner takes more.",
-                "MI355X · One power-bound GEMM launch per sequence. Bars show time per launch relative to solo.",
+                "MI355X · One BF16 power-bound GEMM launch per sequence. Bars show time per launch relative to solo.",
                 height, foot=2)
     ax = blank(fig, ML, 0, width, height)
     zero, scale, watts, clock = 3.13, 0.095, 6.80, width
@@ -1459,12 +1750,12 @@ def context_model():
 
 
 def interleave_counts():
-    sweeps = [load("interleave_dec12"), load("interleave_groups_dec12")]
+    sweeps = [load("interleave_bf16_dec15"), load("interleave_groups_bf16_dec15")]
     fig = plate("A shorter power-bound GEMM can mean a longer neighbor",
-                "MI355X · Each kernel is compared with its own solo time. Negative means less time per launch.",
+                "MI355X · BF16 GEMMs · Each kernel is compared with its own solo time. Negative means less time per launch.",
                 5.57, foot=2)
-    series_keys = (("glm", "GLM-5 skinny GEMM", ACCENT, "o"), ("read", "64 MiB read", INK, "s"))
-    fig.legend(handles=[Line2D([], [], color=col, marker=marker, lw=1.4, ms=5, label=label,
+    series_keys = (("glm", MODEL_LABEL, ACCENT, "o"), ("read", "64 MiB read", INK, "s"))
+    fig.legend(handles=[Line2D([], [], color=col, marker=marker, **gemm_line(k == "glm", 1.4), ms=5, label=label,
                                markerfacecolor=col if k == "glm" else BG)
                         for k, label, col, marker in series_keys],
                title="Kernel paired with the power-bound GEMM", loc="upper left",
@@ -1485,8 +1776,9 @@ def interleave_counts():
                           for c in mixed if k in c["counts"]]
                 x, values = zip(*sorted(points))
                 ax.errorbar(np.array(x) + (idx - 0.5) * 0.065, [v["change_pct"] for v in values],
-                            yerr=[v["ci95_pp"] for v in values], color=color, fmt=marker + "-",
-                            ms=4, lw=1.25, elinewidth=1.0, capsize=2, markerfacecolor=color if idx == 0 else BG)
+                            yerr=[v["ci95_pp"] for v in values], color=color, fmt=marker,
+                            **gemm_line(k == "glm", 1.25), ms=4, elinewidth=1.0, capsize=2,
+                            markerfacecolor=color if idx == 0 else BG)
             ax.set(xticks=range(len(ratios)), xticklabels=[f"{a}:{b}" for a, b in ratios],
                    xlim=(-0.42, len(ratios) - 0.58))
             ax.yaxis.set_major_formatter(FuncFormatter(pct_tick))
@@ -1696,6 +1988,7 @@ FIGURES = {
     "methods-hero": methods_hero,
     "methods-hero-grouped": methods_hero_grouped,
     "methods-repeatability": lambda: methods_repeatability(repeatability_data(), recommendation_first=True),
+    "known-change": known_change,
     "methods-model": lambda: methods_hero_grouped(model="wrapper", source="tools"),
     "loop-vs-graph": timeline,
     "loop-vs-graph-review": timeline_review,
@@ -1704,6 +1997,8 @@ FIGURES = {
     "cache-model": lambda: cache_buffer_reuse(model=True),
     "clock-and-inputs": clock_inputs,
     "clock-cap-comparison": clock_cap_comparison,
+    "tile-padding-clock": tile_padding_clock,
+    "lds-clock-comparison": lds_clock_comparison,
     "clock-match-comparison": clock_match_comparison,
     "clock-and-zeros": clock_zeros,
     "stripped-kernel": stripped,
@@ -1720,17 +2015,20 @@ FIGURES = {
     "effects-by-kernel": effects,
 }
 
-DRAFT_COVERS = {**{name: name for name in COVERS}, "a-figure-1": "a"}
+DRAFT_COVERS = {**{name: name for name in COVERS}, "a-figure-1": "a", "a-v2": "a"}
+_REVIEW_VARIANTS = {
+    "methods": "methods-repeatability",
+    "loop-vs-graph": "loop-vs-graph-review",
+    "cache-state": "cache-model",
+    "repeatable-vs-realistic": "repeatable-model",
+    "clock-and-inputs": "tile-padding-clock",
+    "stripped-kernel": "lds-clock-comparison",
+    "warmup-from-cold": "warmup-review",
+    "boost-after-pause": "boost-review",
+}
 FIGURE_VARIANTS = {
     ("a", "methods"): "methods-hero",
-    ("a-figure-1", "methods"): "methods-repeatability",
-    ("a-figure-1", "loop-vs-graph"): "loop-vs-graph-review",
-    ("a-figure-1", "cache-state"): "cache-model",
-    ("a-figure-1", "repeatable-vs-realistic"): "repeatable-model",
-    ("a-figure-1", "clock-and-inputs"): "clock-cap-comparison",
-    ("a-figure-1", "stripped-kernel"): "clock-match-comparison",
-    ("a-figure-1", "warmup-from-cold"): "warmup-review",
-    ("a-figure-1", "boost-after-pause"): "boost-review",
+    **{(draft, key): variant for draft in ("a-figure-1", "a-v2") for key, variant in _REVIEW_VARIANTS.items()},
 }
 
 
@@ -1757,16 +2055,20 @@ def main():
     group.add_argument("--all", metavar="DIR", help="render every figure to DIR as SVG and PNG, for review")
     group.add_argument("--draft", choices=tuple(DRAFT_COVERS), help="rebuild only the specified revised draft")
     group.add_argument("--glm5-direct-preview", action="store_true", help="render the direct-launch Figure 1 alternative")
+    group.add_argument("--known-change-preview", action="store_true", help="render the Figure 1 companion")
     ap.add_argument("--figures", metavar="N[,N...]", help="rebuild only these figure numbers and the preview")
     args = ap.parse_args()
     if args.figures and not args.draft:
         ap.error("--figures requires --draft")
     requested = set(args.figures.split(",")) if args.figures else None
-    if args.glm5_direct_preview:
+    if args.glm5_direct_preview or args.known_change_preview:
         out = HERE / "revised-a-figure-1" / "alternatives"
         out.mkdir(exist_ok=True)
         for ext in ("svg", "png"):
-            save(methods_hero_grouped(model="direct", source="tools"), out / f"figure-1-glm5-direct.{ext}")
+            if args.known_change_preview:
+                save(known_change(), out / f"figure-1-known-change.{ext}")
+            else:
+                save(methods_hero_grouped(model="direct", source="tools"), out / f"figure-1-glm5-direct.{ext}")
         return
     if args.all:
         render_all(Path(args.all))
